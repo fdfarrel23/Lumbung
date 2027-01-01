@@ -22,11 +22,17 @@ export interface BudgetItem {
   remainder?: number;
   /** 1 = belanja harian: aplikasi menghitung jatah aman per hari. */
   daily?: number;
+  /** 1 = tagihan dibayar sekali, 0 = belanja bertahap, null = ditebak (lihat isBill). */
+  bill?: number | null;
   /** Nominal yang tersimpan sebelum dihitung ulang. */
   planned_idr?: number;
 }
 
-const COLS = "id, name, kind, amount_idr, notes, sort, grp, platform, from_month, to_month, pct, base_item_id, remainder, daily";
+const COLS = "id, name, kind, amount_idr, notes, sort, grp, platform, from_month, to_month, pct, base_item_id, remainder, daily, bill";
+
+const BILL_RE = /\b(kos|kost|kontrakan|sewa|cicilan|angsuran|pelunasan|tagihan|kredit|kpr|langganan|subscribe|subscription|internet|wifi|listrik|pdam|asuransi|premi|bpjs|iuran|spp|pajak|kiriman)\b/i;
+/** Tagihan (dibayar sekali, nominalnya tetap) dibedakan dari belanja yang dipakai sedikit demi sedikit. */
+export const isBill = (i: BudgetItem) => i.kind === "expense" && i.daily !== 1 && (i.bill != null ? i.bill === 1 : i.grp?.trim().toLowerCase() === "kewajiban" || BILL_RE.test(i.name));
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export function currentMonth(now = new Date()): string {
@@ -120,6 +126,7 @@ function validate(body: any, partial: boolean) {
     }
   }
   if (body.daily !== undefined) out.daily = body.daily ? 1 : 0;
+  if (body.bill !== undefined) out.bill = body.bill === null ? null : body.bill ? 1 : 0;
   if (body.remainder !== undefined) out.remainder = body.remainder ? 1 : 0;
   if (out.remainder === 1 && out.pct != null) throw new ValidationError("Pilih salah satu: persen atau sisa otomatis");
   return out;
@@ -132,10 +139,10 @@ export async function listBudget(env: Env): Promise<BudgetItem[]> {
 export async function createBudgetItem(env: Env, body: unknown): Promise<BudgetItem> {
   const v = validate(body, false) as any;
   return (await env.DB.prepare(
-    `INSERT INTO budget_items (user_id, name, kind, amount_idr, notes, sort, grp, platform, from_month, to_month, pct, base_item_id, remainder, daily)
-     VALUES (:uid, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) RETURNING ${COLS}`,
+    `INSERT INTO budget_items (user_id, name, kind, amount_idr, notes, sort, grp, platform, from_month, to_month, pct, base_item_id, remainder, daily, bill)
+     VALUES (:uid, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14) RETURNING ${COLS}`,
   )
-    .bind(v.name, v.kind, v.amount_idr, v.notes ?? null, v.sort ?? 0, v.grp ?? null, v.platform ?? null, v.from_month ?? null, v.to_month ?? null, v.pct ?? null, v.base_item_id ?? null, v.remainder ?? 0, v.daily ?? 0)
+    .bind(v.name, v.kind, v.amount_idr, v.notes ?? null, v.sort ?? 0, v.grp ?? null, v.platform ?? null, v.from_month ?? null, v.to_month ?? null, v.pct ?? null, v.base_item_id ?? null, v.remainder ?? 0, v.daily ?? 0, v.bill ?? null)
     .first<BudgetItem>())!;
 }
 
@@ -274,7 +281,7 @@ export async function getBudget(env: Env, monthArg?: string) {
   const items = base.items.map((i) => {
     const l = byItem.get(i.id);
     const done = l?.done === 1;
-    return { ...i, done, actual_idr: l?.actual_idr ?? null, log_note: l?.note ?? null, recorded_idr: spent.get(i.id) ?? null, realized_idr: l?.actual_idr ?? spent.get(i.id) ?? (done ? i.amount_idr : null) };
+    return { ...i, is_bill: isBill(i), done, actual_idr: l?.actual_idr ?? null, log_note: l?.note ?? null, recorded_idr: spent.get(i.id) ?? null, realized_idr: l?.actual_idr ?? spent.get(i.id) ?? (done ? i.amount_idr : null) };
   });
   const steps = items.filter((i) => i.kind !== "income");
   const doneSteps = steps.filter((i) => i.done);

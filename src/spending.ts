@@ -1,6 +1,6 @@
 // Menu Budgeting: catatan pemasukan/pengeluaran, kategori, dan sisa tiap budget.
 // Budget = pos di tabel budget_items (sama dengan menu Anggaran), jadi rencana dan catatan harian selalu sinkron.
-import { addMonths, checkMonth, listBudget, resolveMonth, type BudgetItem, type BudgetLog } from "./budget.ts";
+import { addMonths, checkMonth, isBill, listBudget, resolveMonth, type BudgetItem, type BudgetLog } from "./budget.ts";
 import { getPeriod, periodEnd, periodStart, shiftDate, type Period } from "./period.ts";
 import { ValidationError, jakartaDate, type Env } from "./service.ts";
 
@@ -111,18 +111,18 @@ export const deleteEntry = async (env: Env, id: number) =>
 // ---------- Ringkasan periode ----------
 
 export type BudgetStatus = "over" | "watch" | "full" | "ok";
-/** Merah: lewat. Kuning: sisa <15%, atau belanja harian lebih cepat dari jalannya periode. Penuh: terpakai pas (mis. kos sudah dibayar). */
-export function budgetStatus(planned: number, spent: number, daily: boolean, elapsed: number): BudgetStatus {
+/** Merah: lewat. Kuning: sisa <15%, atau belanja bertahap jauh lebih cepat dari jalannya periode. Penuh: terpakai pas (mis. kos sudah dibayar). */
+export function budgetStatus(planned: number, spent: number, gradual: boolean, elapsed: number): BudgetStatus {
   if (spent > planned) return "over";
-  if (planned > 0 && spent === planned) return "full";
+  if (planned > 0 && spent >= planned * 0.995) return "full"; // sisa recehan dianggap habis
   const used = planned > 0 ? spent / planned : 0;
-  return used >= 0.85 || (daily && used >= 0.3 && used > elapsed + 0.15) ? "watch" : "ok";
+  return used >= 0.85 || (gradual && used >= 0.3 && used > elapsed + 0.15) ? "watch" : "ok";
 }
 
 /** Tabungan dan investasi = uang yang disimpan, bukan dibelanjakan. Tidak dihitung di sisa budget maupun pengeluaran. */
 const isSaved = (kind: string) => kind === "saving" || kind === "invest";
-/** Kewajiban (cicilan, tagihan) dan setoran tabungan/investasi yang dicentang di Anggaran berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
-const settledByTick = (i: BudgetItem) => isSaved(i.kind) || (i.kind === "expense" && i.grp?.trim().toLowerCase() === "kewajiban");
+/** Tagihan dan setoran tabungan/investasi yang dicentang di Anggaran berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
+const settledByTick = (i: BudgetItem) => isSaved(i.kind) || isBill(i);
 
 export function summarizeSpending(items: BudgetItem[], entries: Entry[], categories: Category[], period: Period, today: string, logs: BudgetLog[] = []) {
   const { month, start, end } = period, span = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
@@ -144,8 +144,8 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
     // Jatah per hari dihitung dari sisa pagi ini, lalu dikurangi belanja hari ini
     const perDay = daily && left > 0 ? Math.max(0, remaining + (spentToday.get(i.id) ?? 0)) / left : null;
     return {
-      id: i.id, name: i.name, grp: i.grp, kind: i.kind, daily, paid: isPaid, planned_idr: i.amount_idr, spent_idr: spent, remaining_idr: remaining,
-      used_pct: i.amount_idr > 0 ? (spent / i.amount_idr) * 100 : spent > 0 ? 100 : 0, status: isSaved(i.kind) ? (spent > 0 && spent >= i.amount_idr ? "full" : "ok") as BudgetStatus : budgetStatus(i.amount_idr, spent, daily, elapsed), // menabung lebih bukan masalah
+      id: i.id, name: i.name, grp: i.grp, kind: i.kind, daily, bill: isBill(i), paid: isPaid, planned_idr: i.amount_idr, spent_idr: spent, remaining_idr: remaining,
+      used_pct: i.amount_idr > 0 ? (spent / i.amount_idr) * 100 : spent > 0 ? 100 : 0, status: isSaved(i.kind) ? (spent > 0 && spent >= i.amount_idr ? "full" : "ok") as BudgetStatus : budgetStatus(i.amount_idr, spent, !isBill(i), elapsed), // menabung lebih bukan masalah
       per_day_idr: perDay === null ? null : Math.floor(perDay), today_left_idr: perDay === null ? null : Math.floor(perDay - (spentToday.get(i.id) ?? 0)),
     };
   });
@@ -162,6 +162,11 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
   const dailies = budgets.filter((b) => b.per_day_idr !== null);
   const by = new Map<number | null, number>();
   for (const e of entries) if (isSpend(e)) by.set(e.category_id, (by.get(e.category_id) ?? 0) + e.amount_idr);
+  const flex = shop.filter((b) => !b.bill), bills = shop.filter((b) => b.bill), total = (l: typeof shop, f: (b: (typeof shop)[number]) => number) => l.reduce((s, b) => s + f(b), 0);
+  const unbudgeted = sum((e) => e.kind === "expense" && !e.budget_item_id);
+  const billsLeft = total(bills, (b) => Math.max(0, b.remaining_idr));
+  // Uang yang benar-benar bebas: sisa budget setelah tagihan yang belum dibayar dan pengeluaran di luar budget
+  const free = total(shop, (b) => b.remaining_idr) - billsLeft - unbudgeted;
   return {
     month, period, today, days, day, days_left: left, elapsed_pct: elapsed * 100,
     income_idr: income, income_planned_idr: active.filter((i) => i.kind === "income").reduce((s, i) => s + i.amount_idr, 0),
@@ -170,7 +175,10 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
     budget_spent_idr: shop.reduce((s, b) => s + b.spent_idr, 0),
     budget_remaining_idr: shop.reduce((s, b) => s + b.remaining_idr, 0),
     saving_planned_idr: saved.reduce((s, b) => s + b.planned_idr, 0), saving_moved_idr: saved.reduce((s, b) => s + b.spent_idr, 0),
-    unbudgeted_idr: sum((e) => e.kind === "expense" && !e.budget_item_id),
+    free_idr: free, free_per_day_idr: left > 0 ? Math.floor(Math.max(0, free) / left) : null,
+    flex_planned_idr: total(flex, (b) => b.planned_idr), flex_spent_idr: total(flex, (b) => b.spent_idr),
+    bills_planned_idr: total(bills, (b) => b.planned_idr), bills_paid_idr: total(bills, (b) => b.spent_idr), bills_left_idr: billsLeft,
+    unbudgeted_idr: unbudgeted,
     safe_today_idr: dailies.length ? dailies.reduce((s, b) => s + Math.max(0, b.today_left_idr!), 0) : null,
     budgets,
     income_budgets: incomes.map(({ noted, ...i }) => i),

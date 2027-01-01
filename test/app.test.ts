@@ -385,3 +385,19 @@ test("gaji yang dicentang diterima dihitung sebagai pemasukan, tanpa hitung gand
   await a.req("POST", "/api/entries", { kind: "income", title: "Jual barang", amount_idr: 100_000 });
   r = await get(); assert.equal(r.income_idr, 9_900_000);
 });
+
+test("uang bebas sampai gajian: sisa budget dikurangi tagihan yang belum dibayar dan belanja di luar budget", async () => {
+  const s = setup(), a = new Client(s); await a.register("bebas");
+  const mk = async (b: unknown) => (await a.req("POST", "/api/budget", { kind: "expense", ...(b as object) })).json.id;
+  const kos = await mk({ name: "Kos", amount_idr: 500_000 }), makan = await mk({ name: "Makan", amount_idr: 900_000 }), gym = await mk({ name: "Gym", amount_idr: 200_000, bill: true }), lstr = await mk({ name: "Listrik-listrikan", amount_idr: 100_000, bill: false });
+  await a.req("POST", "/api/entries", { kind: "expense", title: "x", amount_idr: 100_000, budget_item_id: makan });
+  await a.req("POST", "/api/entries", { kind: "expense", title: "y", amount_idr: 50_000 });
+  const get = async () => (await a.req("GET", "/api/spending")).json;
+  let r = await get(); const bill = (id: number) => r.budgets.find((b: any) => b.id === id).bill;
+  assert.deepEqual([bill(kos), bill(makan), bill(gym), bill(lstr)], [true, false, true, false]);
+  assert.deepEqual([r.bills_left_idr, r.free_idr, r.free_per_day_idr], [700_000, 850_000, Math.floor(850_000 / r.days_left)]);
+  await a.req("PUT", "/api/budget/log", { month: r.month, item_id: kos, done: true });
+  r = await get(); assert.deepEqual([r.bills_left_idr, r.bills_paid_idr, r.free_idr], [200_000, 500_000, 850_000], "membayar tagihan tidak mengubah uang bebas");
+  await a.req("PATCH", "/api/budget/" + gym, { bill: false });
+  assert.equal((await get()).free_idr, 1_050_000);
+});

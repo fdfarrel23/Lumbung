@@ -78,7 +78,7 @@ interface Tool {
 const TOOLS: Tool[] = [
   {
     name: "get_spending",
-    description: "Budgeting satu periode gajian (lihat period.start dan period.end; gajian 26 Des = bulan Januari): pemasukan & pengeluaran yang dicatat, sisa tiap budget belanja (budget_remaining_idr tidak termasuk tabungan/investasi; itu ada di saving_planned_idr dan saving_moved_idr), jatah aman hari ini, pengeluaran per kategori, dan daftar catatan.",
+    description: "Budgeting satu periode gajian (lihat period.start dan period.end; gajian 26 Des = bulan Januari): pemasukan & pengeluaran yang dicatat, sisa tiap budget belanja (budget_remaining_idr tidak termasuk tabungan/investasi; itu ada di saving_planned_idr dan saving_moved_idr), uang bebas sampai gajian setelah tagihan (free_idr, free_per_day_idr), jatah aman hari ini, pengeluaran per kategori, dan daftar catatan.",
     inputSchema: { type: "object", properties: { month: { type: "string", description: "YYYY-MM, default bulan ini" } } },
     annotations: { readOnlyHint: true },
     run: (env, a) => getSpending(env, a?.month),
