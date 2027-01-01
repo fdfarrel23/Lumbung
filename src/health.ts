@@ -64,7 +64,7 @@ export function assessHealth(h: HealthInput): HealthCheck[] {
     status: efMonths == null ? "na" : efMonths >= 6 ? "good" : efMonths >= 3 ? "watch" : "risk",
     advice:
       efMonths == null
-        ? "Isi pos pengeluaran di Anggaran agar cakupan bisa dihitung."
+        ? "Isi pos pengeluaran di Alokasi Gaji agar cakupan bisa dihitung."
         : efMonths >= 6
           ? `Cukup. ${idr(ef)} menutup ${efMonths.toFixed(1).replace(".", ",")} bulan biaya rutin.`
           : `${idr(ef)} menutup ${efMonths.toFixed(1).replace(".", ",")} bulan. Kurang ${idr(6 * h.routine_expense_avg - ef)} untuk 6 bulan (biaya rutin ±${idr(h.routine_expense_avg)}/bln).`,

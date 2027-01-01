@@ -17,15 +17,15 @@ Orang tahu gajinya berapa dan kira-kira habis ke mana, tapi jarang tahu jawaban 
 - **Tidak menghakimi.** Saat budget lewat, tunjukkan pilihan: tutup dari budget lain atau tahan dulu.
 - **Data bisa dibawa pergi.** Ekspor, impor, hapus, dan self-host bukan fitur tambahan.
 
-## Anggaran dan Budgeting
+## Alokasi Gaji dan Catatan Harian
 
-| | Anggaran | Budgeting |
+| | Alokasi Gaji | Catatan Harian |
 |---|---|---|
 | Pertanyaan | Gaji bulan ini dibagi ke mana? | Sisanya berapa? |
 | Dipakai | Sebulan sekali, saat gajian | Setiap hari |
 | Isi | Rencana, checklist, 12 bulan ke depan | Catatan, struk, sisa, jatah harian |
 
-Keduanya memakai pos yang sama. Nominal yang dicatat di Budgeting otomatis menjadi realisasi di Anggaran, kecuali realisasinya diisi manual.
+Keduanya memakai pos yang sama. Nominal yang dicatat di Catatan Harian otomatis menjadi realisasi di Alokasi Gaji, kecuali realisasinya diisi manual.
 
 ## Aturan hitung
 

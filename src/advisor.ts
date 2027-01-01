@@ -33,7 +33,7 @@ export function suggestTargets(goals: { target_date: string }[], today: string):
 
 // ---------- Alokasi, rebalancing lewat setoran, kinerja ----------
 
-/** Tebak kelas aset dari nama/platform pos investasi di Anggaran. */
+/** Tebak kelas aset dari nama/platform pos investasi di Alokasi Gaji. */
 export function typeOfBudgetItem(i: Pick<BudgetItem, "name" | "platform">): AssetType {
   const s = `${i.name} ${i.platform ?? ""}`.toLowerCase();
   if (/rdpu|pasar uang|reksa|money market/.test(s)) return "fund";
@@ -171,7 +171,7 @@ export function emergencyTiers(positions: Pos[], routine: number) {
     status,
     advice:
       routine <= 0
-        ? "Isi pos pengeluaran di Anggaran supaya kebutuhan dana darurat bisa dihitung."
+        ? "Isi pos pengeluaran di Alokasi Gaji supaya kebutuhan dana darurat bisa dihitung."
         : status === "good"
           ? `Dana darurat ${r1(m12!)} bulan, ${r1(m1!)} bulan di antaranya siap pakai. Aman.`
           : `Dana darurat ${r1(m12 ?? 0)} bulan (siap pakai ${r1(m1 ?? 0)} bulan). ` +
@@ -378,7 +378,7 @@ export async function getResilience(env: Env) {
     {
       key: "job_loss", title: "Kehilangan pekerjaan", assumption: "Gaji berhenti, pengeluaran rutin tetap jalan.",
       metric: runwayDedicated == null ? "-" : `${r1(runwayDedicated)} bln`,
-      detail: runway == null ? "Isi Anggaran dulu."
+      detail: runway == null ? "Isi Alokasi Gaji dulu."
         : `Dana darurat menutup ${r1(runwayDedicated ?? 0)} bulan. Kalau semua investasi yang bisa cair ikut dijual (setelah potongan), ${r1(runway)} bulan` +
           (jht > 0 ? `; ditambah saldo JHT ${idr(jht)} menjadi ${r1(runway + jht / routine)} bulan.` : ". Saldo JHT belum dicatat di Proteksi."),
       status: (runwayDedicated ?? 0) >= 6 ? "good" : (runwayDedicated ?? 0) >= 3 ? "watch" : "risk",
@@ -460,7 +460,7 @@ export async function getGoalLadder(env: Env) {
     progress_pct: fiTarget > 0 ? Math.min((total / fiTarget) * 100, 100) : 0, status: "later",
     why: `25 × pengeluaran setahun (±${idr(routine * 12)}) dalam rupiah hari ini. Dengan aturan tarik 4%/tahun, aset sebesar ini bisa membiayai hidup tanpa gaji.`,
     action: fiYear != null
-      ? `Dengan rencana Anggaran sekarang${a.salary_growth > 0 ? ` dan kenaikan gaji ${(a.salary_growth * 100).toFixed(0)}%/thn` : ""}, tercapai sekitar ${fiYear} (skenario dasar, nilai riil).`
+      ? `Dengan rencana Alokasi Gaji sekarang${a.salary_growth > 0 ? ` dan kenaikan gaji ${(a.salary_growth * 100).toFixed(0)}%/thn` : ""}, tercapai sekitar ${fiYear} (skenario dasar, nilai riil).`
       : "Belum tercapai dalam 40 tahun dengan setoran sekarang. Kenaikan setoran seiring kenaikan gaji yang paling berpengaruh.",
     projected_year: fiYear,
     exists: goals.some((g) => /bebas|pensiun|fi\b/i.test(g.name)),
@@ -542,7 +542,7 @@ export function detectFromNotes(
   for (const i of incomes) {
     const t = (i.notes ?? "").match(/(?:cair|gajian|masuk)[^.]*?tanggal\s+(\d{1,2})/i);
     if (t && !i.from_month && !i.to_month)
-      out.push({ title: `${i.name} cair`, date: `2000-01-${pad(Number(t[1]))}`, kind: "income", repeat: "monthly", amount_idr: i.amount_idr, source: "catatan Anggaran" });
+      out.push({ title: `${i.name} cair`, date: `2000-01-${pad(Number(t[1]))}`, kind: "income", repeat: "monthly", amount_idr: i.amount_idr, source: "catatan Alokasi Gaji" });
   }
   return out;
 }
@@ -582,7 +582,7 @@ export async function getCalendar(env: Env, monthsArg?: number) {
   // Pemasukan yang hanya berlaku di bulan tertentu (mis. THR)
   for (let m = today.slice(0, 7); m < until.slice(0, 7); m = addMonths(m, 1))
     for (const i of resolveMonth(items, m).filter((x) => x.kind === "income" && (x.from_month || x.to_month) && x.from_month === x.to_month))
-      evs.push({ date: `${m}-01`, title: `${i.name} (bulan ini)`, kind: "income", amount_idr: i.amount_idr, source: "Anggaran" });
+      evs.push({ date: `${m}-01`, title: `${i.name} (bulan ini)`, kind: "income", amount_idr: i.amount_idr, source: "Alokasi Gaji" });
   for (const l of nw.liabilities) if (l.balance_idr > 0 && l.end_month && l.end_month >= today.slice(0, 7) && `${l.end_month}-01` < until)
     evs.push({ date: `${l.end_month}-28`, title: `${l.name}: cicilan terakhir`, kind: "bill", amount_idr: l.monthly_payment_idr, source: "Utang" });
   for (const g of goals) if (g.target_date >= today && g.target_date < until) evs.push({ date: g.target_date, title: `Tanggal target: ${g.name}`, kind: "goal", amount_idr: g.target_amount_idr, source: "Goal" });

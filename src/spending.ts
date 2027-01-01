@@ -1,5 +1,5 @@
-// Menu Budgeting: catatan pemasukan/pengeluaran, kategori, dan sisa tiap budget.
-// Budget = pos di tabel budget_items (sama dengan menu Anggaran), jadi rencana dan catatan harian selalu sinkron.
+// Menu Catatan Harian: catatan pemasukan/pengeluaran, kategori, dan sisa tiap budget.
+// Budget = pos di tabel budget_items (sama dengan menu Alokasi Gaji), jadi rencana dan catatan harian selalu sinkron.
 import { addMonths, checkMonth, isBill, listBudget, resolveMonth, type BudgetItem, type BudgetLog } from "./budget.ts";
 import { getPeriod, periodEnd, periodStart, shiftDate, type Period } from "./period.ts";
 import { ValidationError, jakartaDate, type Env } from "./service.ts";
@@ -121,7 +121,7 @@ export function budgetStatus(planned: number, spent: number, gradual: boolean, e
 
 /** Tabungan dan investasi = uang yang disimpan, bukan dibelanjakan. Tidak dihitung di sisa budget maupun pengeluaran. */
 const isSaved = (kind: string) => kind === "saving" || kind === "invest";
-/** Tagihan dan setoran tabungan/investasi yang dicentang di Anggaran berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
+/** Tagihan dan setoran tabungan/investasi yang dicentang di Alokasi Gaji berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
 const settledByTick = (i: BudgetItem) => isSaved(i.kind) || isBill(i);
 
 export function summarizeSpending(items: BudgetItem[], entries: Entry[], categories: Category[], period: Period, today: string, logs: BudgetLog[] = []) {
@@ -150,7 +150,7 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
     };
   });
   const savedIds = new Set(items.filter((i) => isSaved(i.kind)).map((i) => i.id)), isSpend = (e: Entry) => e.kind === "expense" && !(e.budget_item_id && savedIds.has(e.budget_item_id));
-  // Gaji yang dicentang diterima di Anggaran = uang sudah masuk. Kalau juga dicatat manual, dipakai yang terbesar
+  // Gaji yang dicentang diterima di Alokasi Gaji = uang sudah masuk. Kalau juga dicatat manual, dipakai yang terbesar
   const incomes = active.filter((i) => i.kind === "income").map((i) => {
     const noted = sum((e) => e.budget_item_id === i.id);
     return { id: i.id, name: i.name, planned_idr: i.amount_idr, received_idr: paid.has(i.id) ? Math.max(noted, paid.get(i.id) ?? i.amount_idr) : noted, noted };
@@ -218,7 +218,7 @@ const STARTER: [string, string, "expense" | "saving" | "invest", number, boolean
 export async function createStarter(env: Env, body: any) {
   const income = Math.round(Number(body?.income_idr));
   if (!Number.isFinite(income) || income < 100_000 || income > 1e12) throw new ValidationError("Isi pemasukan per bulan minimal Rp100.000");
-  if ((await listBudget(env)).length) throw new ValidationError("Anggaran sudah ada. Ubah lewat menu Anggaran atau Budgeting.");
+  if ((await listBudget(env)).length) throw new ValidationError("Alokasi Gaji sudah ada. Ubah lewat menu Alokasi Gaji atau Catatan Harian.");
   const ins = "INSERT INTO budget_items (user_id, name, kind, amount_idr, grp, sort, pct, base_item_id, daily) VALUES (:uid, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING id";
   const base = (await env.DB.prepare(ins).bind("Gaji", "income", income, "Pemasukan", 0, null, null, 0).first<{ id: number }>())!.id;
   const rows = await env.DB.batch([

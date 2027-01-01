@@ -173,7 +173,7 @@ export interface BudgetLog {
   note: string | null;
 }
 
-/** Jumlah catatan harian (menu Budgeting) per periode budget dan pos. */
+/** Jumlah catatan harian (menu Catatan Harian) per periode budget dan pos. */
 export async function entrySums(env: Env, from: string, to: string) {
   const payday = await getPayday(env);
   const rows = (await env.DB.prepare(

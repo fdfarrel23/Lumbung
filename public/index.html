@@ -364,6 +364,7 @@
 
   .dwrap { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
   .tabs a svg { fill:none !important; }
+  .tabs a span em { font-style:normal; } @media (max-width:720px) { .tabs a span em { display:none; } }
   .dwrap.compact { grid-template-columns:150px 1fr; gap:14px; } .dwrap.compact .legrow { grid-template-columns:auto 1fr auto; } .dwrap.compact .legrow b { display:none; }
   .hero-card .mini { max-width:78%; gap:10px 22px; flex-wrap:nowrap; } .hero-card .mini > div { white-space:nowrap; } .hero-card .art { width:34%; max-width:190px; bottom:-14px; right:-8px; opacity:.95; }
   .hero-card > *:not(.art) { position:relative; z-index:1; }
@@ -443,7 +444,7 @@
   #dflowc { min-height:210px; position:relative; } #dflowc svg { position:absolute; inset:auto 0 0 0; }
   @media (max-width:720px) { #dflowc { min-height:230px; } }
 
-  /* ===== Anggaran & Rencana ===== */
+  /* ===== Alokasi Gaji & Rencana ===== */
   .pagebar { display:flex; justify-content:space-between; align-items:center; gap:var(--s3); flex-wrap:wrap; }
   .pagebar .monthnav { margin:0; gap:var(--s2); } .pagebar .monthnav b { min-width:160px; font-size:16px; }
   .pagebar .iconbtn { width:40px; height:40px; font-size:20px; }
@@ -748,7 +749,7 @@
   textarea { font:inherit; color:inherit; width:100%; min-height:64px; resize:vertical; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:4px; }
   textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent); }
 
-  /* ===== Budgeting ===== */
+  /* ===== Catatan Harian ===== */
   .pagebar .pbr { margin-left:auto; display:flex; gap:var(--s2); }
   .ico { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
   button.wi { display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:600; padding:10px 16px; }
@@ -808,7 +809,7 @@
   .dsp .env .hint { display:none; } .dsp .env .r1 b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; } .dsp .env .r2 span { white-space:nowrap; }
   .dash.new { grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "spend"; } .dash.new > .card:not(#dspend):not(#nwhero) { display:none; }
   @media (max-width:720px) { #dentry, #dacc { width:100vw; } }
-  /* Budgeting: angka kunci, pembagian gaji, laju belanja, kategori */
+  /* Catatan Harian: angka kunci, pembagian gaji, laju belanja, kategori */
   .sprow { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--s5); } .sprow > .card { min-width:0; }
   .sphero .perday { font-size:15px; margin:0 0 8px; } .sphero .perday b { color:#f8dc94; font-size:17px; font-variant-numeric:tabular-nums; }
   .abar4 { display:flex; gap:2px; height:18px; margin:0 0 var(--s4); } .abar4 i { display:block; min-width:3px; border-radius:4px; } .abar4 .fr { background:var(--brandsoft); box-shadow:inset 0 0 0 1.5px var(--brand2); }
@@ -935,8 +936,8 @@
     <div><b>Lumbung</b><span>Simpan hasilnya, tumbuhkan asetnya.</span></div></div>
   <nav class="tabs" aria-label="Menu">
     <a href="#ringkasan" data-tab="ringkasan"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
-    <a href="#budgeting" data-tab="budgeting"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Budgeting</span></a>
-    <a href="#anggaran" data-tab="anggaran"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Anggaran</span></a>
+    <a href="#budgeting" data-tab="budgeting"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Catatan<em> Harian</em></span></a>
+    <a href="#anggaran" data-tab="anggaran"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Alokasi<em> Gaji</em></span></a>
     <a href="#portofolio" data-tab="portofolio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Portofolio</span></a>
     <a href="#rencana" data-tab="rencana" class="secnav"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Rencana</span></a>
     <a href="#ketahanan" data-tab="ketahanan" class="secnav"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Ketahanan</span></a>
@@ -981,14 +982,14 @@
       <div class="card" id="dtodo"><div class="skeleton"></div></div>
       <div class="card" id="dbills"><div class="skeleton"></div></div>
       <div class="card mint" id="goalhero"><div class="skeleton"></div></div>
-      <div class="card" id="dflow"><div class="sec-head"><div><h2>Tabungan &amp; investasi</h2><p class="small mute" id="dflows" style="margin:2px 0 0"></p></div><button class="viewall" data-go="anggaran">Anggaran</button></div><div id="dflowc"></div></div>
+      <div class="card" id="dflow"><div class="sec-head"><div><h2>Tabungan &amp; investasi</h2><p class="small mute" id="dflows" style="margin:2px 0 0"></p></div><button class="viewall" data-go="anggaran">Alokasi Gaji</button></div><div id="dflowc"></div></div>
       <div class="card" id="dalloc"><div class="skeleton"></div></div>
       <div class="card" id="dmovers"><div class="skeleton"></div></div>
       <div class="card" id="dhealth"><div class="sec-head"><h2>Kesehatan keuangan</h2><span id="hscore"></span></div><div id="health"></div></div>
     </div>
   </section>
 
-  <section id="budgeting" class="sect" aria-label="Budgeting">
+  <section id="budgeting" class="sect" aria-label="Catatan Harian">
     <div class="pagebar">
       <div class="mswitch" role="group" aria-label="Pilih bulan">
         <button id="sprev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -1034,7 +1035,7 @@
     </div>
     </div>
   </section>
-  <section id="anggaran" class="sect" aria-label="Anggaran">
+  <section id="anggaran" class="sect" aria-label="Alokasi Gaji">
     <div class="pagebar">
       <div class="mswitch" role="group" aria-label="Pilih bulan">
         <button id="bprev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -1663,7 +1664,7 @@ function drawFlow() {
   if (plan) {
     { const v = plan.months.map((m) => m.saving + m.invest), inc12 = plan.months.reduce((x, m) => x + m.income, 0), sum = v.reduce((x, q) => x + q, 0), m0 = plan.months[0];
       $("dflows").innerHTML = `${PD > 1 ? "Periode" : "Bulan"} ini <b style="color:var(--ink)">${m0.income ? ((m0.saving + m0.invest) / m0.income * 100).toFixed(0) + "%" : "-"}</b> dari pemasukan, rata-rata setahun <b style="color:var(--ink)">${inc12 ? (sum / inc12 * 100).toFixed(0) + "%" : "-"}</b>.`; }
-    if (!plan.months.some((m) => m.income || m.saving + m.invest)) { $("dflows").textContent = "Rencana 12 bulan dari Anggaran."; $("dflowc").innerHTML = '<div class="empty"><b>Belum ada rencana</b>Muncul setelah gaji dan pos tabungan diisi di Anggaran.</div>'; return; }
+    if (!plan.months.some((m) => m.income || m.saving + m.invest)) { $("dflows").textContent = "Rencana 12 bulan dari Alokasi Gaji."; $("dflowc").innerHTML = '<div class="empty"><b>Belum ada rencana</b>Muncul setelah gaji dan pos tabungan diisi di Alokasi Gaji.</div>'; return; }
     const el = $("dflowc"); const avail = el.clientHeight; el.innerHTML = ""; const W = Math.max(el.clientWidth || 560, 280), H = Math.max(Math.min(avail || 230, 520), 210), P = { l: 40, r: 6, t: 30, b: 22 };
     const vals = plan.months.map((m) => m.saving + m.invest), tk = niceTicks(0, Math.max(...vals, 1), 3), mx = tk[tk.length - 1];
     const bw = (W - P.l - P.r) / vals.length, y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b), cur = plan.months[0].month;
@@ -1828,7 +1829,7 @@ function paceOf(d) {
 }
 
 // ---- Navigasi antar halaman ----
-const TITLES = { ringkasan: "Dashboard", budgeting: "Budgeting", portofolio: "Portofolio", anggaran: "Anggaran", rencana: "Rencana", ketahanan: "Ketahanan", wishlist: "Wishlist" };
+const TITLES = { ringkasan: "Dashboard", budgeting: "Catatan Harian", portofolio: "Portofolio", anggaran: "Alokasi Gaji", rencana: "Rencana", ketahanan: "Ketahanan", wishlist: "Wishlist" };
 function go(v, push = true) {
   if (!TITLES[v]) v = "ringkasan";
   document.querySelectorAll(".sect").forEach((s) => s.classList.toggle("on", s.id === v));
@@ -1991,7 +1992,7 @@ function renderInsights(d) {
   $("disc").textContent = d.disclaimer;
   window._goals = d.goals; renderGoals();
 }
-/** Tujuan utama: satu angka kemajuan, satu tanggal. Tanggalnya dari proyeksi Anggaran, sama dengan grafik di bawah. */
+/** Tujuan utama: satu angka kemajuan, satu tanggal. Tanggalnya dari proyeksi Alokasi Gaji, sama dengan grafik di bawah. */
 function renderGoals() {
   const gs = window._goals || [], steps = window._adv?.lad?.steps || [], tpl = (window._adv?.lad?.templates || []).filter((t) => !gs.some((g) => g.name.toLowerCase() === t.name.toLowerCase()));
   $("goaltpl").innerHTML = tpl.length ? `<div class="tmpl"><span class="small mute">Tujuan lain yang umum:</span>${tpl.map((t) => `<button class="pill2" data-ltpl="${esc(t.name)}" title="${esc(t.hint)}">+ ${esc(t.name)}</button>`).join("")}</div>` : "";
@@ -2308,7 +2309,7 @@ async function loadForecast() {
   try {
     $("fadjwrap").hidden = source !== "budget";
     const d = await api(`/forecast?years=${years}&monthly=${monthly}&source=${source}&adjust=${$("fadjust").value}`);
-    $("fsrcnote").textContent = source === "budget" ? (d.monthly_contribution_idr ? `Setoran berikutnya ${idr(d.monthly_contribution_idr)} (budget ${bLabel(d.next_contribution_month)}), lalu mengikuti pos investasi dan THR di Anggaran.` : "Belum ada pos investasi di Anggaran, jadi proyeksi hanya menghitung aset yang ada.") +
+    $("fsrcnote").textContent = source === "budget" ? (d.monthly_contribution_idr ? `Setoran berikutnya ${idr(d.monthly_contribution_idr)} (budget ${bLabel(d.next_contribution_month)}), lalu mengikuti pos investasi dan THR di Alokasi Gaji.` : "Belum ada pos investasi di Alokasi Gaji, jadi proyeksi hanya menghitung aset yang ada.") +
       (d.salary_growth > 0 ? ` Gaji naik ${(d.salary_growth * 100).toFixed(1).replace(".", ",")}%/tahun.` : "") + (d.adjust === "actual" ? (d.correction_idr > 0 ? ` Dikurangi ${idr(d.correction_idr)}/bln sesuai kenyataan.` : " Kenyataan masih sesuai rencana, jadi tidak ada koreksi.") : "")
       : "Setoran tetap tiap bulan.";
     // Titik ke-n = setelah 12n bulan setoran, jadi mulai Januari 2027 titik pertama = Desember 2027
@@ -2417,7 +2418,7 @@ function renderResilience(r) {
       <div class="rb" role="img" aria-label="Dana darurat ${esc(bln(e.dedicated_months))} dari target 6 bulan"><i class="b" style="width:${w(t1 + t2)}"></i><i style="width:${w(t1)}"></i><s style="left:${w(routine * 3)}"><em>3 bulan</em></s><s style="left:${w(routine * 6)}"><em>6 bulan</em></s></div>
       <div class="lg2"><span><i style="background:#f2c14e"></i>Siap pakai ${esc(hideMoney ? "••" : short(t1))} (${esc(bln(e.instant_months))})</span>${t2 ? `<span><i style="background:#8fd0a4"></i>Perlu dijual dulu ${esc(hideMoney ? "••" : short(t2))} (${esc(bln(e.tiers[1].months))})</span>` : ""}</div>
       <p>Dihitung dari biaya hidup ±${esc(nom(routine))}/bln. Kalau semua investasi ikut dijual, bisa sampai ${esc(bln(all / routine).replace("bln", "bulan"))}.</p>`
-    : `<h2>Dana darurat</h2><div class="v" style="font-size:24px">Belum bisa dihitung</div><p>Isi pengeluaran rutinmu di Anggaran dulu. Dari situ Lumbung menghitung berapa bulan kamu bisa bertahan tanpa gaji.</p><div><button data-go="anggaran" style="margin-top:10px;background:#fff;color:#1d4d33;border-color:transparent;font-weight:600">Buka Anggaran</button></div>`;
+    : `<h2>Dana darurat</h2><div class="v" style="font-size:24px">Belum bisa dihitung</div><p>Isi pengeluaran rutinmu di Alokasi Gaji dulu. Dari situ Lumbung menghitung berapa bulan kamu bisa bertahan tanpa gaji.</p><div><button data-go="anggaran" style="margin-top:10px;background:#fff;color:#1d4d33;border-color:transparent;font-weight:600">Buka Alokasi Gaji</button></div>`;
 
   // Daftar tindakan, yang paling berdampak dulu
   const kindOf = (c) => c.key === "health" ? "bpjs_kes" : c.key, todo = [];
@@ -2490,13 +2491,13 @@ $("prdel").onclick = async () => {
 function renderAllocPlan(p) {
   $("rebsub").innerHTML = `${esc(idr(p.next_contribution_idr))} dari budget ${esc(bLabel(p.month))}${p.targets_saved ? "" : ". Memakai target saran, karena targetmu belum diatur"}`;
   const rows = p.classes.filter((c) => c.next_planned_idr > 0 || c.next_suggested_idr > 0).sort((a, b) => b.next_suggested_idr - a.next_suggested_idr), dir = (c) => c.next_suggested_idr - c.next_planned_idr, same = rows.every((c) => Math.abs(dir(c)) < 50000);
-  $("rebalbody").innerHTML = !p.next_contribution_idr ? `<div class="empty"><b>Belum ada pos investasi</b>Tambah pos investasi di Anggaran untuk melihat ke mana sebaiknya diarahkan.<br><button class="link" data-go="anggaran">Buka Anggaran</button></div>` :
+  $("rebalbody").innerHTML = !p.next_contribution_idr ? `<div class="empty"><b>Belum ada pos investasi</b>Tambah pos investasi di Alokasi Gaji untuk melihat ke mana sebaiknya diarahkan.<br><button class="link" data-go="anggaran">Buka Alokasi Gaji</button></div>` :
     `<div class="callout" style="margin:0 0 var(--s3)"><span>${esc(p.headline)}${p.months_to_balance != null ? ` Dengan saran ini, porsinya seimbang dalam ±${esc(p.months_to_balance)} bulan.` : ""}</span></div>
     ${rows.map((c) => { const x = dir(c); return `<div class="setr"><span><i class="dot" style="background:${COLOR[c.type]}"></i> ${esc(TYPE[c.type])}<br><small>rencana ${esc(idr(c.next_planned_idr))}</small></span><span class="r"><b>${esc(idr(c.next_suggested_idr))}</b><small>${Math.abs(x) < 1000 ? "sama" : (x > 0 ? "+" : "−") + esc(short(Math.abs(x))) + " dari rencana"}</small></span></div>`; }).join("")}
-    <p class="small mute" style="margin:10px 0 0">${same ? "Rencanamu sudah searah dengan target." : "Ini saran. Pos di Anggaran tidak berubah sampai kamu mengubahnya."} Menyeimbangkan lewat setoran baru, jadi tidak ada biaya jual.</p>`;
+    <p class="small mute" style="margin:10px 0 0">${same ? "Rencanamu sudah searah dengan target." : "Ini saran. Pos di Alokasi Gaji tidak berubah sampai kamu mengubahnya."} Menyeimbangkan lewat setoran baru, jadi tidak ada biaya jual.</p>`;
 }
 
-// ---------- Anggaran: rencana vs aktual ----------
+// ---------- Alokasi Gaji: rencana vs aktual ----------
 function renderActuals(a) {
   const ms = a.months.filter((m) => m.recorded), cur = window._dash?.bud?.period?.current ? window._dash.bud.month : null, max = Math.max(1, ...ms.map((m) => Math.max(m.expense.planned, m.expense.actual))) * 1.06;
   const over = a.items_variance.filter((i) => i.avg_diff_idr > 0).slice(0, 4);
@@ -2513,7 +2514,7 @@ function renderActuals(a) {
 function renderLadder(l) {
   const addDays = (m) => { const d = new Date(); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
   const empty = !l.routine_expense_idr, steps = l.steps.filter((s) => !(empty && s.kind === "suggested"));
-  $("ladder").innerHTML = (empty ? `<div class="callout" style="margin:0 0 var(--s3)"><span>Isi pengeluaran di <button class="link small" style="padding:0;min-height:0" data-go="anggaran">Anggaran</button> dulu supaya kebutuhan dana darurat bisa dihitung.</span></div>` : "") + `<ol class="ladder2">${steps.map((s, k) => `<li class="${esc(s.status)}"><span class="ln">${s.status === "done" ? "✓" : k + 1}</span><b>${esc(s.name)}</b><span class="mute">${s.status === "done" ? "selesai" : s.progress_pct.toFixed(0) + "%"}</span>
+  $("ladder").innerHTML = (empty ? `<div class="callout" style="margin:0 0 var(--s3)"><span>Isi pengeluaran di <button class="link small" style="padding:0;min-height:0" data-go="anggaran">Alokasi Gaji</button> dulu supaya kebutuhan dana darurat bisa dihitung.</span></div>` : "") + `<ol class="ladder2">${steps.map((s, k) => `<li class="${esc(s.status)}"><span class="ln">${s.status === "done" ? "✓" : k + 1}</span><b>${esc(s.name)}</b><span class="mute">${s.status === "done" ? "selesai" : s.progress_pct.toFixed(0) + "%"}</span>
       <span class="bar"><i style="width:${Math.min(s.progress_pct, 100)}%;background:${s.status === "done" ? "var(--good)" : "var(--brand)"}"></i></span>
       <small>${esc(short(s.current_idr))} dari Rp${esc(short(s.target_idr))}${s.kind === "goal" ? (s.projected_month && s.status !== "done" ? " · " + esc(ymLabel(s.projected_month)) : "") : s.key === "fi" && s.projected_year ? ` · sekitar ${esc(s.projected_year)}` : s.status !== "done" && s.action ? " · " + esc(s.action) : ""}${s.kind === "suggested" && !s.exists && s.status !== "done" ? ` · <button class="link" data-lgoal="${esc(s.key)}">Jadikan tujuan</button>` : ""}</small></li>`).join("")}</ol>
     <details style="margin-top:8px"><summary>Kenapa urutannya begini</summary>${steps.filter((s) => s.why).map((s) => `<p class="small mute" style="margin:4px 0"><b>${esc(s.name)}.</b> ${esc(s.why)}</p>`).join("")}<p class="small mute">${esc(l.note)}</p></details>`;
@@ -2768,7 +2769,7 @@ function renderWishTop(d, P) {
       <p>${!d.goal ? "Belum ada target utama, jadi dampaknya ke tujuanmu belum bisa dihitung." : delay ? `Dengan rencana ini ${esc(d.goal.name)} mundur ${esc(delay)} bulan.` : `Dengan rencana ini ${esc(d.goal.name)} tetap sesuai jadwal.`}</p>
       ${gp != null && gp < 100 && P.some((p) => p.it.after_goal) ? `<div class="rb" style="margin-bottom:8px" role="img" aria-label="Target utama ${gp.toFixed(0)} persen"><i style="width:${gp}%"></i></div><p>Yang ditunggu: target utama, sekarang ${gp.toFixed(0)}%.</p>` : ""}
       <div class="hminis"><div>Total harga<b>${esc(nom(tot))}</b></div><div>Mulai menyisihkan<b>${esc(fs ? ymLabel(fs) : "-")}</b></div><div>Aset setelah semua dibeli<b>${esc(la ? "±" + (hideMoney ? "••" : "Rp" + short(la)) : "-")}</b></div></div>`
-    : `<h2>Wishlist ${esc(nom(tot))}</h2><div class="v" style="font-size:28px">Belum aman dibeli</div><p>${d.emergency_months == null ? "Isi pengeluaran dan pos investasi di Anggaran, supaya Lumbung bisa menghitung kapan uangnya siap." : "Uangnya belum cukup tanpa mengganggu dana darurat atau target. Tambah pos investasi di Anggaran atau pilih barang yang lebih murah."}</p><div><button data-go="anggaran" style="margin-top:10px;background:#fff;color:#1d4d33;border-color:transparent;font-weight:600">Buka Anggaran</button></div>`;
+    : `<h2>Wishlist ${esc(nom(tot))}</h2><div class="v" style="font-size:28px">Belum aman dibeli</div><p>${d.emergency_months == null ? "Isi pengeluaran dan pos investasi di Alokasi Gaji, supaya Lumbung bisa menghitung kapan uangnya siap." : "Uangnya belum cukup tanpa mengganggu dana darurat atau target. Tambah pos investasi di Alokasi Gaji atau pilih barang yang lebih murah."}</p><div><button data-go="anggaran" style="margin-top:10px;background:#fff;color:#1d4d33;border-color:transparent;font-weight:600">Buka Alokasi Gaji</button></div>`;
   // Langkah gabungan, berurutan waktu
   const S = [], add = (m, t, sub, c) => { if (m) S.push({ m, t, sub, c, k: S.length }); };
   const gm = P[0].r.base_goal_month, waits = P.some((p) => p.it.after_goal) && d.goal && gm > d.start;
@@ -2816,7 +2817,7 @@ function wishCard(d, p) {
 $("wlist").addEventListener("click", async (e) => {
   const k = e.target.closest("[data-wbought]"); if (!k) return;
   const it = lastWish.items.map((r) => r.item).find((x) => x.id == k.dataset.wbought);
-  if (!(await ask(`Tandai ${it.name} sudah dibeli? Catat juga pengeluarannya di Budgeting kalau belum.`, "Ya, sudah dibeli"))) return;
+  if (!(await ask(`Tandai ${it.name} sudah dibeli? Catat juga pengeluarannya di Catatan Harian kalau belum.`, "Ya, sudah dibeli"))) return;
   try { await api("/wishlist/" + it.id, { method: "PATCH", body: JSON.stringify({ status: "bought" }) }); toast("Ditandai sudah dibeli"); loadWishlist(); } catch (er) { toast(er.message, "err"); }
 });
 $("wlist").addEventListener("click", (e) => { const b = e.target.closest("[data-wedit]"); if (!b) return; e.preventDefault(); const all = [...(lastWish.items || []).map((r) => r.item), ...(lastWish.bought || [])]; openWish(all.find((x) => x.id == b.dataset.wedit)); });
@@ -2838,7 +2839,7 @@ $("wsave").onclick = async (e) => {
 };
 $("wdel").onclick = async () => { const id = editingWish; $("dwish").close(); if (id && (await ask("Hapus barang ini dari wishlist?"))) { try { await api("/wishlist/" + id, { method: "DELETE" }); toast("Dihapus"); loadWishlist(); } catch (er) { toast(er.message, "err"); } } };
 
-// ================= Budgeting =================
+// ================= Catatan Harian =================
 let sp = null, spMonth = null, spFilter = { kind: "all", q: "", bud: null, cat: null, all: false }, editingEntry = null, entryCat = null, entryKind = "expense", entrySrc = "manual", ME = {};
 const nom = (n) => hideMoney ? "Rp••••" : idr(n);
 const todayJ = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" });
@@ -2963,7 +2964,7 @@ function drawPace(d, flex) {
     showTip(`<b>${esc(dShort(dayOf(i)))}</b>` + (i <= last ? tipRow(col, "Belanjamu", nom(cum[i])) : "") + tipRow("var(--mute)", "Jatah", nom(Math.round(plan * (i + 1) / n))), e.clientX, e.clientY); };
   sv.onpointerleave = () => { ln.setAttribute("opacity", 0); hideTip(); };
 }
-/** Centang tagihan/tabungan langsung dari Budgeting. Sama dengan centang di Anggaran. */
+/** Centang tagihan/tabungan langsung dari Catatan Harian. Sama dengan centang di Alokasi Gaji. */
 $("spbody").addEventListener("click", async (e) => {
   const t = e.target.closest("[data-tick]"); if (!t) return; t.disabled = true;
   try { await api("/budget/log", { method: "PUT", body: JSON.stringify({ month: sp.month, item_id: Number(t.dataset.tick), done: t.dataset.v === "1" }) }); await loadSpending(); loadBudget(); } catch (er) { t.disabled = false; toast(er.message, "err"); }
@@ -2992,7 +2993,7 @@ $("spbody").addEventListener("click", (e) => {
   if (e.target.closest("[data-budclear]")) { spFilter.bud = spFilter.cat = null; renderSpending(); }
   const b = e.target.closest("[data-budedit]"); if (b) editBudget(Number(b.dataset.budedit));
 });
-async function editBudget(id) { await loadBudget(sp.month); const i = lastBudget.items.find((x) => x.id === id); if (i) openBud(i); else toast("Budget ini tidak berlaku di bulan ini. Ubah lewat menu Anggaran.", "warn"); }
+async function editBudget(id) { await loadBudget(sp.month); const i = lastBudget.items.find((x) => x.id === id); if (i) openBud(i); else toast("Budget ini tidak berlaku di bulan ini. Ubah lewat menu Alokasi Gaji.", "warn"); }
 $("sprev").onclick = () => { spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(bShift(spMonth, -1)); }; $("snext").onclick = () => { spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(bShift(spMonth, 1)); };
 $("snow").onclick = () => { spMonth = null; spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(); };
 
@@ -3000,7 +3001,7 @@ function renderDashSpend(d) {
   const el = $("dspend"); dashTodo();
   if (!d.has_budget) { el.hidden = true; return; } el.hidden = false;
   const rank = { over: 0, watch: 1, ok: 2, full: 3 }, top = d.budgets.filter((b) => b.kind === "expense" && !b.bill && b.planned_idr > 0).sort((a, b) => rank[a.status] - rank[b.status] || b.used_pct - a.used_pct).slice(0, 3), P = paceOf(d), day = d.safe_today_idr != null;
-  el.innerHTML = `<div class="sec-head"><div><h2>${PD > 1 ? "Uang sampai gajian" : "Uang bulan ini"}</h2><p class="small mute" style="margin:2px 0 0">${d.days_left} hari lagi${PD > 1 ? `, sampai ${esc(dShort(d.period.end))}` : ""}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="viewall" data-go="budgeting">Budgeting</button><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div></div>
+  el.innerHTML = `<div class="sec-head"><div><h2>${PD > 1 ? "Uang sampai gajian" : "Uang bulan ini"}</h2><p class="small mute" style="margin:2px 0 0">${d.days_left} hari lagi${PD > 1 ? `, sampai ${esc(dShort(d.period.end))}` : ""}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="viewall" data-go="budgeting">Catatan Harian</button><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div></div>
     <div class="sph"><div><span class="small mute">${day ? "Jatah aman hari ini" : "Bebas dipakai"}</span><div class="big2 ${(day ? d.safe_today_idr : d.free_idr) < 0 ? "neg" : ""}">${esc((!day && d.free_idr < 0 ? "−" : "") + nom(Math.abs(day ? d.safe_today_idr : d.free_idr)))}</div><span class="small mute">${d.free_idr > 0 ? `≈ <b style="color:var(--ink)">${esc(nom(d.free_per_day_idr))}</b> per hari` : "sudah habis"}</span></div>
       ${P ? `<div class="pace2"><div><b>Belanja harian ${P.used.toFixed(0)}% terpakai</b>${P.fast ? chipS(P.left <= 0 ? "risk" : "watch", P.left <= 0 ? "Habis" : "Terlalu cepat") : chipS("good", "✓ Terkendali")}</div><div class="pb2" role="img" aria-label="Terpakai ${P.used.toFixed(0)} persen, waktu berjalan ${P.time.toFixed(0)} persen"><i class="${P.left <= 0 ? "r" : P.fast ? "w" : ""}" style="width:${Math.min(P.used, 100)}%"></i><s style="left:${Math.min(P.time, 99.5)}%"></s></div><span class="small mute">Garis tegak = hari ini, ${P.time.toFixed(0)}% waktu sudah lewat.</span></div>` : ""}</div>
     ${top.length ? `<div class="envs">${top.map(envRow).join("")}</div>` : ""}`;

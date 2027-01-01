@@ -4,13 +4,13 @@
 
 Lumbung adalah aplikasi keuangan pribadi open source berbahasa Indonesia. Namanya diambil dari lumbung padi: tempat menyimpan hasil panen supaya cukup sampai musim berikutnya, sekaligus tempat benih untuk ditanam lagi.
 
-![Halaman Budgeting](docs/budgeting.png)
+![Halaman Catatan Harian](docs/budgeting.png)
 
 ## Fitur
 
-- **Budgeting**: catat pemasukan dan pengeluaran, pilih kategori, ambil dari budget tertentu, dan langsung lihat sisanya. Ada jatah aman per hari untuk belanja harian.
+- **Catatan Harian**: catat pemasukan dan pengeluaran, pilih kategori, ambil dari budget tertentu, dan langsung lihat sisanya. Ada jatah aman per hari untuk belanja harian.
 - **Foto struk**: kamera dibuka, struk dibaca AI, form terisi. Kamu memeriksa dulu sebelum menyimpan. Foto tidak disimpan.
-- **Anggaran**: rencana pembagian gaji per bulan, checklist gajian, rencana 12 bulan.
+- **Alokasi Gaji**: rencana pembagian gaji per bulan, checklist gajian, rencana 12 bulan.
 - **Portofolio**: saham IDX dan AS, emas, reksa dana, obligasi, kas, dengan harga otomatis.
 - **Rencana dan ketahanan**: tujuan, proyeksi, dana darurat bertingkat, uji ketahanan, proteksi, wishlist.
 - **Multi-pengguna**: username dan kata sandi dengan captcha, atau login Google.
@@ -49,7 +49,7 @@ src/index.ts   titik masuk Cloudflare Workers
 src/server.ts  titik masuk Node/Docker (SQLite lewat src/sqlite.ts)
 src/db.ts      isolasi data antar pengguna
 src/auth.ts    akun, sesi, Google, token
-src/spending.ts, src/receipt.ts   Budgeting dan foto struk
+src/spending.ts, src/receipt.ts   Catatan Harian dan foto struk
 ```
 
 Aturan terpenting saat menambah fitur: semua query ke tabel data pengguna memakai `:uid`. `TenantDB` menolak query yang lupa menuliskannya, dan tabel baru harus didaftarkan di `TENANT_TABLES`.

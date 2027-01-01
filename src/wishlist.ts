@@ -175,7 +175,7 @@ export function evaluateItem(ctx: PlanContext, item: WishItem, invest: number[],
     const ef = ctx.emergency_months, free = buyIdx == null ? ctx.free_liquid_idr : Math.max(liquidAt(buyIdx) - locked, 0);
     g.push({ code: "emergency", label: "Dana darurat utuh", status: o.fromAssets && price > free ? "risk" : ef == null ? "watch" : ef >= 6 ? "good" : ef >= 3 ? "watch" : "risk",
       detail: o.fromAssets && price > free ? `Aset di luar dana darurat hanya ${rp(free)}; harus menyentuh dana darurat.` :
-        ef == null ? "Isi pengeluaran rutin di Anggaran untuk menghitung." : ef >= 6 ? `Dana darurat ${ef.toFixed(1).replace(".", ",")} bulan.` :
+        ef == null ? "Isi pengeluaran rutin di Alokasi Gaji untuk menghitung." : ef >= 6 ? `Dana darurat ${ef.toFixed(1).replace(".", ",")} bulan.` :
         `Dana darurat baru ${ef.toFixed(1).replace(".", ",")} bulan; lengkapi ke 6 bulan (${rp(Math.max(6 * ctx.routine_expense_idr - ctx.emergency_idr, 0))} lagi) sebelum membeli.` });
     if (buyIdx != null) {
       const liquid = liquidAt(buyIdx);
@@ -352,6 +352,6 @@ export async function getWishlistPlan(env: Env) {
       "Cicilan aman: total cicilan maks 30% gaji, tanpa bunga untuk barang keinginan.",
       "Target tidak mundur: pembelian tidak menunda target utama lebih dari 2 bulan.",
     ],
-    note: "Simulasi memakai skenario dasar forecast dan rencana Anggaran. Bukan saran investasi personal.",
+    note: "Simulasi memakai skenario dasar forecast dan rencana Alokasi Gaji. Bukan saran investasi personal.",
   };
 }

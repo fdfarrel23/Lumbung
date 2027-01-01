@@ -438,7 +438,7 @@ export async function getInsights(env: Env, now = new Date()) {
 }
 
 /**
- * Setoran per bulan dari Anggaran, ditambah porsi kenaikan gaji yang diinvestasikan
+ * Setoran per bulan dari Alokasi Gaji, ditambah porsi kenaikan gaji yang diinvestasikan
  * (kenaikan berlaku tiap 12 bulan), dikurangi koreksi realisasi bila diminta.
  */
 export function budgetContrib(items: BudgetItem[], start: string, months: number, a: Assumptions, correction = 0): number[] {

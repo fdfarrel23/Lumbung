@@ -256,7 +256,7 @@ api.post("/telegram/report", async (c) => {
   return c.json({ ok: true, text });
 });
 
-// ---- Budgeting ----
+// ---- Catatan Harian ----
 api.get("/me", (c) => c.json({ ...publicUser(c.get("user")), receipt: receiptReady(c.env), telegram: !!c.env.TELEGRAM_BOT_TOKEN }));
 api.get("/period", async (c) => c.json(await getPeriod(env(c))));
 api.put("/period", async (c) => c.json(await setPayday(env(c), await jsonBody(c))));
