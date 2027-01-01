@@ -1,6 +1,7 @@
 // Menu Budgeting: catatan pemasukan/pengeluaran, kategori, dan sisa tiap budget.
 // Budget = pos di tabel budget_items (sama dengan menu Anggaran), jadi rencana dan catatan harian selalu sinkron.
-import { addMonths, checkMonth, currentMonth, listBudget, resolveMonth, type BudgetItem } from "./budget.ts";
+import { addMonths, checkMonth, listBudget, resolveMonth, type BudgetItem, type BudgetLog } from "./budget.ts";
+import { getPeriod, periodEnd, periodStart, shiftDate, type Period } from "./period.ts";
 import { ValidationError, jakartaDate, type Env } from "./service.ts";
 
 export const ENTRY_KINDS = ["income", "expense"] as const;
@@ -107,10 +108,10 @@ export async function updateEntry(env: Env, id: number, body: any): Promise<Entr
 export const deleteEntry = async (env: Env, id: number) =>
   ((await env.DB.prepare("DELETE FROM entries WHERE user_id = :uid AND id = ?1").bind(id).run()).meta.changes ?? 0) > 0;
 
-// ---------- Ringkasan bulan ----------
+// ---------- Ringkasan periode ----------
 
 export type BudgetStatus = "over" | "watch" | "full" | "ok";
-/** Merah: lewat. Kuning: sisa <15%, atau belanja harian lebih cepat dari jalannya bulan. Penuh: terpakai pas (mis. kos sudah dibayar). */
+/** Merah: lewat. Kuning: sisa <15%, atau belanja harian lebih cepat dari jalannya periode. Penuh: terpakai pas (mis. kos sudah dibayar). */
 export function budgetStatus(planned: number, spent: number, daily: boolean, elapsed: number): BudgetStatus {
   if (spent > planned) return "over";
   if (planned > 0 && spent === planned) return "full";
@@ -118,11 +119,15 @@ export function budgetStatus(planned: number, spent: number, daily: boolean, ela
   return used >= 0.85 || (daily && used >= 0.3 && used > elapsed + 0.15) ? "watch" : "ok";
 }
 
-export function summarizeSpending(items: BudgetItem[], entries: Entry[], categories: Category[], month: string, today: string) {
-  const days = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate();
-  const cur = today.slice(0, 7);
-  const day = month < cur ? days : month > cur ? 0 : Number(today.slice(8));
-  const left = month === cur ? days - day + 1 : month > cur ? days : 0; // termasuk hari ini
+/** Kewajiban (cicilan, tagihan) yang dicentang "dibayar" di Anggaran berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
+const isObligation = (i: BudgetItem) => i.kind === "expense" && i.grp?.trim().toLowerCase() === "kewajiban";
+
+export function summarizeSpending(items: BudgetItem[], entries: Entry[], categories: Category[], period: Period, today: string, logs: BudgetLog[] = []) {
+  const { month, start, end } = period, span = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  const days = span(start, end);
+  const day = today > end ? days : today < start ? 0 : span(start, today);
+  const left = today > end ? 0 : today < start ? days : days - day + 1; // termasuk hari ini
+  const paid = new Map(logs.filter((l) => l.done === 1).map((l) => [l.item_id, l.actual_idr]));
   const elapsed = day / days;
   const sum = (f: (e: Entry) => boolean) => entries.reduce((s, e) => s + (f(e) ? e.amount_idr : 0), 0);
   const active = resolveMonth(items, month);
@@ -131,11 +136,13 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
   const spentToday = new Map<number, number>();
   for (const e of entries) if (e.budget_item_id && e.date === today) spentToday.set(e.budget_item_id, (spentToday.get(e.budget_item_id) ?? 0) + e.amount_idr);
   const budgets = [...active, ...extra].filter((i) => i.kind !== "income").map((i) => {
-    const spent = sum((e) => e.budget_item_id === i.id), remaining = i.amount_idr - spent, daily = i.daily === 1;
+    const isPaid = isObligation(i) && paid.has(i.id), noted = sum((e) => e.budget_item_id === i.id);
+    // Yang terbesar, supaya tagihan yang dicentang sekaligus dicatat tidak terhitung dua kali
+    const spent = isPaid ? Math.max(noted, paid.get(i.id) ?? i.amount_idr) : noted, remaining = i.amount_idr - spent, daily = i.daily === 1;
     // Jatah per hari dihitung dari sisa pagi ini, lalu dikurangi belanja hari ini
     const perDay = daily && left > 0 ? Math.max(0, remaining + (spentToday.get(i.id) ?? 0)) / left : null;
     return {
-      id: i.id, name: i.name, grp: i.grp, kind: i.kind, daily, planned_idr: i.amount_idr, spent_idr: spent, remaining_idr: remaining,
+      id: i.id, name: i.name, grp: i.grp, kind: i.kind, daily, paid: isPaid, planned_idr: i.amount_idr, spent_idr: spent, remaining_idr: remaining,
       used_pct: i.amount_idr > 0 ? (spent / i.amount_idr) * 100 : spent > 0 ? 100 : 0, status: budgetStatus(i.amount_idr, spent, daily, elapsed),
       per_day_idr: perDay === null ? null : Math.floor(perDay), today_left_idr: perDay === null ? null : Math.floor(perDay - (spentToday.get(i.id) ?? 0)),
     };
@@ -145,7 +152,7 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
   const by = new Map<number | null, number>();
   for (const e of entries) if (e.kind === "expense") by.set(e.category_id, (by.get(e.category_id) ?? 0) + e.amount_idr);
   return {
-    month, today, days, day, days_left: left, elapsed_pct: elapsed * 100,
+    month, period, today, days, day, days_left: left, elapsed_pct: elapsed * 100,
     income_idr: income, income_planned_idr: active.filter((i) => i.kind === "income").reduce((s, i) => s + i.amount_idr, 0),
     expense_idr: expense, net_idr: income - expense,
     budget_planned_idr: budgets.reduce((s, b) => s + b.planned_idr, 0),
@@ -160,15 +167,18 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
 }
 
 export async function getSpending(env: Env, monthArg?: string) {
-  const month = monthArg ? checkMonth(monthArg) : currentMonth(), prev = addMonths(month, -1), today = jakartaDate();
-  const [items, categories, entries, before] = await Promise.all([
+  const period = await getPeriod(env, monthArg ? checkMonth(monthArg) : undefined), today = jakartaDate();
+  const prev = addMonths(period.month, -1), prevStart = periodStart(prev, period.payday), prevEnd = periodEnd(prev, period.payday);
+  // Periode lalu sampai hari ke-sekian yang sama, supaya perbandingannya adil
+  const sameDay = shiftDate(prevStart, Math.round((Date.parse(today) - Date.parse(period.start)) / 864e5));
+  const [items, categories, entries, before, logs] = await Promise.all([
     listBudget(env), listCategories(env),
-    env.DB.prepare("SELECT * FROM entries WHERE user_id = :uid AND date >= ?1 AND date <= ?2 ORDER BY date DESC, id DESC").bind(month + "-01", month + "-31").all<Entry>(),
-    // Bulan lalu sampai tanggal yang sama, supaya perbandingannya adil
+    env.DB.prepare("SELECT * FROM entries WHERE user_id = :uid AND date >= ?1 AND date <= ?2 ORDER BY date DESC, id DESC").bind(period.start, period.end).all<Entry>(),
     env.DB.prepare("SELECT SUM(amount_idr) AS s FROM entries WHERE user_id = :uid AND kind = 'expense' AND date >= ?1 AND date <= ?2")
-      .bind(prev + "-01", prev + "-" + (month === today.slice(0, 7) ? today.slice(8) : "31")).first<{ s: number | null }>(),
+      .bind(prevStart, period.current && sameDay < prevEnd ? sameDay : prevEnd).first<{ s: number | null }>(),
+    env.DB.prepare("SELECT item_id, actual_idr, done, note FROM budget_log WHERE user_id = :uid AND month = ?1").bind(period.month).all<BudgetLog>(),
   ]);
-  return { ...summarizeSpending(items, entries.results, categories, month, today), prev_expense_idr: before?.s ?? null, categories, entries: entries.results, has_budget: items.length > 0 };
+  return { ...summarizeSpending(items, entries.results, categories, period, today, logs.results), prev_expense_idr: before?.s ?? null, categories, entries: entries.results, has_budget: items.length > 0 };
 }
 
 // ---------- Mulai cepat ----------

@@ -144,7 +144,7 @@ async function fill(a: Client, tag: string) {
   return { asset, gold, cat, entry, goal, fixed, liab, wish, prot, ev, inc, txn: txn, bud: sp.budgets[0] };
 }
 const GETS = ["/assets", "/portfolio", "/prices", "/history", "/insights", "/forecast?years=3&source=budget", "/targets", "/assumptions", "/goals", "/wishlist", "/health", "/networth", "/budget", "/budget/plan",
-  "/budget/actuals", "/allocation-plan", "/resilience", "/goal-ladder", "/calendar", "/feeds", "/passive-income", "/fees", "/telegram", "/spending", "/categories", "/me", "/account", "/account/export"];
+  "/budget/actuals", "/allocation-plan", "/resilience", "/goal-ladder", "/calendar", "/feeds", "/passive-income", "/fees", "/telegram", "/spending", "/period", "/categories", "/me", "/account", "/account/export"];
 
 test("isolasi: pengguna B tidak bisa membaca, mengubah, atau menghapus data A lewat endpoint mana pun", async () => {
   const s = setup(), a = new Client(s), b = new Client(s, "10.0.0.2");
@@ -326,4 +326,36 @@ test("ingat saya: cookie 30 hari bila dicentang, cookie sesi dan kedaluwarsa 1 h
     const t = new Client(p), u = new URL((await t.req("GET", "/auth/google")).headers.get("location")!);
     assert.match((await t.req("GET", "/auth/google/callback?code=a&state=" + u.searchParams.get("state"))).headers.get("location")!, /belum_sambung/);
   } finally { globalThis.fetch = real; }
+});
+
+test("periode gajian: 26 ke 25, catatan dan checklist masuk ke periode yang benar", async () => {
+  const s = setup(), a = new Client(s); await a.register("gajian");
+  await a.req("POST", "/api/spending/starter", { income_idr: 10_000_000 });
+  assert.equal((await a.req("GET", "/api/period")).json.payday, 1);
+  for (const payday of [0, 32, 2.5, "x"]) assert.equal((await a.req("PUT", "/api/period", { payday })).status, 400);
+  const p = (await a.req("PUT", "/api/period", { payday: 26 })).json;
+  assert.equal(p.payday, 26); assert.ok(p.current && p.start.endsWith("-26") && p.end.endsWith("-25"));
+  const bud = (await a.req("GET", "/api/budget?month=2027-01")).json, item = bud.items.find((i: any) => i.kind === "expense");
+  assert.deepEqual([bud.period.start, bud.period.end], ["2026-12-26", "2027-01-25"]);
+  for (const [date, amount_idr] of [["2026-12-25", 1000], ["2026-12-26", 2000], ["2027-01-25", 4000], ["2027-01-26", 8000]] as const)
+    await a.req("POST", "/api/entries", { kind: "expense", title: "x", date, amount_idr, budget_item_id: item.id });
+  const jan = (await a.req("GET", "/api/spending?month=2027-01")).json;
+  assert.equal(jan.expense_idr, 6000); assert.equal(jan.days, 31);
+  assert.equal((await a.req("GET", "/api/budget?month=2027-01")).json.items.find((i: any) => i.id === item.id).recorded_idr, 6000);
+  assert.equal((await a.req("GET", "/api/spending?month=2027-02")).json.expense_idr, 8000);
+});
+
+test("kewajiban yang dicentang dibayar mengurangi sisa budget, tanpa hitung ganda", async () => {
+  const s = setup(), a = new Client(s); await a.register("lunas");
+  const mk = async (b: unknown) => (await a.req("POST", "/api/budget", b)).json.id;
+  const cicil = await mk({ name: "Cicilan", kind: "expense", amount_idr: 2_652_000, grp: "Kewajiban" }), makan = await mk({ name: "Makan", kind: "expense", amount_idr: 750_000, grp: "Hidup bulanan" });
+  const get = async () => (await a.req("GET", "/api/spending")).json, m = (await get()).month;
+  const of = (r: any, id: number) => r.budgets.find((b: any) => b.id === id);
+  for (const item_id of [cicil, makan]) await a.req("PUT", "/api/budget/log", { month: m, item_id, done: true });
+  let r = await get();
+  assert.deepEqual([of(r, cicil).remaining_idr, of(r, cicil).paid, of(r, makan).remaining_idr, r.budget_remaining_idr], [0, true, 750_000, 750_000]);
+  await a.req("POST", "/api/entries", { kind: "expense", title: "Cicilan", amount_idr: 2_652_000, budget_item_id: cicil });
+  r = await get(); assert.equal(of(r, cicil).spent_idr, 2_652_000);
+  await a.req("PUT", "/api/budget/log", { month: m, item_id: cicil, done: false });
+  assert.equal(of(await get(), cicil).paid, false);
 });

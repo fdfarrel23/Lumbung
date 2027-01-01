@@ -19,6 +19,7 @@ import { FAVICON, MANIFEST, PRIVACY_HTML } from "./pages.ts";
 import { exportData, importData } from "./portability.ts";
 import { receiptReady, scanReceipt } from "./receipt.ts";
 import { createEntry, createStarter, deleteCategory, deleteEntry, getSpending, listCategories, saveCategory, updateEntry } from "./spending.ts";
+import { getPeriod, setPayday } from "./period.ts";
 import { handleMcp } from "./mcp.ts";
 import {
   createGoal,
@@ -253,6 +254,8 @@ api.post("/telegram/report", async (c) => {
 
 // ---- Budgeting ----
 api.get("/me", (c) => c.json({ ...publicUser(c.get("user")), receipt: receiptReady(c.env), telegram: !!c.env.TELEGRAM_BOT_TOKEN }));
+api.get("/period", async (c) => c.json(await getPeriod(env(c))));
+api.put("/period", async (c) => c.json(await setPayday(env(c), await jsonBody(c))));
 api.get("/spending", async (c) => c.json(await getSpending(env(c), c.req.query("month"))));
 api.post("/spending/starter", async (c) => c.json(await createStarter(env(c), await jsonBody(c)), 201));
 api.post("/entries", async (c) => c.json(await createEntry(env(c), await jsonBody(c)), 201));

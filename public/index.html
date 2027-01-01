@@ -518,6 +518,7 @@
   .mswitch > button { width:40px; height:40px; min-height:0; padding:0; border:0; border-radius:12px; background:var(--soft); display:grid; place-items:center; color:var(--ink); }
   .mswitch > button:hover { background:var(--brandsoft); color:var(--brand); }
   .mcur { flex:1; text-align:center; display:grid; line-height:1.25; padding:0 8px; }
+  .pdnote { margin:-4px 0 0; } .pdnote .link { font-size:inherit; padding:0; min-height:0; }
   .mcur b { font-size:16px; white-space:nowrap; } .mcur .link { font-size:12px; padding:0; min-height:0; } .mcur .small { font-size:11.5px; }
   @media (max-width:720px) {
     .prow { grid-template-columns:auto 1fr auto; grid-template-areas:"n n v"; padding:12px; }
@@ -873,11 +874,12 @@
     <div class="pagebar">
       <div class="mswitch" role="group" aria-label="Pilih bulan">
         <button id="sprev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div class="mcur"><b id="smonth" aria-live="polite"></b><button class="link" id="snow" hidden>Kembali ke bulan ini</button><span class="small mute" id="snowlbl">Bulan berjalan</span></div>
+        <div class="mcur"><b id="smonth" aria-live="polite"></b><span class="small mute" id="snowlbl"></span><button class="link" id="snow" hidden>Kembali ke periode ini</button></div>
         <button id="snext" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="pbr"><button class="wi scanbtn" data-scan hidden><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto struk</button><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div>
     </div>
+    <p class="small mute pdnote" data-pdnote></p>
     <div id="spbody"><div class="skeleton"></div></div>
     <button class="wi primary fab" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button>
   </section>
@@ -916,10 +918,11 @@
     <div class="pagebar">
       <div class="mswitch" role="group" aria-label="Pilih bulan">
         <button id="bprev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div class="mcur"><b id="bmonth" aria-live="polite"></b><button class="link" id="bnow" hidden>Kembali ke bulan ini</button><span class="small mute" id="bnowlbl">Bulan berjalan</span></div>
+        <div class="mcur"><b id="bmonth" aria-live="polite"></b><span class="small mute" id="bnowlbl"></span><button class="link" id="bnow" hidden>Kembali ke periode ini</button></div>
         <button id="bnext" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
+    <p class="small mute pdnote" data-pdnote></p>
     <div id="budsum" class="grid g4"></div>
     <div class="grid split">
       <div class="card" id="budget"><div class="sec-head"><h2 id="budflowh">Ke mana gaji pergi</h2></div><div id="budbar"></div></div>
@@ -1524,6 +1527,7 @@ new ResizeObserver(() => { const h = $("dflowc").clientHeight; if (Math.abs(h - 
 
 function renderDash() {
   const { pf, ins, nw, hl, fc, hist, bud, plan } = window._dash || {}; if (!pf) return;
+  if (bud) PD = bud.period.payday;
   const hasBud = !!(bud && bud.items.length), empty = !pf.positions.length && !hasBud && !(ins.goals || []).length && !(nw && (nw.fixed_assets.length || nw.liabilities.length)), known = hl && hl.checks.some((c) => c.status !== "na");
   document.querySelector(".dash").classList.toggle("new", empty);
   // Hero
@@ -1586,7 +1590,7 @@ function renderDash() {
   } else $("goalhero").innerHTML = `<h2>Target utama</h2><div class="empty"><b>Belum ada tujuan</b>Tentukan satu tujuan, misalnya dana darurat.<br><button class="link" data-go="rencana">Buat tujuan</button></div>`;
   drawFlow();
   // Progres anggaran bulan ini
-  if (bud && !hasBud) for (const [id, t] of [["dbudget", "Progres anggaran"], ["dbills", "Tagihan bulan ini"]]) $(id).innerHTML = `<h2>${t}</h2><div class="empty"><b>Belum ada anggaran</b>Bagi pemasukanmu ke budget dulu.<br><button class="link" data-go="budgeting">Atur budget</button></div>`;
+  if (bud && !hasBud) for (const [id, t] of [["dbudget", "Progres anggaran"], ["dbills", "Tagihan " + perNow()]]) $(id).innerHTML = `<h2>${t}</h2><div class="empty"><b>Belum ada anggaran</b>Bagi pemasukanmu ke budget dulu.<br><button class="link" data-go="budgeting">Atur budget</button></div>`;
   if (hasBud) {
     const pr = bud.progress, p = pr.steps_total ? pr.steps_done / pr.steps_total * 100 : 0, inc = bud.income || 1;
     const grp = []; for (const i of bud.items) { if (i.kind === "income") continue; const k = i.grp || KIND[i.kind]; let G = grp.find((x) => x.k === k); if (!G) grp.push(G = { k, kind: i.kind, v: 0 }); G.v += i.amount_idr; }
@@ -1597,13 +1601,13 @@ function renderDash() {
         <div class="abh"><span><i class="dot" style="background:${GC[G.k] || KCOL[G.kind]}"></i>${esc(G.k)}</span><span><b>${esc(hideMoney ? "••••" : short(G.v))}</b><span class="pc">${pv.toFixed(0)}%</span></span></div>
         <div class="meter"><i style="width:${Math.min(pv, 100)}%;background:${GC[G.k] || KCOL[G.kind]}"></i></div></div>`; }).join("")}</div>
       <div class="note afoot2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
-        <span>${pr.steps_done === pr.steps_total && pr.steps_total ? "Semua pos bulan ini sudah dijalankan. Mantap!" : `Rasio menabung ${bud.savings_rate_pct == null ? "-" : bud.savings_rate_pct.toFixed(0) + "%"}${bud.savings_rate_pct >= 20 ? ", di atas pedoman 20%." : "."} Lanjutkan pos yang belum dicentang.`}</span></div>`;
+        <span>${pr.steps_done === pr.steps_total && pr.steps_total ? `Semua pos ${perNow()} sudah dijalankan. Mantap!` : `Rasio menabung ${bud.savings_rate_pct == null ? "-" : bud.savings_rate_pct.toFixed(0) + "%"}${bud.savings_rate_pct >= 20 ? ", di atas pedoman 20%." : "."} Lanjutkan pos yang belum dicentang.`}</span></div>`;
     // Pos bulan ini (tagihan): yang belum dibayar dulu, lalu yang sudah
     const exp = bud.items.filter((i) => i.kind === "expense");
     const unpaid = exp.filter((i) => !i.done).sort((a, b) => b.amount_idr - a.amount_idr), paid = exp.filter((i) => i.done).sort((a, b) => b.amount_idr - a.amount_idr);
     const tot = exp.reduce((x, i) => x + i.amount_idr, 0), left = unpaid.reduce((x, i) => x + i.amount_idr, 0);
     const rows = [...unpaid, ...paid].slice(0, 5);
-    $("dbills").innerHTML = `<div class="sec-head"><h2>Tagihan bulan ini</h2><button class="viewall" data-go="anggaran">Lihat semua</button></div>
+    $("dbills").innerHTML = `<div class="sec-head"><h2>Tagihan ${perNow()}</h2><button class="viewall" data-go="anggaran">Lihat semua</button></div>
       <div class="atot"><div><span class="small mute">Belum dibayar</span><b>${esc(money(left))}</b></div><span class="small mute" style="text-align:right">${paid.length}/${exp.length} lunas<br>dari ${esc(hideMoney ? "••••" : short(tot))}</span></div>
       <div class="meter" style="margin:0 0 var(--s3)"><i style="width:${tot ? (tot - left) / tot * 100 : 0}%;background:var(--brand2)"></i></div>
       <div class="lst">${rows.map((i) => `<div class="li ${i.done ? "paid" : ""}"><span class="lg" style="background:${i.done ? "var(--brand2)" : logoC(i.name)}">${i.done ? "✓" : esc(initials(i.name))}</span>
@@ -1948,6 +1952,17 @@ const KIND = { income: "Pemasukan", expense: "Pengeluaran", saving: "Tabungan", 
 const KCOL = { expense: "var(--bad)", saving: "var(--gold)", invest: "var(--brand)", free: "var(--line)" };
 const BMON = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const bLabel = (m) => BMON[Number(m.slice(5)) - 1] + " " + m.slice(0, 4);
+// Periode budget = gajian ke gajian. PD = tanggal gajian; 1 = bulan kalender biasa.
+let PD = 1;
+const perNow = () => PD > 1 ? "periode ini" : "bulan ini";
+const dShort = (d) => Number(d.slice(8)) + " " + BMON[Number(d.slice(5, 7)) - 1].slice(0, 3);
+const perRange = (p) => dShort(p.start) + " – " + dShort(p.end);
+function setPer(id, p) {
+  PD = p.payday; $(id + "month").textContent = PD > 1 ? perRange(p) : bLabel(p.month);
+  $(id + "nowlbl").textContent = (PD > 1 ? "Budget " + bLabel(p.month) + (p.current ? " · berjalan" : "") : p.current ? "Bulan berjalan" : ""); $(id + "now").hidden = p.current;
+  $(id + "now").textContent = "Kembali ke " + perNow();
+  document.querySelectorAll("[data-pdnote]").forEach((x) => { x.innerHTML = PD > 1 ? `Dihitung dari gajian ke gajian, tiap tanggal ${PD}. <button class="link" data-setpd>Ubah</button>` : `Dihitung per bulan kalender. Gajian bukan tanggal 1? <button class="link" data-setpd>Atur tanggal gajian</button>`; });
+}
 const bShift = (m, n) => { const t = Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 + n; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
 let lastBudget = null, editingBud = null, budMonth = null, lastPlan = null;
 
@@ -1972,11 +1987,10 @@ async function loadBudget(month) {
   if (month) budMonth = month;
   const b = await api("/budget" + (budMonth ? "?month=" + budMonth : "")).catch(() => null); if (!b) return;
   lastBudget = b; budMonth = b.month;
-  $("bmonth").textContent = bLabel(b.month);
-  { const cur = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7); $("bnow").hidden = b.month === cur; $("bnowlbl").hidden = b.month !== cur; }
+  setPer("b", b.period);
   const pr = b.progress;
   $("budsum").innerHTML = [
-    ["Pemasukan", idr(b.income), "bulan ini", ""],
+    ["Pemasukan", idr(b.income), PD > 1 ? "gajian " + dShort(b.period.start) : "bulan ini", ""],
     ["Pengeluaran", idr(b.expense), b.income ? (b.expense / b.income * 100).toFixed(0) + "% dari pemasukan" : "", ""],
     ["Tabungan + investasi", idr(b.saving + b.invest), b.savings_rate_pct == null ? "" : "rasio menabung " + b.savings_rate_pct.toFixed(0) + "%", "pos"],
     [b.unallocated >= 0 ? "Belum dialokasikan" : "Kelebihan alokasi", idr(Math.abs(b.unallocated)), b.unallocated < 0 ? "kurangi salah satu pos" : b.unallocated === 0 ? "semua gaji sudah punya tujuan" : "masih bebas dipakai", b.unallocated < 0 ? "neg" : ""],
@@ -1987,7 +2001,7 @@ async function loadBudget(month) {
   for (const i of b.items) { if (i.kind === "income") continue; const g = i.grp || KIND[i.kind]; let G = gsum.find((x) => x.g === g); if (!G) gsum.push(G = { g, kind: i.kind, v: 0 }); G.v += i.amount_idr; }
   if (b.unallocated > 0) gsum.push({ g: "Belum dialokasikan", kind: "free", v: b.unallocated });
   const need = b.items.filter((i) => i.kind === "expense").reduce((x, i) => x + i.amount_idr, 0);
-  $("budflowh").textContent = "Ke mana gaji " + bLabel(b.month) + " pergi";
+  $("budflowh").textContent = "Ke mana gaji " + (PD > 1 ? dShort(b.period.start) : bLabel(b.month)) + " pergi";
   $("budbar").innerHTML = `<div class="bflow">` + gsum.map((G) => `<div class="frow" data-tip="${esc(`<b>${esc(G.g)}</b>` + b.items.filter((i) => i.kind !== "income" && (i.grp || KIND[i.kind]) === G.g).map((i) => tipRow(GCOL[G.g] || KCOL[i.kind] || "var(--mute)", i.name, idr(i.amount_idr))).join("") + (G.kind === "free" ? tipRow("var(--line)", "Sisa", idr(G.v)) : ""))}"><span>${esc(G.g)}</span>
       <div class="wbar tall"><i style="width:${Math.min(G.v / inc * 100, 100)}%;background:${GCOL[G.g] || KCOL[G.kind] || "var(--mute)"}"></i></div>
       <span class="small"><b>${(G.v / inc * 100).toFixed(0)}%</b> <span class="mute">${esc(short(G.v))}</span></span></div>`).join("") +
@@ -2702,7 +2716,7 @@ function granary(pctLeft) {
 }
 
 function envRow(b) {
-  const hint = b.today_left_idr != null && b.status !== "over" ? (b.today_left_idr >= 0 ? `hari ini ${nom(b.today_left_idr)}` : `hari ini lewat ${nom(-b.today_left_idr)}`) : ENVH[b.status];
+  const hint = b.today_left_idr != null && b.status !== "over" ? (b.today_left_idr >= 0 ? `hari ini ${nom(b.today_left_idr)}` : `hari ini lewat ${nom(-b.today_left_idr)}`) : b.paid && b.status === "full" ? "sudah dibayar" : ENVH[b.status];
   return `<button type="button" class="env ${b.status}" data-env="${b.id}" aria-pressed="${spFilter.bud === b.id}"><span class="r1"><b>${esc(b.name)}</b><span class="rem">${b.remaining_idr < 0 ? "−" + esc(nom(-b.remaining_idr)) : esc(nom(b.remaining_idr))}</span></span>
     <span class="meter"><i style="width:${Math.min(b.used_pct, 100)}%"></i></span>
     <span class="r2"><span>${esc(nom(b.spent_idr))} dari ${esc(nom(b.planned_idr))}</span><span class="hint">${esc(hint)}</span></span></button>`;
@@ -2711,12 +2725,12 @@ function envRow(b) {
 async function loadSpending(month) {
   if (month) spMonth = month;
   const d = await api("/spending" + (spMonth ? "?month=" + spMonth : "")).catch((e) => { if (e.message !== "unauthorized") toast(e.message, "err"); return null; }); if (!d) return;
-  sp = d; spMonth = d.month; renderSpending(); if (d.month === d.today.slice(0, 7)) renderDashSpend(d);
+  sp = d; spMonth = d.month; renderSpending(); if (d.period.current) renderDashSpend(d);
 }
 
 function renderSpending() {
-  const d = sp, cur = d.month === d.today.slice(0, 7);
-  $("smonth").textContent = bLabel(d.month); $("snow").hidden = cur; $("snowlbl").hidden = !cur;
+  const d = sp, cur = d.period.current; setPer("s", d.period);
+  const leftTxt = PD > 1 ? `Gajian berikutnya ${d.days_left} hari lagi.` : `Masih ada ${d.days_left} hari lagi bulan ini.`;
   if (!d.has_budget) {
     $("spbody").innerHTML = `<div class="card starter"><div><h2>Mulai dari pemasukanmu</h2><p class="mute" style="margin:0 0 16px;line-height:1.6">Isi pemasukan per bulan. Lumbung membaginya ke beberapa budget dengan pedoman 50/30/20, lalu kamu tinggal mencatat pengeluaran dan melihat sisanya.</p>
       <form id="stform"><label>Pemasukan per bulan<span class="rpin" style="display:block;margin-top:4px"><input id="stinc" inputmode="numeric" autocomplete="off" placeholder="5.000.000" required></span></label><div class="err" id="sterr"></div>
@@ -2727,18 +2741,18 @@ function renderSpending() {
     if (!d.entries.length) return;
   }
   const left = d.budget_planned_idr ? Math.max(d.budget_remaining_idr, 0) / d.budget_planned_idr * 100 : 0, worst = d.budgets.filter((b) => b.status === "over"), warn = d.budgets.filter((b) => b.status === "watch");
-  const msg = worst.length ? `${worst.map((b) => b.name).join(", ")} sudah lewat batas. Tutup dari budget lain atau tahan dulu sampai bulan depan.`
-    : warn.length ? `${warn.map((b) => b.name).join(", ")} mulai menipis.${cur ? ` Masih ada ${d.days_left} hari lagi bulan ini.` : ""}`
-    : cur ? (d.entries.length ? `Semua budget aman. Masih ada ${d.days_left} hari lagi bulan ini.` : "Belum ada catatan bulan ini. Mulai dari belanja terakhirmu.") : d.entries.length ? "Semua budget terjaga." : "Tidak ada catatan di bulan ini.";
+  const msg = worst.length ? `${worst.map((b) => b.name).join(", ")} sudah lewat batas. Tutup dari budget lain atau tahan dulu sampai ${PD > 1 ? "gajian berikutnya" : "bulan depan"}.`
+    : warn.length ? `${warn.map((b) => b.name).join(", ")} mulai menipis.${cur ? " " + leftTxt : ""}`
+    : cur ? (d.entries.length ? `Semua budget aman. ${leftTxt}` : `Belum ada catatan ${perNow()}. Mulai dari belanja terakhirmu.`) : d.entries.length ? "Semua budget terjaga." : `Tidak ada catatan di ${perNow()}.`;
   const diff = d.prev_expense_idr ? (d.expense_idr - d.prev_expense_idr) / d.prev_expense_idr * 100 : null;
-  const hero = d.has_budget ? `<div class="card sphero">${granary(left)}<div><div class="hd"><span class="lbl">Sisa budget ${esc(bLabel(d.month))}</span><div class="amt ${d.budget_remaining_idr < 0 ? "neg" : ""}">${d.budget_remaining_idr < 0 ? "−" : ""}${esc(nom(Math.abs(d.budget_remaining_idr)))}</div><span class="lbl">dari ${esc(nom(d.budget_planned_idr))}</span></div>
+  const hero = d.has_budget ? `<div class="card sphero">${granary(left)}<div><div class="hd"><span class="lbl">Sisa budget ${esc(PD > 1 ? perRange(d.period) : bLabel(d.month))}</span><div class="amt ${d.budget_remaining_idr < 0 ? "neg" : ""}">${d.budget_remaining_idr < 0 ? "−" : ""}${esc(nom(Math.abs(d.budget_remaining_idr)))}</div><span class="lbl">dari ${esc(nom(d.budget_planned_idr))}</span></div>
       <p class="sptip" style="margin-top:8px">${esc(msg)}</p>
       <div class="spst"><div class="key"><span>${cur ? "Jatah aman hari ini" : "Selisih"}</span><b>${cur ? (d.safe_today_idr == null ? "–" : esc(nom(d.safe_today_idr))) : (d.net_idr < 0 ? "−" : "+") + esc(nom(Math.abs(d.net_idr)))}</b></div>
         <div><span>Pemasukan</span><b>${esc(nom(d.income_idr))}</b></div><div><span>Pengeluaran</span><b>${esc(nom(d.expense_idr))}</b></div>
-        <div><span>${diff == null ? "Di luar budget" : "Dibanding bulan lalu"}</span><b>${diff == null ? esc(nom(d.unbudgeted_idr)) : (diff >= 0 ? "+" : "−") + Math.abs(diff).toFixed(0) + "%"}</b></div></div></div></div>` : "";
+        <div><span>${diff == null ? "Di luar budget" : PD > 1 ? "Dibanding periode lalu" : "Dibanding bulan lalu"}</span><b>${diff == null ? esc(nom(d.unbudgeted_idr)) : (diff >= 0 ? "+" : "−") + Math.abs(diff).toFixed(0) + "%"}</b></div></div></div></div>` : "";
   const groups = []; for (const b of d.budgets) { const k = b.grp || KIND[b.kind]; let G = groups.find((g) => g.k === k); if (!G) groups.push(G = { k, l: [] }); G.l.push(b); }
-  const envs = d.has_budget ? `<div class="card"><div class="sec-head"><div><h2>Budget</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu budget untuk melihat catatannya.</p></div><button id="spaddb">+ Budget</button></div>
-      <div class="envs" id="envs">${groups.map((g) => `<div class="envg">${esc(g.k)}</div>` + g.l.map(envRow).join("")).join("") || '<div class="empty"><b>Belum ada budget bulan ini</b>Tambah budget untuk mulai membagi uangmu.</div>'}</div>
+  const envs = d.has_budget ? `<div class="card"><div class="sec-head"><div><h2>Budget</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu budget untuk melihat catatannya.</p></div><button id="spaddb" style="white-space:nowrap;flex:none">+ Budget</button></div>
+      <div class="envs" id="envs">${groups.map((g) => `<div class="envg">${esc(g.k)}</div>` + g.l.map(envRow).join("")).join("") || '<div class="empty"><b>Belum ada budget di periode ini</b>Tambah budget untuk mulai membagi uangmu.</div>'}</div>
       ${d.unbudgeted_idr ? `<p class="small mute" style="margin:12px 0 0">${esc(nom(d.unbudgeted_idr))} pengeluaran tidak diambil dari budget mana pun.</p>` : ""}</div>` : "";
   const cats = `<div class="card"><div class="sec-head"><h2>Pengeluaran per kategori</h2><button class="link" id="spcats">Atur kategori</button></div>${d.by_category.length ? d.by_category.map((c) => `<div class="catrow"><span>${esc(c.icon)}</span><span>${esc(c.name)}</span><b>${esc(nom(c.amount_idr))}</b><span class="pc">${c.pct.toFixed(0)}%</span><span class="meter"><i style="width:${c.pct}%"></i></span></div>`).join("") : '<div class="empty">Kategori muncul setelah ada pengeluaran.</div>'}</div>`;
   const box = document.createElement("div"); box.style.cssText = "display:grid;gap:var(--s5)";
@@ -2780,7 +2794,7 @@ function renderDashSpend(d) {
   const el = $("dspend");
   if (!d.has_budget) { el.hidden = true; return; } el.hidden = false;
   const rank = { over: 0, watch: 1, ok: 2, full: 3 }, top = d.budgets.filter((b) => b.kind === "expense").sort((a, b) => rank[a.status] - rank[b.status] || b.used_pct - a.used_pct).slice(0, 3);
-  el.innerHTML = `<div class="dsp"><div><span class="small mute">${d.safe_today_idr == null ? "Sisa budget bulan ini" : "Jatah aman hari ini"}</span><div class="big2">${esc(nom(d.safe_today_idr ?? d.budget_remaining_idr))}</div><button class="viewall" data-go="budgeting" style="padding:0">Sisa budget ${esc(nom(d.budget_remaining_idr))}</button></div>
+  el.innerHTML = `<div class="dsp"><div><span class="small mute">${d.safe_today_idr == null ? "Sisa budget " + perNow() : "Jatah aman hari ini"}</span><div class="big2">${esc(nom(d.safe_today_idr ?? d.budget_remaining_idr))}</div><button class="viewall" data-go="budgeting" style="padding:0">${d.safe_today_idr == null ? esc(PD > 1 ? perRange(d.period) : "Lihat budget") : "Sisa budget " + esc(nom(d.budget_remaining_idr))}</button></div>
     <div class="envs">${top.map(envRow).join("")}</div><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div>`;
 }
 $("dspend").addEventListener("click", (e) => { const b = e.target.closest("[data-env]"); if (b) { spFilter.bud = Number(b.dataset.env); spMonth = null; go("budgeting"); } });
@@ -2815,7 +2829,7 @@ async function openEntry(e) {
   $("etitle").textContent = e ? "Ubah catatan" : "Catat uang"; $("endel").hidden = !e; $("scanbar").hidden = !!e || !ME.receipt;
   entryCat = e?.category_id || null; setKind(e?.kind || "expense", true); drawBuds(e?.budget_item_id);
   rpSet(ef.amount, e?.amount_idr); ef.title.value = e?.title || ""; ef.notes.value = e?.notes || "";
-  const t = todayJ(); ef.date.value = e?.date || (sp.month === t.slice(0, 7) ? t : sp.month < t.slice(0, 7) ? sp.month + "-" + String(sp.days).padStart(2, "0") : sp.month + "-01");
+  const t = todayJ(); ef.date.value = e?.date || (sp.period.current ? t : sp.period.end < t ? sp.period.end : sp.period.start);
   showTakes(); $("dentry").showModal(); if (!phone.matches) ef.amount.focus();
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-newentry]")) openEntry(null); else if (e.target.closest("[data-scan]")) openEntry(null).then(() => $("incam").click()); });
@@ -2825,9 +2839,14 @@ $("ensave").onclick = async (ev) => {
   const b = { kind: entryKind, amount_idr: rpVal(ef.amount), title: ef.title.value, date: ef.date.value, category_id: entryCat, budget_item_id: $("ebud").value ? Number($("ebud").value) : null, notes: ef.notes.value || null, source: entrySrc };
   if (!b.amount_idr) { $("enerr").textContent = "Isi nominal dulu."; return; }
   $("ensave").disabled = true;
-  try { await api("/entries" + (editingEntry ? "/" + editingEntry.id : ""), { method: editingEntry ? "PATCH" : "POST", body: JSON.stringify(b) }); $("dentry").close(); await afterEntry(b.date.slice(0, 7));
+  try { await api("/entries" + (editingEntry ? "/" + editingEntry.id : ""), { method: editingEntry ? "PATCH" : "POST", body: JSON.stringify(b) }); $("dentry").close(); await afterEntry(perOf(b.date));
     const x = sp.budgets.find((q) => q.id === b.budget_item_id); toast(x ? `Tersimpan. Sisa ${x.name}: ${x.remaining_idr < 0 ? "−" : ""}${nom(Math.abs(x.remaining_idr))}` : "Tersimpan", x && x.remaining_idr < 0 ? "warn" : ""); }
   catch (er) { $("enerr").textContent = er.message; } finally { $("ensave").disabled = false; }
+};
+/** Periode yang memuat satu tanggal, sama dengan periodOf di server. */
+const perOf = (d) => {
+  const st = (m) => { const k = PD > 15 ? bShift(m, -1) : m; return k + "-" + String(Math.min(PD, new Date(Number(k.slice(0, 4)), Number(k.slice(5)), 0).getDate())).padStart(2, "0"); };
+  const l = PD > 15 ? bShift(d.slice(0, 7), 1) : d.slice(0, 7); return d >= st(l) ? l : bShift(l, -1);
 };
 async function afterEntry(m) { await loadSpending(m); loadBudget(); setupCard(); }
 $("endel").onclick = async () => { const e = editingEntry; $("dentry").close(); if (e && (await ask(`Hapus catatan "${e.title}" ${idr(e.amount_idr)}?`))) { try { await api("/entries/" + e.id, { method: "DELETE" }); toast("Catatan dihapus"); afterEntry(sp.month); } catch (er) { toast(er.message, "err"); } } };
@@ -2905,6 +2924,7 @@ const RECOVERY = "Simpan kode ini di tempat aman, misalnya pengelola kata sandi.
 async function drawAcc() {
   const a = await api("/account").catch((e) => { $("accerr").textContent = e.message; return null; }); if (!a) return; $("accerr").textContent = "";
   $("accbody").innerHTML = `<h3>Profil</h3><div class="row"><label>Nama tampilan<input id="acname" maxlength="60" value="${esc(a.display_name)}"></label><label>Username<input value="${esc(a.username || "belum dipasang")}" disabled></label></div>
+    <label style="margin-top:12px">Tanggal gajian<select id="acpd">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${PD === i + 1 ? "selected" : ""}>${i ? "Tanggal " + (i + 1) : "Tanggal 1 (bulan kalender)"}</option>`).join("")}</select></label><p class="small mute" id="acpdh" style="margin:4px 0 0"></p>
     <hr><h3>Cara masuk</h3><div class="acr"><span>Kata sandi<br><span class="small mute">${a.has_password ? "Terpasang" : "Belum ada. Pasang supaya bisa masuk tanpa Google."}</span></span><button type="button" data-a="pw">${a.has_password ? "Ganti" : "Pasang"}</button></div>
     <div id="pwbox" hidden>${a.username ? "" : '<label>Username<input id="acu" autocomplete="username"></label>'}${a.has_password ? '<label>Kata sandi saat ini<input id="accur" type="password" autocomplete="current-password"></label>' : ""}<label>Kata sandi baru (minimal 10 karakter)<input id="acnew" type="password" autocomplete="new-password"></label><button type="button" class="primary" data-a="pwsave">Simpan kata sandi</button></div>
     ${a.google_available ? `<div class="acr"><span>Google<br><span class="small mute">${a.google_linked ? "Tersambung" + (a.email ? " sebagai " + esc(a.email) : "") : "Belum tersambung"}</span></span>${a.google_linked ? '<button type="button" data-a="gun">Lepas</button>' : '<button type="button" data-a="glink">Sambungkan</button>'}</div>` : ""}
@@ -2917,6 +2937,9 @@ async function drawAcc() {
     <div class="acr"><span>Hapus akun<br><span class="small mute">Semua data ikut terhapus dan tidak bisa dikembalikan.</span></span><button type="button" class="danger" data-a="del">Hapus</button></div>
     <div id="delbox" hidden><label>Ketik HAPUS<input id="acdel" autocomplete="off"></label>${a.has_password ? '<label>Kata sandi<input id="acdelp" type="password" autocomplete="current-password"></label>' : ""}<button type="button" class="primary danger-btn" data-a="delgo">Hapus akun selamanya</button></div>
     <p class="small mute" style="margin:16px 0 0"><a href="/privasi" style="color:var(--brand)">Privasi</a> · <a href="https://github.com/fdfarrel23/Lumbung" target="_blank" rel="noopener" style="color:var(--brand)">Kode sumber</a></p>`;
+  const pdh = (p) => { $("acpdh").textContent = `Periode sekarang: ${perRange(p)} (budget ${bLabel(p.month)}).`; };
+  api("/period").then((p) => { PD = p.payday; $("acpd").value = PD; pdh(p); }).catch(() => {});
+  $("acpd").onchange = async (e) => { try { const p = await api("/period", { method: "PUT", body: JSON.stringify({ payday: Number(e.target.value) }) }); PD = p.payday; pdh(p); spMonth = budMonth = null; await Promise.all([loadSpending(), loadBudget()]); loadAll(); toast("Tanggal gajian disimpan"); } catch (er) { $("accerr").textContent = er.message; } };
   $("acname").onchange = async (e) => { try { await api("/account", { method: "PATCH", body: JSON.stringify({ display_name: e.target.value }) }); await loadMe(); renderDash(); toast("Nama disimpan"); } catch (er) { $("accerr").textContent = er.message; } };
   $("acimp").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text().catch(() => "")); const r = await api("/account/import", { method: "POST", body: JSON.stringify(j) }); $("dacc").close(); toast(`Impor selesai: ${Object.values(r.imported).reduce((s, n) => s + n, 0)} baris`); spMonth = null; loadAll(); } catch (er) { $("accerr").textContent = er instanceof SyntaxError ? "Berkas bukan JSON yang valid" : er.message; } e.target.value = ""; };
 }
@@ -2931,6 +2954,7 @@ const ACC = {
   delgo: async () => { await api("/account/delete", { method: "POST", body: JSON.stringify({ confirm: $("acdel").value, password: $("acdelp")?.value }) }); location.href = "/masuk"; },
 };
 $("accbody").addEventListener("click", async (e) => { const b = e.target.closest("[data-a]"); if (!b) return; $("accerr").textContent = ""; b.disabled = true; try { await ACC[b.dataset.a](b); } catch (er) { $("accerr").textContent = er.message; } b.disabled = false; });
+document.addEventListener("click", (e) => { if (e.target.closest("[data-setpd]")) { $("openacc").onclick(); } });
 $("openacc").onclick = () => { closePops(); $("accbody").innerHTML = '<div class="skeleton"></div>'; $("dacc").showModal(); drawAcc(); };
 $("accclose").onclick = () => $("dacc").close();
 async function loadMe() { ME = await api("/me"); $("mename").textContent = ME.display_name; $("meuser").textContent = ME.username ? "@" + ME.username : "Akun Google"; $("meav").textContent = (ME.display_name.trim()[0] || "L").toUpperCase(); document.querySelectorAll(".scanbtn").forEach((b) => { b.hidden = !ME.receipt; }); }

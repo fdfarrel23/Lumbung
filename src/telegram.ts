@@ -3,6 +3,7 @@
 // setelah pengguna mengirim kode sambungan ke bot, supaya orang lain yang menemukan bot tidak bisa menerima data.
 import { getCalendar } from "./advisor.ts";
 import { addMonths, currentMonth, listBudget, monthActuals, monthLogs } from "./budget.ts";
+import { getPayday } from "./period.ts";
 import { getHealth } from "./health.ts";
 import { getPassiveIncome } from "./income.ts";
 import { getNetWorth } from "./networth.ts";
@@ -161,7 +162,9 @@ export async function dailyJob(env: Env) {
       : `${e.days === 0 ? "📌 Hari ini" : "⏰ 3 hari lagi"}: <b>${esc(e.title)}</b>${e.amount_idr ? ` (${idr(e.amount_idr)})` : ""}`;
     if (await once(env, `ev:${e.date}:${e.days}:${e.title}`, () => sendTelegram(env, msg))) sent.push(e.title);
   }
-  if (today.endsWith("-01")) {
+  // Gajian tanggal 2-15: periode bulan lalu baru selesai sehari sebelum gajian, jadi laporannya menunggu
+  const payday = await getPayday(env), reportDay = payday <= 15 ? payday : 1;
+  if (Number(today.slice(8)) === reportDay) {
     const m = addMonths(today.slice(0, 7), -1);
     if (await once(env, `report:${m}`, async () => sendTelegram(env, await buildMonthlyReport(env, m)))) sent.push("laporan " + m);
   }

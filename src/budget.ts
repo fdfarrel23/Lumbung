@@ -1,3 +1,4 @@
+import { getPayday, getPeriod, periodEnd, periodOf, periodStart } from "./period.ts";
 import { ValidationError, jakartaDate, type Env } from "./service.ts";
 
 export const BUDGET_KINDS = ["income", "expense", "saving", "invest"] as const;
@@ -165,12 +166,19 @@ export interface BudgetLog {
   note: string | null;
 }
 
-/** Jumlah catatan harian (menu Budgeting) per bulan dan pos. */
+/** Jumlah catatan harian (menu Budgeting) per periode budget dan pos. */
 export async function entrySums(env: Env, from: string, to: string) {
-  return (await env.DB.prepare(
-    `SELECT substr(date, 1, 7) AS month, budget_item_id AS item_id, SUM(amount_idr) AS sum_idr, COUNT(*) AS n FROM entries
+  const payday = await getPayday(env);
+  const rows = (await env.DB.prepare(
+    `SELECT date, budget_item_id AS item_id, SUM(amount_idr) AS sum_idr FROM entries
      WHERE user_id = :uid AND budget_item_id IS NOT NULL AND date >= ?1 AND date <= ?2 GROUP BY 1, 2`,
-  ).bind(from + "-01", to + "-31").all<{ month: string; item_id: number; sum_idr: number; n: number }>()).results;
+  ).bind(periodStart(from, payday), periodEnd(to, payday)).all<{ date: string; item_id: number; sum_idr: number }>()).results;
+  const out = new Map<string, { month: string; item_id: number; sum_idr: number }>();
+  for (const r of rows) {
+    const month = periodOf(r.date, payday), k = month + ":" + r.item_id, o = out.get(k);
+    if (o) o.sum_idr += r.sum_idr; else out.set(k, { month, item_id: r.item_id, sum_idr: r.sum_idr });
+  }
+  return [...out.values()];
 }
 
 /** Nominal aktual yang diisi manual menang; kalau kosong, pakai jumlah catatan harian pos itu. */
@@ -254,7 +262,7 @@ export function investSchedule(items: BudgetItem[], start: string, count: number
 }
 
 export async function getBudget(env: Env, monthArg?: string) {
-  const month = monthArg ? checkMonth(monthArg) : currentMonth();
+  const period = await getPeriod(env, monthArg ? checkMonth(monthArg) : undefined), month = period.month;
   const [all, sums, logs] = await Promise.all([
     listBudget(env),
     entrySums(env, month, month),
@@ -271,7 +279,7 @@ export async function getBudget(env: Env, monthArg?: string) {
   const steps = items.filter((i) => i.kind !== "income");
   const doneSteps = steps.filter((i) => i.done);
   return {
-    month,
+    month, period,
     ...totalsFor(items),
     items,
     income_sources: all.filter((i) => i.kind === "income").map((i) => ({ id: i.id, name: i.name })),
@@ -287,7 +295,7 @@ export async function getBudget(env: Env, monthArg?: string) {
 
 /** Rencana beberapa bulan ke depan: pemasukan, pengeluaran, investasi, dan rasio menabung per bulan. */
 export async function getBudgetPlan(env: Env, startArg?: string, count = 12) {
-  const start = startArg ? checkMonth(startArg, "start") : currentMonth();
+  const start = startArg ? checkMonth(startArg, "start") : (await getPeriod(env)).month;
   const n = Math.min(Math.max(Math.floor(count) || 12, 1), 36);
   const all = await listBudget(env);
   return {
@@ -339,11 +347,11 @@ export function monthActuals(items: BudgetItem[], logs: BudgetLog[], month: stri
 
 /** Realisasi beberapa bulan terakhir + rata-rata selisih (dipakai untuk mengoreksi proyeksi). */
 export async function getActuals(env: Env, monthsArg?: number, endArg?: string) {
-  const end = endArg ? checkMonth(endArg, "end") : currentMonth();
+  const current = (await getPeriod(env)).month, end = endArg ? checkMonth(endArg, "end") : current;
   const n = Math.min(Math.max(Math.floor(Number(monthsArg) || 6), 1), 24);
   const start = addMonths(end, -(n - 1));
   // Bulan berjalan belum lengkap, jadi catatan hariannya tidak dianggap realisasi penuh
-  const lastFull = addMonths(currentMonth(), -1);
+  const lastFull = addMonths(current, -1);
   const [items, sums, logs] = await Promise.all([
     listBudget(env),
     start <= lastFull ? entrySums(env, start, end < lastFull ? end : lastFull) : Promise.resolve([]),

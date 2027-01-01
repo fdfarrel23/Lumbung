@@ -1,3 +1,4 @@
+import { periodEnd, periodOf, periodStart } from "../src/period.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseYahooChart } from "../src/providers.ts";
@@ -413,4 +414,15 @@ test("refreshPrices: ANTAM dilewati tanpa request, error, atau menimpa harga man
   assert.deepEqual(Object.keys(r.errors), ["USDIDR"]);
   assert.ok(!written.includes("ANTAM"));
   assert.ok(!urls.some((u) => /logammulia|GC(=|%3D)F/.test(u)));
+});
+
+test("periode: tiap tanggal masuk tepat satu periode, untuk semua tanggal gajian", () => {
+  assert.deepEqual([periodStart("2027-01", 26), periodEnd("2027-01", 26), periodOf("2027-01-01", 26), periodOf("2027-01-26", 26)], ["2026-12-26", "2027-01-25", "2027-01", "2027-02"]);
+  assert.deepEqual([periodStart("2027-01", 5), periodEnd("2027-01", 5), periodOf("2027-01-04", 5)], ["2027-01-05", "2027-02-04", "2026-12"]);
+  assert.deepEqual([periodStart("2027-02", 1), periodEnd("2027-02", 1)], ["2027-02-01", "2027-02-28"]);
+  assert.equal(periodStart("2027-03", 31), "2027-02-28");
+  for (let d = 1; d <= 31; d++) for (let t = Date.parse("2026-12-01"); t < Date.parse("2028-04-01"); t += 864e5) {
+    const x = new Date(t).toISOString().slice(0, 10), m = periodOf(x, d);
+    assert.ok(periodStart(m, d) <= x && x <= periodEnd(m, d), `${x} gajian ${d}`);
+  }
 });
