@@ -830,6 +830,7 @@
   .catc { display:flex; flex-direction:column; } .catc .dnw { flex:1; } .catc .facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-top:var(--s4); } .facts > div { background:var(--soft); border-radius:12px; padding:10px 12px; min-width:0; } .facts span { display:block; font-size:12px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .facts b { font-size:15px; font-variant-numeric:tabular-nums; }
   .dnw { display:grid; grid-template-columns:minmax(150px,200px) minmax(0,1fr); gap:var(--s5); align-items:center; } .dnw svg { width:100%; max-width:200px; height:auto; display:block; margin:auto; } .dnw circle { transition:opacity .15s; }
   /* Kartu sempit di layar lebar: donat kecil, nominal pindah ke bawah nama */
+  .bnext { display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:4px 0 6px; } .bnext span { color:var(--mute); font-variant-numeric:tabular-nums; }
   .catc { container-type:inline-size; }
   @container (max-width:470px) { .dnw { grid-template-columns:minmax(96px,128px) minmax(0,1fr); gap:var(--s4); } .dnw .lgd > * { grid-template-columns:12px minmax(0,1fr) 38px; gap:0 10px; padding:5px 8px; } .dnw .lgd b { grid-column:2; grid-row:2; font-size:12.5px; } .dnw .lgd .p { grid-column:3; grid-row:1 / 3; } .dnw .lgd i { grid-row:1 / 3; } }
   .pacev { font-size:22px; font-weight:700; letter-spacing:-.02em; margin:0; } .pacev + p { margin:2px 0 var(--s3); font-size:13px; color:var(--mute); } .pace svg { width:100%; height:210px; display:block; } @media (max-width:720px) { .pace svg { height:190px; } } .pace text { font-size:12px; fill:var(--mute); }
@@ -1719,17 +1720,21 @@ function renderDash() {
         <div class="meter"><i style="width:${Math.min(pv, 100)}%;background:${GC[G.k] || KCOL[G.kind]}"></i></div></div>`; }).join("")}</div>
       <div class="note afoot2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
         <span>${pr.steps_done === pr.steps_total && pr.steps_total ? `Semua pos ${perNow()} sudah dijalankan. Mantap!` : `Rasio menabung ${bud.savings_rate_pct == null ? "-" : bud.savings_rate_pct.toFixed(0) + "%"}${bud.savings_rate_pct >= 20 ? ", di atas pedoman 20%." : "."} Lanjutkan pos yang belum dicentang.`}</span></div>`;
-    // Pos bulan ini (tagihan): yang belum dibayar dulu, lalu yang sudah
-    const exp = bud.items.filter((i) => i.kind === "expense");
-    const unpaid = exp.filter((i) => !i.done).sort((a, b) => b.amount_idr - a.amount_idr), paid = exp.filter((i) => i.done).sort((a, b) => b.amount_idr - a.amount_idr);
-    const tot = exp.reduce((x, i) => x + i.amount_idr, 0), left = unpaid.reduce((x, i) => x + i.amount_idr, 0);
-    const rows = [...unpaid, ...paid].slice(0, 5);
-    $("dbills").innerHTML = `<div class="sec-head"><h2>Tagihan ${perNow()}</h2><button class="viewall" data-go="anggaran">Lihat semua</button></div>
-      <div class="atot"><div><span class="small mute">Belum dibayar</span><b>${esc(money(left))}</b></div><span class="small mute" style="text-align:right">${paid.length}/${exp.length} lunas<br>dari ${esc(hideMoney ? "••••" : short(tot))}</span></div>
+    // Tagihan saja (kos, cicilan, langganan). Belanja seperti makan ada di Budgeting
+    const exp = bud.items.filter((i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0), amt = (i) => i.amount_idr;
+    const isPaid = (i) => i.done || (i.recorded_idr ?? 0) >= i.amount_idr * .995;
+    const big = (a, b) => b.amount_idr - a.amount_idr, unpaid = exp.filter((i) => !isPaid(i)).sort(big), paid = exp.filter(isPaid).sort(big);
+    const tot = exp.reduce((x, i) => x + amt(i), 0), left = unpaid.reduce((x, i) => x + Math.max(0, amt(i) - (i.recorded_idr ?? 0)), 0);
+    const li = (i, side) => `<div class="li"><span class="lg" style="background:${logoC(i.name)}">${esc(initials(i.name))}</span><div class="t"><b>${esc(i.name)}</b><span>${esc(i.grp || "Tagihan")}</span></div><div class="a"><b>${esc(money(i.amount_idr))}</b>${side}</div></div>`;
+    const nx = window._nextBills, nb = nx && nx.month === bShift(bud.month, 1) ? nx : null;
+    if (exp.length && !unpaid.length && !nb) api("/budget?month=" + bShift(bud.month, 1)).then((b) => { window._nextBills = { month: b.month, start: b.period.start, items: b.items.filter((i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0).sort(big) }; renderDash(); }).catch(() => {});
+    const rows = unpaid.length ? [...unpaid, ...paid] : nb ? nb.items : [];
+    $("dbills").innerHTML = `<div class="sec-head"><h2>Tagihan ${perNow()}</h2><button class="viewall" data-go="budgeting">Lihat semua</button></div>` + (!exp.length ? `<div class="empty"><b>Tidak ada tagihan</b>Cicilan, kos, atau langganan muncul di sini.</div>` : `
+      <div class="atot"><div><span class="small mute">${unpaid.length ? "Belum dibayar" : "Sudah dibayar"}</span><b>${esc(money(unpaid.length ? left : tot))}</b></div><span class="chip ${unpaid.length ? "watch" : "good"}" style="white-space:nowrap">${unpaid.length ? `${paid.length} dari ${exp.length} lunas` : "✓ Semua lunas"}</span></div>
       <div class="meter" style="margin:0 0 var(--s3)"><i style="width:${tot ? (tot - left) / tot * 100 : 0}%;background:var(--brand2)"></i></div>
-      <div class="lst">${rows.map((i) => `<div class="li ${i.done ? "paid" : ""}"><span class="lg" style="background:${i.done ? "var(--brand2)" : logoC(i.name)}">${i.done ? "✓" : esc(initials(i.name))}</span>
-        <div class="t"><b>${esc(i.name)}</b><span>${esc(i.grp || "Pengeluaran")}</span></div><div class="a"><b>${esc(money(i.amount_idr))}</b><span class="${i.done ? "pos" : "mute"}">${i.done ? "lunas" : "belum"}</span></div></div>`).join("")}</div>
-      ${exp.length > 5 ? `<button class="viewall afoot" data-go="anggaran">+${exp.length - 5} pos lainnya</button>` : ""}`;
+      ${!unpaid.length && nb ? `<div class="bnext"><b>Berikutnya, mulai ${esc(dShort(nb.start))}</b><span>${nb.items.length ? esc(money(nb.items.reduce((x, i) => x + i.amount_idr, 0))) : "belum ada"}</span></div>` : ""}
+      <div class="lst">${rows.slice(0, 5).map((i) => li(i, unpaid.length ? isPaid(i) ? '<span class="pos">✓ lunas</span>' : `<button type="button" class="link" data-billdone="${i.id}" style="font-size:12px;padding:0;min-height:0">Tandai dibayar</button>` : "")).join("")}</div>
+      ${rows.length > 5 ? `<button class="viewall afoot" data-go="${unpaid.length ? "budgeting" : "anggaran"}">+${rows.length - 5} tagihan lainnya</button>` : ""}`);
   }
   // Pergerakan aset
   const mv = pf.positions.filter((p) => p.pnl_pct != null && p.type !== "cash").sort((a, b) => Math.abs(b.pnl_pct) - Math.abs(a.pnl_pct)).slice(0, 7);
@@ -2224,7 +2229,7 @@ $("bdel").onclick = async () => {
   const i = lastBudget.items.find((x) => x.id == editingBud); if (!i) return;
   $("dbud").close();
   if (await ask(`Hapus pos "${i.name}" dari semua bulan? Catatan uangnya tetap ada, tapi jadi di luar budget.`)) {
-    try { await api("/budget/" + i.id, { method: "DELETE" }); toast("Pos dihapus"); loadBudget(); loadForecast(); spFilter.bud = null; loadSpending(); } catch (er) { toast(er.message, "err"); }
+    try { await api("/budget/" + i.id, { method: "DELETE" }); toast("Pos dihapus"); window._nextBills = null; loadBudget(); loadForecast(); spFilter.bud = null; loadSpending(); } catch (er) { toast(er.message, "err"); }
   }
 };
 function openBud(i) {
@@ -2262,7 +2267,7 @@ $("bsave").onclick = async (e) => {
   b.remainder = mode === "rem"; b.daily = b.use === "daily" && b.kind === "expense"; b.bill = b.kind === "expense" ? b.use === "bill" : null; delete b.use;
   b.amount_idr = mode === "pct" ? 0 : Number(b.amount_idr);
   for (const k of ["grp", "platform", "from_month", "to_month", "notes"]) if (!b[k]) b[k] = null;
-  try { await api(editingBud ? "/budget/" + editingBud : "/budget", { method: editingBud ? "PATCH" : "POST", body: JSON.stringify(b) }); $("dbud").close(); toast("Budget disimpan"); loadBudget(); loadForecast(); loadSpending(); }
+  try { await api(editingBud ? "/budget/" + editingBud : "/budget", { method: editingBud ? "PATCH" : "POST", body: JSON.stringify(b) }); $("dbud").close(); toast("Budget disimpan"); window._nextBills = null; loadBudget(); loadForecast(); loadSpending(); }
   catch (err) { $("berr").textContent = err.message; }
 };
 
@@ -2977,6 +2982,10 @@ function renderDashSpend(d) {
   el.innerHTML = `<div class="dsp"><div><span class="small mute">${d.safe_today_idr == null ? (PD > 1 ? "Bebas dipakai sampai gajian" : "Bebas dipakai bulan ini") : "Jatah aman hari ini"}</span><div class="big2">${esc((d.safe_today_idr == null && d.free_idr < 0 ? "−" : "") + nom(Math.abs(d.safe_today_idr ?? d.free_idr)))}</div><button class="viewall" data-go="budgeting" style="padding:0">${d.safe_today_idr == null ? "≈ " + esc(nom(d.free_per_day_idr)) + " per hari" : "Lihat budget"}</button></div>
     <div class="envs">${top.map(envRow).join("")}</div><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div>`;
 }
+$("dbills").addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-billdone]"); if (!t) return; t.disabled = true;
+  try { await api("/budget/log", { method: "PUT", body: JSON.stringify({ month: window._dash.bud.month, item_id: Number(t.dataset.billdone), done: true }) }); toast("Tagihan ditandai dibayar"); await loadAll(); loadSpending(); loadBudget(); } catch (er) { t.disabled = false; toast(er.message, "err"); }
+});
 $("dspend").addEventListener("click", (e) => { const b = e.target.closest("[data-env]"); if (b) { spFilter.bud = Number(b.dataset.env); spMonth = null; go("budgeting"); } });
 
 // ---- Isian rupiah dengan pemisah ribuan ----
