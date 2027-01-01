@@ -722,6 +722,19 @@
   .iconbtn[aria-expanded=true] { background:var(--brandsoft); color:var(--brand); }
   .me[aria-expanded=true] { background:var(--brandsoft); }
   dialog { overscroll-behavior:contain; }
+  /* Pegangan bottom sheet: hanya di HP, tetap terlihat saat isi digulir */
+  .grab { display:none; }
+  @media (max-width:720px) {
+    .grab { display:grid; place-items:center; position:sticky; top:-20px; z-index:5; height:28px; margin:-20px -20px 0; background:var(--card); touch-action:none; }
+    .grab::before { content:""; width:40px; height:5px; border-radius:99px; background:var(--mute); opacity:.4; transition:opacity .15s, width .15s; }
+    dialog.drag .grab::before { opacity:.75; width:48px; }
+    dialog.drag { will-change:transform; user-select:none; -webkit-user-select:none; }
+  }
+  /* iOS memberi input tanggal lebar bawaan yang mengabaikan width:100% */
+  @supports (-webkit-touch-callout:none) {
+    input[type=date], input[type=month] { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; }
+    input[type=date]::-webkit-date-and-time-value, input[type=month]::-webkit-date-and-time-value { text-align:left; }
+  }
   @media (max-width:720px) { .morepop { transform-origin:bottom right; } }
 
   /* ================= Merek Lumbung: hijau sawah + emas gabah ================= */
@@ -1294,7 +1307,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia(
 const MOTION = {
   pop: { ms: 200, kf: () => [{ opacity: 0, transform: "translateY(-8px) scale(.96)" }, { opacity: 1, transform: "none" }] },
   popup: { ms: 220, kf: () => [{ opacity: 0, transform: "translateY(12px) scale(.97)" }, { opacity: 1, transform: "none" }] },
-  dialog: { ms: 240, kf: () => phone.matches ? [{ opacity: .4, transform: "translateY(100%)" }, { opacity: 1, transform: "none" }] : [{ opacity: 0, transform: "translateY(12px) scale(.97)" }, { opacity: 1, transform: "none" }] },
+  dialog: { ms: 240, kf: (el) => phone.matches ? [{ opacity: .4, transform: "translateY(100%)" }, { opacity: 1, transform: `translateY(${el._dragY || 0}px)` }] : [{ opacity: 0, transform: "translateY(12px) scale(.97)" }, { opacity: 1, transform: "none" }] },
   backdrop: { ms: 240, pseudo: "::backdrop", kf: () => [{ opacity: 0 }, { opacity: 1 }] },
   toast: { ms: 260, kf: () => [{ opacity: 0, transform: "translate(-50%,14px) scale(.98)" }, { opacity: 1, transform: "translate(-50%,0)" }] },
   tip: { ms: 120, kf: () => [{ opacity: 0 }, { opacity: 1 }] },
@@ -1307,7 +1320,7 @@ function move(el, kind, open, done) {
   let an = cur && cur.an;
   if (an) an.reverse();
   else { // tutup: jalur yang sama dibalik, dengan kurva yang langsung bergerak supaya klik terasa responsif
-    const kf = m.kf();
+    const kf = m.kf(el);
     an = el.animate(open ? kf : kf.reverse(), { duration: open ? m.ms : m.ms * .85, easing: open ? EASE : EASE_OUT, fill: "both", pseudoElement: m.pseudo });
   }
   const st = all[kind] = { an, open };
@@ -1323,7 +1336,7 @@ function move(el, kind, open, done) {
       // Kembalikan fokus ke tombol pemicu, termasuk bila dialog dibuka dari dialog lain
       const from = document.activeElement, host = from && from.closest && from.closest("dialog");
       this._opener = host ? host._opener : from;
-      nativeShow.call(this); this._dirty = false;
+      nativeShow.call(this); this._dirty = false; this._dragY = 0; this.style.transform = "";
     }
     this._closing = false; this.classList.remove("closing");
     move(this, "dialog", true); move(this, "backdrop", true);
@@ -1333,7 +1346,7 @@ function move(el, kind, open, done) {
     this._closing = true; this.classList.add("closing");
     move(this, "backdrop", false);
     move(this, "dialog", false, () => {
-      this._closing = false; this.classList.remove("closing"); nativeClose.call(this, v);
+      this._closing = false; this.classList.remove("closing"); nativeClose.call(this, v); this._dragY = 0; this.style.transform = "";
       const o = this._opener;
       if (o && o.isConnected && !document.querySelector("dialog[open]")) o.focus({ preventScroll: true });
     });
@@ -1350,6 +1363,50 @@ function move(el, kind, open, done) {
     d.addEventListener("click", (e) => { if (down && outside(e) && !d._dirty) d.dispatchEvent(new Event("cancel", { cancelable: true })); down = false; });
   });
 }
+
+// Bottom sheet di HP: geser ke bawah untuk menutup, dari pegangan atau dari isi yang sudah di posisi paling atas.
+// Kode pemulihan (dsecret) tidak ikut, karena hanya ditampilkan sekali.
+document.querySelectorAll("dialog:not(#dsecret)").forEach((d) => {
+  const g = document.createElement("div"); g.className = "grab"; g.setAttribute("aria-hidden", "true"); d.prepend(g);
+  let s = null;
+  const inner = (el) => { for (; el && el !== d; el = el.parentElement) if (el.scrollTop > 0) return true; return false; };
+  d.addEventListener("touchstart", (e) => {
+    s = null;
+    if (!phone.matches || d._closing || e.touches.length !== 1 || (d._mv && d._mv.dialog)) return;
+    const t = e.touches[0], grab = g.contains(e.target);
+    if (!grab && (d.scrollTop > 0 || inner(e.target) || (e.target === document.activeElement && e.target.matches("input,textarea")))) return;
+    s = { x: t.clientX, y: t.clientY, on: false, last: t.clientY, at: e.timeStamp, v: 0 };
+  }, { passive: true });
+  d.addEventListener("touchmove", (e) => {
+    if (!s) return;
+    if (e.touches.length !== 1) return end(false);
+    const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (!s.on) {
+      if (!dx && !dy) return;
+      if (dy <= Math.abs(dx)) { s = null; return; } // ke atas = gulir, ke samping = bukan menutup
+      if (e.cancelable) e.preventDefault();
+      if (dy < 6) return;
+      s.on = true; s.y = t.clientY; d.classList.add("drag");
+    }
+    if (e.cancelable) e.preventDefault();
+    const dt = e.timeStamp - s.at; if (dt > 0) s.v = .6 * (t.clientY - s.last) / dt + .4 * s.v;
+    s.last = t.clientY; s.at = e.timeStamp;
+    d._dragY = Math.max(0, t.clientY - s.y); d.style.transform = `translateY(${d._dragY}px)`;
+  }, { passive: false });
+  const end = async (ok, stamp = 0) => {
+    const c = s; s = null; if (!c || !c.on) return;
+    d.classList.remove("drag");
+    const y = d._dragY, flick = c.v > .5 && stamp - c.at < 80;
+    const shut = ok && (y > Math.min(140, d.offsetHeight * .3) || (flick && y > 24));
+    // Isian yang belum disimpan tidak dibuang diam-diam
+    const keep = d._dirty && d.querySelector(".actions .primary") && d.id !== "dconfirm";
+    if (shut && !keep) return d.dispatchEvent(new Event("cancel", { cancelable: true }));
+    d._dragY = 0; d.style.transform = "";
+    if (!calm.matches) d.animate([{ transform: `translateY(${y}px)` }, { transform: "none" }], { duration: 220, easing: EASE });
+    if (shut && await ask("Tutup tanpa menyimpan? Isianmu akan hilang.", "Tutup")) d.dispatchEvent(new Event("cancel", { cancelable: true }));
+  };
+  d.addEventListener("touchend", (e) => end(true, e.timeStamp)); d.addEventListener("touchcancel", () => end(false));
+});
 
 // Popover: lonceng, akun, dan menu Lainnya
 function setPop(btn, pop, open) {
