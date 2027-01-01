@@ -3,7 +3,7 @@
 // bukan prediksi dan bukan saran beli/jual instrumen tertentu.
 import { addMonths, currentMonth, getActuals, incomeSchedule, investSchedule, listBudget, resolveMonth, type BudgetItem } from "./budget.ts";
 import { getPeriod } from "./period.ts";
-import { ASSET_TYPES, ValidationError, getPortfolio, type AssetType, type Env, type Portfolio } from "./service.ts";
+import { ASSET_TYPES, ValidationError, getPortfolio, isoDate, type AssetType, type Env, type Portfolio } from "./service.ts";
 
 const TYPES: AssetType[] = ASSET_TYPES;
 const LABEL: Record<AssetType, string> = { stock: "Saham", gold: "Emas", cash: "Kas", bond: "Obligasi/SBN", fund: "Reksa dana/RDPU" };
@@ -145,9 +145,7 @@ function validateGoal(body: any, partial: boolean) {
     out.target_amount_idr = a;
   }
   if (!partial || body.target_date !== undefined) {
-    const d = String(body.target_date ?? "");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d))) throw new ValidationError("target_date harus format YYYY-MM-DD");
-    out.target_date = d;
+    out.target_date = isoDate(body.target_date, "target_date");
   }
   if (body.monthly_contribution_idr !== undefined) {
     const c = Number(body.monthly_contribution_idr);

@@ -1,6 +1,6 @@
 // Transaksi investasi & biayanya: biaya platform, pajak, dan selisih kurs saat membeli saham AS.
 import { adjustFeedUnits } from "./feeds.ts";
-import { ValidationError, getPortfolio, type Env } from "./service.ts";
+import { ValidationError, getPortfolio, isoDate, type Env } from "./service.ts";
 
 export const SIDES = ["buy", "sell", "topup", "withdraw"] as const;
 export interface Txn {
@@ -31,8 +31,7 @@ export function txnCost(t: Pick<Txn, "amount_idr" | "usd_amount" | "fx_mid" | "f
 
 function validate(body: any) {
   if (typeof body !== "object" || body === null) throw new ValidationError("Body harus objek");
-  const date = String(body.date ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new ValidationError("date harus YYYY-MM-DD");
+  const date = isoDate(body.date);
   if (!SIDES.includes(body.side)) throw new ValidationError("side harus buy, sell, topup, atau withdraw");
   const num = (k: string, opt = true) => {
     if (body[k] === undefined || body[k] === null || body[k] === "") { if (opt) return null; throw new ValidationError(`${k} wajib`); }

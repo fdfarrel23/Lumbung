@@ -1,5 +1,5 @@
 import { addMonths, checkMonth, currentMonth } from "./budget.ts";
-import { ValidationError, getPortfolio, jakartaDate, type Env } from "./service.ts";
+import { ValidationError, getPortfolio, isoDate, jakartaDate, type Env } from "./service.ts";
 
 export interface FixedAsset {
   id: number;
@@ -35,7 +35,6 @@ export function yearsBetween(from: string, to: string): number {
   return (Date.parse(to) - Date.parse(from)) / (365.25 * 86400000);
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const num = (v: unknown, field: string, min = 0, max = Infinity) => {
   const n = Number(v);
   if (!Number.isFinite(n) || n < min || n > max) throw new ValidationError(`${field} harus berupa angka ${min}..${max === Infinity ? "" : max}`);
@@ -51,9 +50,7 @@ function validateFixed(body: any, partial: boolean) {
     out.name = n;
   }
   if (!partial || body.purchase_date !== undefined) {
-    const d = String(body.purchase_date ?? "");
-    if (!DATE_RE.test(d) || Number.isNaN(Date.parse(d))) throw new ValidationError("purchase_date harus format YYYY-MM-DD");
-    out.purchase_date = d;
+    out.purchase_date = isoDate(body.purchase_date, "purchase_date", 1950);
   }
   if (!partial || body.cost_idr !== undefined) out.cost_idr = num(body.cost_idr, "cost_idr");
   if (!partial || body.reference_idr !== undefined) out.reference_idr = num(body.reference_idr, "reference_idr");

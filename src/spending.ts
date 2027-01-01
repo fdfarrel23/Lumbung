@@ -2,7 +2,7 @@
 // Budget = pos di tabel budget_items (sama dengan menu Alokasi Gaji), jadi rencana dan catatan harian selalu sinkron.
 import { addMonths, checkMonth, isBill, listBudget, resolveMonth, type BudgetItem, type BudgetLog } from "./budget.ts";
 import { getPeriod, periodEnd, periodStart, shiftDate, type Period } from "./period.ts";
-import { ValidationError, jakartaDate, type Env } from "./service.ts";
+import { ValidationError, isoDate, jakartaDate, type Env } from "./service.ts";
 
 export const ENTRY_KINDS = ["income", "expense"] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
@@ -62,19 +62,13 @@ export async function deleteCategory(env: Env, id: number) {
 
 // ---------- Catatan ----------
 
-export function checkDate(v: unknown) {
-  const s = String(v ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(Date.parse(s)) || new Date(s).toISOString().slice(0, 10) !== s) throw new ValidationError("date harus tanggal YYYY-MM-DD");
-  return s;
-}
-
 async function validateEntry(env: Env, body: any, old: Entry | null) {
   if (typeof body !== "object" || body === null) throw new ValidationError("Body harus objek");
   const kind = (body.kind ?? old?.kind) as EntryKind;
   if (!ENTRY_KINDS.includes(kind)) throw new ValidationError("kind harus income atau expense");
   const amount = Math.round(Number(body.amount_idr ?? old?.amount_idr));
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1e13) throw new ValidationError("Nominal harus lebih dari 0");
-  const date = body.date === undefined ? old?.date ?? jakartaDate() : checkDate(body.date);
+  const date = body.date === undefined ? old?.date ?? jakartaDate() : isoDate(body.date);
   let category: Category | null = null;
   const cid = body.category_id === undefined ? old?.category_id : body.category_id;
   if (cid) {

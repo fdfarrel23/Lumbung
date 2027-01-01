@@ -8,7 +8,7 @@ import { getNetWorth } from "./networth.ts";
 import {
   allocationByType, forecast, getAssumptions, getTargets, listGoals, monthsToReach, plannedContrib, type Assumptions,
 } from "./planning.ts";
-import { ASSET_TYPES, ValidationError, getPortfolio, jakartaDate, type AssetType, type Env, type Position } from "./service.ts";
+import { ASSET_TYPES, ValidationError, getPortfolio, isoDate, jakartaDate, type AssetType, type Env, type Position } from "./service.ts";
 
 const TYPES: AssetType[] = ASSET_TYPES;
 const LBL: Record<AssetType, string> = { stock: "Saham/ETF", gold: "Emas", cash: "Kas", bond: "Obligasi/SBN", fund: "Reksa dana/RDPU" };
@@ -232,7 +232,6 @@ export interface Protection {
   renewal_date: string | null; notes: string | null;
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const optNum = (v: unknown, f: string) => {
   if (v === null || v === "" || v === undefined) return null;
   const n = Number(v);
@@ -241,9 +240,7 @@ const optNum = (v: unknown, f: string) => {
 };
 const optDate = (v: unknown, f: string) => {
   if (v === null || v === "" || v === undefined) return null;
-  const s = String(v);
-  if (!DATE_RE.test(s) || Number.isNaN(Date.parse(s))) throw new ValidationError(`${f} harus format YYYY-MM-DD`);
-  return s;
+  return isoDate(v, f);
 };
 
 function validateProtection(body: any, partial: boolean) {

@@ -3,15 +3,14 @@ import { addMonths, currentMonth, listBudget } from "./budget.ts";
 import { couponDates, feedHistory, listFeeds, type Feed } from "./feeds.ts";
 import { averageRoutineExpense } from "./health.ts";
 import { getAssumptions } from "./planning.ts";
-import { ValidationError, getPortfolio, jakartaDate, type Env } from "./service.ts";
+import { ValidationError, getPortfolio, isoDate, jakartaDate, type Env } from "./service.ts";
 
 export const INCOME_KINDS = ["coupon", "dividend", "interest", "cashback", "other"] as const;
 export interface IncomeEvent { id: number; date: string; asset_id: number | null; symbol: string | null; kind: (typeof INCOME_KINDS)[number]; gross_idr: number; tax_idr: number; notes: string | null }
 
 function validate(body: any) {
   if (typeof body !== "object" || body === null) throw new ValidationError("Body harus objek");
-  const date = String(body.date ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new ValidationError("date harus YYYY-MM-DD");
+  const date = isoDate(body.date);
   if (!INCOME_KINDS.includes(body.kind)) throw new ValidationError(`kind harus salah satu dari: ${INCOME_KINDS.join(", ")}`);
   const gross = Number(body.gross_idr), tax = Number(body.tax_idr ?? 0);
   if (!Number.isFinite(gross) || gross < 0) throw new ValidationError("gross_idr harus >= 0");
@@ -23,7 +22,11 @@ function validate(body: any) {
 
 export async function createIncome(env: Env, body: unknown) {
   const v = validate(body);
-  if (v.asset_id && !v.symbol) v.symbol = (await env.DB.prepare("SELECT symbol FROM assets WHERE user_id = :uid AND id = ?1").bind(v.asset_id).first<{ symbol: string }>())?.symbol ?? null;
+  if (v.asset_id != null) {
+    const a = await env.DB.prepare("SELECT symbol FROM assets WHERE user_id = :uid AND id = ?1").bind(v.asset_id).first<{ symbol: string }>();
+    if (!a) throw new ValidationError("Aset tidak ditemukan");
+    v.symbol ??= a.symbol;
+  }
   return env.DB.prepare("INSERT INTO income_events (user_id, date, kind, gross_idr, tax_idr, asset_id, symbol, notes) VALUES (:uid,?1,?2,?3,?4,?5,?6,?7) RETURNING *")
     .bind(v.date, v.kind, v.gross_idr, v.tax_idr, v.asset_id, v.symbol, v.notes).first<IncomeEvent>();
 }

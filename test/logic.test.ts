@@ -480,3 +480,14 @@ test("bantalan menghitung sinking fund, dan tanggungan rutin dibaca walau baru m
   assert.equal(b.min_buffer_idr, 300_000); assert.equal(b.status, "watch");
   assert.equal(dependentsMonthly(items, "2027-01"), 600_000);
 });
+
+test("tanggal harus ada di kalender dan jumlah aset dibatasi", async () => {
+  const { isoDate, validateAssetInput } = await import("../src/service.ts");
+  assert.equal(isoDate("2028-02-29"), "2028-02-29");
+  for (const d of ["2027-02-29", "2027-02-30", "2027-13-01", "01/01/2027", "", null, "0001-01-01", "1999-12-31", "2999-12-31"]) assert.throws(() => isoDate(d), undefined, String(d));
+  assert.equal(isoDate("1985-06-01", "purchase_date", 1950), "1985-06-01");
+  const a = { type: "cash", symbol: "BCA", quantity: 5e6, avg_cost: 1 };
+  assert.ok(validateAssetInput(a, false));
+  assert.throws(() => validateAssetInput({ ...a, quantity: 1e30 }, false), /terlalu besar/);
+  assert.throws(() => validateAssetInput({ ...a, avg_cost: 1e14 }, false), /terlalu besar/);
+});

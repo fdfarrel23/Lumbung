@@ -15,7 +15,7 @@ import { createBudgetItem, deleteBudgetItem, getBudget, getBudgetPlan, setBudget
 import { Hono } from "hono";
 import auth, { AuthError, RateLimitError, account, assertSameOrigin, bearer, hit, publicUser, sessionUser, tokenUser, type AppEnv, type User } from "./auth.ts";
 import { captchaMode } from "./captcha.ts";
-import { FAVICON, MANIFEST, PRIVACY_HTML } from "./pages.ts";
+import { FAVICON, MANIFEST, NOT_FOUND_HTML, PRIVACY_HTML } from "./pages.ts";
 import { exportData, importData } from "./portability.ts";
 import { receiptReady, scanReceipt } from "./receipt.ts";
 import { createEntry, createStarter, deleteCategory, deleteEntry, getSpending, listCategories, saveCategory, updateEntry } from "./spending.ts";
@@ -306,7 +306,12 @@ const favicon = () => new Response(FAVICON, { headers: { "Content-Type": "image/
 app.get("/favicon.svg", favicon);
 app.get("/favicon.ico", favicon);
 app.get("/manifest.webmanifest", () => new Response(MANIFEST, { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" } }));
-app.notFound((c) => c.json({ error: "Not found" }, 404));
+app.notFound((c) => {
+  const p = c.req.path, browser = c.req.method === "GET" && (c.req.header("accept") ?? "").includes("text/html") && !/^\/(api|auth|mcp)(\/|$)/.test(p);
+  if (!browser) return c.json({ error: "Not found" }, 404);
+  const r = page(c, NOT_FOUND_HTML);
+  return new Response(r.body, { status: 404, headers: r.headers });
+});
 return app;
 }
 

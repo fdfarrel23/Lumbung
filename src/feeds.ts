@@ -1,7 +1,7 @@
 // Harga otomatis untuk aset bernilai manual (reksa dana, obligasi). Baris aset tidak pernah diubah:
 // nilai otomatis dihitung saat valuasi dari unit/nominal di asset_feeds dan harga terakhir yang diambil.
 import type { TenantStatement } from "./db.ts";
-import { ValidationError, jakartaDate, type Env } from "./service.ts";
+import { ValidationError, isoDate, jakartaDate, type Env } from "./service.ts";
 
 export const FEED_SOURCES = ["nav", "bond_price", "par"] as const;
 export type FeedSource = (typeof FEED_SOURCES)[number];
@@ -145,7 +145,7 @@ export function validateFeed(body: any) {
     coupon_tax: n("coupon_tax", 0, 0.5) ?? 0.1,
     enabled: body.enabled === false || body.enabled === 0 ? 0 : 1,
   };
-  for (const k of ["maturity_date", "purchase_date"]) if (out[k] && !/^\d{4}-\d{2}-\d{2}$/.test(out[k] as string)) throw new ValidationError(`${k} harus YYYY-MM-DD`);
+  for (const k of ["maturity_date", "purchase_date"]) if (out[k]) isoDate(out[k], k);
   if (out.coupon_freq != null && ![1, 2, 4, 12].includes(out.coupon_freq as number)) throw new ValidationError("coupon_freq harus 1, 2, 4, atau 12");
   if (out.source === "nav" && (!out.code || out.units == null)) throw new ValidationError("Reksa dana butuh kode produk dan jumlah unit");
   if (out.source === "bond_price" && (!out.code || out.nominal_idr == null)) throw new ValidationError("Obligasi butuh seri dan nominal");
@@ -161,7 +161,7 @@ export async function upsertFeed(env: Env, assetId: number, body: unknown) {
   if (body && (body as any).price != null && (body as any).price !== "") {
     const pr = Number((body as any).price);
     if (!Number.isFinite(pr) || pr < 50 || pr > 150) throw new ValidationError("Harga obligasi harus dalam persen, mis. 97.2");
-    const d = (body as any).price_date && /^\d{4}-\d{2}-\d{2}$/.test((body as any).price_date) ? (body as any).price_date : jakartaDate();
+    const d = (body as any).price_date ? isoDate((body as any).price_date, "price_date") : jakartaDate();
     Object.assign(v, { last_price: pr, last_date: d, last_source: "diisi manual", last_error: null });
   }
   const keys = Object.keys(v);

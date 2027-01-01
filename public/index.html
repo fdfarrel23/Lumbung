@@ -777,6 +777,14 @@
   .ent b, .ent .es { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ent b { font-size:14px; } .ent .es { font-size:12.5px; color:var(--mute); } .ent .ea { font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .catrow { display:grid; grid-template-columns:26px minmax(0,1fr) auto 44px; gap:10px; align-items:center; padding:7px 0; font-size:13.5px; font-variant-numeric:tabular-nums; } .catrow .meter { grid-column:2 / -1; height:6px; margin:0; } .catrow .meter i { background:var(--grain); } .catrow .pc { color:var(--mute); text-align:right; }
   .starter { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:var(--s5); align-items:center; } .starter h2 { font-size:20px !important; } .starter ul { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:13.5px; } .starter li { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:6px 0; }
+  #fasset label[hidden] { display:none; } #fasset .row:has(> label[hidden]) { grid-template-columns:minmax(0,1fr); } #fasset .row:has(> label[hidden]) > label { max-width:none; }
+  /* Isian nominal: awalan Rp/$ dan titik ribuan */
+  .rp { position:relative; display:block; margin-top:4px; } .rp input { margin-top:0; font-variant-numeric:tabular-nums; } .rp::before { content:attr(data-pre); position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--mute); font-weight:600; pointer-events:none; z-index:1; } .rp:not([data-pre=""]) input { padding-left:38px; } .rp:has(> input[hidden]) { display:none; } .tsel .rp, .bamt .rp { min-width:130px; }
+  /* Sedang diproses: tombol berputar, garis tipis di atas halaman */
+  button.busy { position:relative; color:transparent !important; pointer-events:none; opacity:1 !important; } button.busy > * { visibility:hidden; } button.busy::after { content:""; position:absolute; inset:0; margin:auto; width:16px; height:16px; border-radius:50%; border:2px solid var(--mute); border-top-color:transparent; animation:busy .7s linear infinite; } button.primary.busy::after { border-color:var(--card); border-top-color:transparent; } @keyframes busy { to { transform:rotate(360deg); } }
+  #toast.load { padding-left:40px; } #toast.load::before { content:""; position:absolute; left:16px; top:50%; width:14px; height:14px; margin-top:-7px; border-radius:50%; border:2px solid currentColor; border-top-color:transparent; animation:busy .7s linear infinite; box-sizing:border-box; }
+  #work { position:fixed; inset:0 0 auto 0; height:3px; z-index:90; overflow:hidden; opacity:0; transition:opacity .2s; pointer-events:none; } #work.on { opacity:1; } #work::after { content:""; position:absolute; inset:0 auto 0 0; width:35%; background:var(--brand2); border-radius:99px; animation:work 1.1s ease-in-out infinite; } @keyframes work { from { transform:translateX(-100%); } to { transform:translateX(300%); } }
+  @media (prefers-reduced-motion:reduce) { #work::after { animation:none; width:100%; } button.busy::after, #toast.load::before { animation-duration:2s; } }
   .rpin { position:relative; } .rpin::before { content:"Rp"; position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--mute); font-weight:600; pointer-events:none; }
   .rpin input { padding-left:42px; margin:0; font-size:22px; font-weight:700; height:54px; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
   #dentry { width:min(520px,94vw); } #dentry .seg { display:flex; margin-bottom:var(--s4); } #dentry .seg button { flex:1; padding:9px; }
@@ -909,6 +917,14 @@
   @media (max-width:1700px) { body.docked .dash:not(.new) { grid-template-columns:repeat(2,minmax(0,1fr)); } body.docked .dash:not(.new) > * { grid-column:auto !important; } body.docked .dash:not(.new) > #nwhero, body.docked .dash:not(.new) > #dspend, body.docked .dash:not(.new) > #dhealth { grid-column:1 / -1 !important; } body.docked #health { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media (max-width:1400px) { body.docked .dash:not(.new) { grid-template-columns:minmax(0,1fr); } }
   @media (max-width:720px) { .dash:not(.new) { grid-template-columns:minmax(0,1fr); } #health { grid-template-columns:repeat(2,minmax(0,1fr)); } .sph { grid-template-columns:minmax(0,1fr); gap:var(--s3); } #dspend .envs { grid-template-columns:minmax(0,1fr); } .hminis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  /* Nominal tidak boleh terpotong: angka yang hilang satu digit terbaca salah */
+  .env .pen { opacity:.55; margin-left:8px; vertical-align:-2px; } .env:hover .pen { opacity:1; }
+  #pos { container-type:inline-size; }
+  @container (max-width:760px) { .prow { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 48px max-content; } .prow .pn > div, .prow .pp { min-width:0; } }
+  @container (max-width:520px) { .prow { grid-template-columns:minmax(0,1fr) max-content; grid-template-areas:"n v"; } .prow .pn { grid-area:n; min-width:0; } .prow .pv { grid-area:v; } .prow .pp, .prow .pc { display:none; } .prow .pn > div, .prow .pn > div > div { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pgh { flex-wrap:wrap; } }
+  @media (max-width:720px) { .prow { grid-template-columns:minmax(0,1fr) max-content; grid-template-areas:"n v"; } .prow .pn { grid-area:n; min-width:0; } .prow .pv { grid-area:v; } .prow .pp, .prow .pc { display:none; } .prow .pn > div, .prow .pn > div > div { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pgh { flex-wrap:wrap; } }
+  @media (min-width:961px) and (max-width:1300px) { .sphero .gran { width:120px; } .sphero .amt { font-size:30px; } }
+  @media (max-width:350px) { .kpi .v { font-size:16px; } .facts3 b span { white-space:normal !important; } }
   /* Catat cepat: ada di bilah atas, jadi selalu terlihat walau halaman digulir */
   .quick { display:none; gap:var(--s2); margin-right:var(--s2); } .quick button { height:42px; white-space:nowrap; }
   @media (min-width:1180px) { .quick { display:flex; } }
@@ -1085,7 +1101,7 @@
           <input id="fyears" type="hidden" value="5"></div>
         <label class="tsel">Setoran<select id="fsource"><option value="budget">Ikuti anggaran</option><option value="manual">Angka tetap per bulan</option></select></label>
         <label class="tsel" id="fadjwrap">Dasar<select id="fadjust"><option value="plan">Sesuai rencana</option><option value="actual">Koreksi realisasi</option></select></label>
-        <label id="fmwrap" hidden>Setoran per bulan (IDR)<input id="fmonthly" type="number" min="0" step="100000" value="1000000"></label>
+        <label id="fmwrap" hidden>Setoran per bulan<input data-rp id="fmonthly" type="number" min="0" step="100000" value="1000000"></label>
       </div>
       <div id="fchart"></div>
       <div class="legend small" id="flegend"></div>
@@ -1134,6 +1150,7 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="work" aria-hidden="true"></div>
 
 <dialog id="dconfirm" aria-labelledby="cmsg"><form method="dialog">
   <p id="cmsg" style="margin:0 0 4px;font-size:15px"></p>
@@ -1170,8 +1187,8 @@
 <dialog id="dfixed"><form method="dialog" id="ffixed">
   <h2 style="font-size:18px;margin:0 0 14px">Aset tetap</h2>
   <label>Nama<input name="name" required maxlength="80" placeholder="Motor / Laptop"></label>
-  <div class="row"><label>Tanggal beli<input name="purchase_date" type="date" required></label><label>Uang yang dikeluarkan (IDR)<input name="cost_idr" type="number" min="0" step="any" required inputmode="numeric"></label></div>
-  <label>Harga pasar saat baru (IDR)<input name="reference_idr" type="number" min="0" step="any" required inputmode="numeric"></label>
+  <div class="row"><label>Tanggal beli<input name="purchase_date" type="date" required></label><label>Uang yang dikeluarkan<input data-rp name="cost_idr" type="number" min="0" step="any" required inputmode="numeric"></label></div>
+  <label>Harga pasar saat baru<input data-rp name="reference_idr" type="number" min="0" step="any" required inputmode="numeric"></label>
   <div class="row"><label>Susut tahun pertama (%)<input name="r1" type="number" min="0" max="95" step="any" value="25" required></label><label>Susut tahun berikutnya (%)<input name="r2" type="number" min="0" max="95" step="any" value="15" required></label></div>
   <p class="small mute">Nilai turun tiap tahun mengikuti persen susut. Untuk barang yang tidak menyusut (tanah, perhiasan), isi 0.</p>
   <label>Catatan<input name="notes"></label><div class="err" id="fxerr"></div>
@@ -1180,7 +1197,7 @@
 <dialog id="dliab"><form method="dialog" id="fliab">
   <h2 style="font-size:18px;margin:0 0 14px">Utang atau cicilan</h2>
   <label>Nama<input name="name" required maxlength="80" placeholder="Cicilan motor / Paylater"></label>
-  <div class="row"><label>Sisa utang (IDR)<input name="balance_idr" type="number" min="0" step="any" required inputmode="numeric"></label><label>Cicilan per bulan (IDR)<input name="monthly_payment_idr" type="number" min="0" step="any" value="0" inputmode="numeric"></label></div>
+  <div class="row"><label>Sisa utang<input data-rp name="balance_idr" type="number" min="0" step="any" required inputmode="numeric"></label><label>Cicilan per bulan<input data-rp name="monthly_payment_idr" type="number" min="0" step="any" value="0" inputmode="numeric"></label></div>
   <label>Cicilan terakhir (bulan)<input name="end_month" type="month"></label>
   <label>Catatan<input name="notes"></label><div class="err" id="lberr"></div>
   <div class="actions"><button type="button" class="danger" id="lbdel" style="margin-right:auto">Hapus</button><button type="button" id="lbcancel">Batal</button><button class="primary" id="lbsave" value="save">Simpan</button></div>
@@ -1203,8 +1220,8 @@
   </div>
   <label>Nama (opsional)<input name="name"></label>
   <div class="row">
-    <label>Jumlah<input name="quantity" type="number" step="any" min="0" required></label>
-    <label>Harga beli rata-rata<input name="avg_cost" type="number" step="any" min="0" value="0"></label>
+    <label>Jumlah<input data-num name="quantity" type="number" step="any" min="0" required></label>
+    <label>Harga beli rata-rata<input data-rp data-cur name="avg_cost" type="number" step="any" min="0" value="0"></label>
   </div>
   <div class="row">
     <label>Mata uang<select name="currency"><option>IDR</option><option>USD</option></select></label>
@@ -1216,14 +1233,14 @@
   </div>
   <label>Catatan<input name="notes"></label>
   <p class="small ins" id="afeedinfo" hidden></p>
-  <p class="small mute">Saham: ticker Yahoo (IDX pakai .JK; jumlah dalam lembar, 1 lot = 100). Emas: ANTAM (Rp/gram, harga manual) atau XAU (spot). Kas, obligasi, reksa dana: isi Jumlah dengan nilai saat ini. Untuk obligasi/reksa dana, isi Harga beli dengan total modal supaya untung/rugi terhitung.</p>
+  <p class="small mute" id="ahint"></p>
   <div class="err" id="aerr"></div>
   <div class="actions"><button type="button" class="danger" id="adel" style="margin-right:auto">Hapus</button><button type="button" class="link" id="aprice">Harga manual</button><button type="button" class="link" id="afeed">Harga otomatis</button><button type="button" id="acancel">Batal</button><button class="primary" id="asave" value="save">Simpan</button></div>
 </form></dialog>
 
 <dialog id="dprice"><form method="dialog" id="fprice">
   <h2 style="color:var(--ink);text-transform:none;font-size:16px">Harga manual <span id="psym"></span></h2>
-  <label>Harga per gram (IDR)<input name="price" type="number" min="1" step="any" required inputmode="numeric"></label>
+  <label>Harga per gram<input data-rp name="price" type="number" min="1" step="any" required inputmode="numeric"></label>
   <p class="small mute">Lihat di logammulia.com. Pakai harga buyback bila ingin nilai yang benar-benar bisa dicairkan. Harga Antam tidak diperbarui otomatis, jadi perbarui sesekali.</p>
   <div class="err" id="perr"></div>
   <div class="actions"><button type="button" id="pcancel">Batal</button><button class="primary" id="psave" value="save">Simpan</button></div>
@@ -1231,13 +1248,14 @@
 
 <dialog id="dbud"><form method="dialog" id="fbud">
   <h2 id="btitle" style="color:var(--ink);text-transform:none;font-size:16px">Pos anggaran</h2>
+  <div class="callout" id="bused" style="margin:0 0 12px;justify-content:space-between" hidden></div>
   <label>Nama<input name="name" required placeholder="Kos / Saham US / THR"></label>
   <div class="row">
     <label>Jenis<select name="kind"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option><option value="saving">Tabungan (sinking fund)</option><option value="invest">Investasi</option></select></label>
     <label>Cara hitung<select name="mode" id="bmode"><option value="fixed">Nominal tetap</option><option value="pct">Persen dari pemasukan</option><option value="rem">Tampung sisa otomatis</option></select></label>
   </div>
   <div class="row">
-    <label id="bamtl">Nominal per bulan (IDR)<input name="amount_idr" type="number" min="0" step="any" required></label>
+    <label id="bamtl">Nominal per bulan<input data-rp name="amount_idr" type="number" min="0" step="any" required></label>
     <label id="bpctl" hidden>Persen (%)<input name="pct" type="number" min="0" max="100" step="any"></label>
     <label id="bbasel" hidden>Dari pemasukan<select name="base_item_id" id="bbase"></select></label>
   </div>
@@ -1260,7 +1278,7 @@
 
 <dialog id="dwish"><form method="dialog" id="fwish">
   <h2 id="wtitle" style="color:var(--ink);text-transform:none;font-size:16px">Barang wishlist</h2>
-  <div class="row"><label>Nama<input name="name" required placeholder="MacBook Air"></label><label>Harga (IDR)<input name="price_idr" type="number" min="1" step="any" required inputmode="numeric"></label></div>
+  <div class="row"><label>Nama<input name="name" required placeholder="MacBook Air"></label><label>Harga<input data-rp name="price_idr" type="number" min="1" step="any" required inputmode="numeric"></label></div>
   <div class="row">
     <label>Jenis kebutuhan<select name="category"><option value="keinginan">Keinginan (gaya hidup)</option><option value="produktif">Produktif (alat kerja/penghasilan)</option><option value="kebutuhan">Kebutuhan mendesak</option></select></label>
     <label>Kategori harga<select name="shop_kind"><option value="apple_mac">Mac / laptop Apple</option><option value="apple_audio">AirPods / audio Apple</option><option value="elektronik">Elektronik lain</option><option value="lainnya">Lainnya</option></select></label>
@@ -1272,7 +1290,7 @@
   <label>Bulan beli pilihan sendiri (opsional)<input name="target_month" type="month"></label>
   <details><summary>Kalau ditawari cicilan</summary>
     <div class="row" style="margin-top:8px"><label>Tenor (bulan)<input name="tenor_months" type="number" min="1" max="48" value="12"></label><label>Bunga flat (%/bln)<input name="interest_pct" type="number" min="0" max="10" step="0.01" value="0"></label></div>
-    <div class="row"><label>Biaya admin (IDR)<input name="admin_fee_idr" type="number" min="0" value="0"></label><label>Menabung paralel/bln (opsional)<input name="fund_monthly_idr" type="number" min="0" placeholder="otomatis 30% setoran"></label></div>
+    <div class="row"><label>Biaya admin<input data-rp name="admin_fee_idr" type="number" min="0" value="0"></label><label>Menabung paralel/bln (opsional)<input data-rp name="fund_monthly_idr" type="number" min="0" placeholder="otomatis 30% setoran"></label></div>
   </details>
   <div class="row"><label>Status<select name="status"><option value="planned">Direncanakan</option><option value="bought">Sudah dibeli</option></select></label><label>Catatan<input name="notes"></label></div>
   <div class="err" id="werr"></div>
@@ -1285,8 +1303,8 @@
     <label>Dibayar oleh<select name="source"><option value="employer">Kantor</option><option value="personal">Pribadi</option><option value="government">Pemerintah (PBI)</option></select></label>
   </div>
   <div class="row"><label>Nama<input name="name" placeholder="otomatis dari jenis"></label><label>Penyedia<input name="provider" placeholder="BPJS / nama asuransi"></label></div>
-  <div class="row"><label>Uang pertanggungan / limit (IDR)<input name="coverage_idr" type="number" min="0" step="any" inputmode="numeric"></label><label>Saldo (khusus JHT/JP)<input name="balance_idr" type="number" min="0" step="any" inputmode="numeric"></label></div>
-  <div class="row"><label>Premi/iuran pribadi (IDR)<input name="premium_idr" type="number" min="0" step="any" inputmode="numeric"></label><label>Periode premi<select name="premium_period"><option value="monthly">Per bulan</option><option value="yearly">Per tahun</option></select></label></div>
+  <div class="row"><label>Uang pertanggungan / limit<input data-rp name="coverage_idr" type="number" min="0" step="any" inputmode="numeric"></label><label>Saldo (khusus JHT/JP)<input data-rp name="balance_idr" type="number" min="0" step="any" inputmode="numeric"></label></div>
+  <div class="row"><label>Premi/iuran pribadi<input data-rp name="premium_idr" type="number" min="0" step="any" inputmode="numeric"></label><label>Periode premi<select name="premium_period"><option value="monthly">Per bulan</option><option value="yearly">Per tahun</option></select></label></div>
   <div class="row"><label>Tanggal perpanjangan<input name="renewal_date" type="date"></label><label>Catatan<input name="notes"></label></div>
   <p class="small mute">Saldo JHT bisa dicek di aplikasi JMO. Saldo JHT/JP masuk kekayaan bersih sebagai aset terkunci, tidak dihitung untuk tujuan keuangan.</p>
   <div class="err" id="prerr"></div>
@@ -1296,7 +1314,7 @@
   <h2 style="color:var(--ink);text-transform:none;font-size:16px">Agenda keuangan</h2>
   <label>Judul<input name="title" required placeholder="Bayar premi / Kupon ORI / Servis motor"></label>
   <div class="row"><label>Tanggal<input name="date" type="date" required></label><label>Ulangi<select name="repeat"><option value="none">Sekali</option><option value="monthly">Tiap bulan</option><option value="yearly">Tiap tahun</option></select></label></div>
-  <div class="row"><label>Jenis<select name="kind"><option value="bill">Tagihan</option><option value="income">Pemasukan</option><option value="coupon">Kupon</option><option value="maturity">Jatuh tempo</option><option value="tax">Pajak</option><option value="insurance">Asuransi</option><option value="other">Lainnya</option></select></label><label>Nominal (opsional)<input name="amount_idr" type="number" min="0" step="any" inputmode="numeric"></label></div>
+  <div class="row"><label>Jenis<select name="kind"><option value="bill">Tagihan</option><option value="income">Pemasukan</option><option value="coupon">Kupon</option><option value="maturity">Jatuh tempo</option><option value="tax">Pajak</option><option value="insurance">Asuransi</option><option value="other">Lainnya</option></select></label><label>Nominal (opsional)<input data-rp name="amount_idr" type="number" min="0" step="any" inputmode="numeric"></label></div>
   <label>Catatan<input name="notes"></label>
   <div class="err" id="everr"></div>
   <div class="actions"><button type="button" id="evcancel">Batal</button><button class="primary" id="evsave" value="save">Simpan</button></div>
@@ -1304,7 +1322,7 @@
 <dialog id="dfeed"><form method="dialog" id="ffeed">
   <h2 style="color:var(--ink);text-transform:none;font-size:16px">Harga otomatis <span id="fdsym"></span></h2>
   <label>Sumber<select name="source" id="fdsrc"><option value="">Mati (nilai diisi manual)</option><option value="nav">Reksa dana: NAB harian</option><option value="bond_price">Obligasi pasar (FR/PBS): harga % diisi, bunga berjalan otomatis</option><option value="par">Obligasi ritel tidak diperdagangkan (SBR/ST): nilai nominal</option></select></label>
-  <div class="row fd-any"><label id="fdcodel" class="fd-nav fd-bond">Kode<input name="code" placeholder="Kode produk / FR0095"></label><label class="fd-nav">Jumlah unit<input name="units" type="number" min="0" step="any"></label><label class="fd-bond fd-par">Nominal (IDR)<input name="nominal_idr" type="number" min="0" step="any"></label></div>
+  <div class="row fd-any"><label id="fdcodel" class="fd-nav fd-bond">Kode<input name="code" placeholder="Kode produk / FR0095"></label><label class="fd-nav">Jumlah unit<input data-num name="units" type="number" min="0" step="any"></label><label class="fd-bond fd-par">Nominal<input data-rp name="nominal_idr" type="number" min="0" step="any"></label></div>
   <div class="row fd-bond fd-par fd-row"><label>Kupon (% per tahun)<input name="coupon_pct" type="number" min="0" max="99" step="any"></label><label>Dibayar<select name="coupon_freq"><option value="2">Tiap 6 bulan</option><option value="12">Tiap bulan</option><option value="4">Tiap 3 bulan</option><option value="1">Tiap tahun</option></select></label></div>
   <div class="row fd-bond fd-par fd-row"><label>Jatuh tempo<input name="maturity_date" type="date"></label><label>Pajak kupon (%)<input name="tax_pct" type="number" min="0" max="50" step="any" value="10"></label></div>
   <div class="row fd-bond fd-row"><label>Harga terakhir (%)<input name="price" type="number" min="50" max="150" step="any" placeholder="mis. 97.2"></label><label>Per tanggal<input name="price_date" type="date"></label></div>
@@ -1318,7 +1336,7 @@
   <h2 style="color:var(--ink);text-transform:none;font-size:16px">Catat pendapatan pasif</h2>
   <div class="row"><label>Tanggal masuk<input name="date" type="date" required></label><label>Jenis<select name="kind"><option value="coupon">Kupon obligasi</option><option value="dividend">Dividen</option><option value="interest">Bunga</option><option value="cashback">Cashback/reward</option><option value="other">Lainnya</option></select></label></div>
   <label>Dari aset<select name="asset_id" id="incasset"></select></label>
-  <div class="row"><label>Kotor (IDR)<input name="gross_idr" type="number" min="0" step="any" required inputmode="numeric"></label><label>Pajak dipotong (IDR)<input name="tax_idr" type="number" min="0" step="any" value="0" inputmode="numeric"></label></div>
+  <div class="row"><label>Kotor<input data-rp name="gross_idr" type="number" min="0" step="any" required inputmode="numeric"></label><label>Pajak dipotong<input data-rp name="tax_idr" type="number" min="0" step="any" value="0" inputmode="numeric"></label></div>
   <label>Catatan<input name="notes"></label>
   <div class="err" id="incerr"></div>
   <div class="actions"><button type="button" id="inccancel">Batal</button><button class="primary" id="incsave" value="save">Simpan</button></div>
@@ -1327,10 +1345,10 @@
   <h2 style="color:var(--ink);text-transform:none;font-size:16px">Catat transaksi investasi</h2>
   <div class="row"><label>Tanggal<input name="date" type="date" required></label><label>Jenis<select name="side"><option value="buy">Beli</option><option value="sell">Jual</option><option value="topup">Top up / tukar ke USD</option><option value="withdraw">Tarik dana</option></select></label></div>
   <div class="row"><label>Aset<select name="asset_id" id="txnasset"></select></label><label>Platform<input name="platform" placeholder="otomatis dari aset"></label></div>
-  <div class="row"><label>Total rupiah keluar/masuk<input name="amount_idr" type="number" min="0" step="any" required inputmode="numeric"></label><label>Biaya tertulis (IDR)<input name="fee_idr" type="number" min="0" step="any" value="0" inputmode="numeric"></label></div>
-  <div class="row"><label>Unit / nominal (opsional)<input name="units" type="number" min="0" step="any" placeholder="unit RD atau nominal obligasi"></label><label>Pajak (IDR)<input name="tax_idr" type="number" min="0" step="any" value="0"></label></div>
+  <div class="row"><label>Total rupiah keluar/masuk<input data-rp name="amount_idr" type="number" min="0" step="any" required inputmode="numeric"></label><label>Biaya tertulis<input data-rp name="fee_idr" type="number" min="0" step="any" value="0" inputmode="numeric"></label></div>
+  <div class="row"><label>Unit / nominal (opsional)<input data-num name="units" type="number" min="0" step="any" placeholder="unit RD atau nominal obligasi"></label><label>Pajak<input data-rp name="tax_idr" type="number" min="0" step="any" value="0"></label></div>
   <details id="txnusd"><summary>Transaksi dolar (saham AS, GoTrade)</summary>
-    <div class="row" style="margin-top:8px"><label>Dolar yang diterima/dijual ($)<input name="usd_amount" type="number" min="0" step="any"></label><label>Kurs tengah<input name="fx_mid" type="number" min="0" step="any" id="txnfx"></label></div>
+    <div class="row" style="margin-top:8px"><label>Dolar yang diterima/dijual<input data-usd name="usd_amount" type="number" min="0" step="any"></label><label>Kurs tengah<input data-rp name="fx_mid" type="number" min="0" step="any" id="txnfx"></label></div>
   </details>
   <p class="small" id="txnprev"></p>
   <label>Catatan<input name="notes"></label>
@@ -1347,10 +1365,10 @@
   <h2 style="color:var(--ink);text-transform:none;font-size:16px">Goal</h2>
   <label>Nama<input name="name" required placeholder="Dana nikah"></label>
   <div class="row">
-    <label>Target (IDR)<input name="target_amount_idr" type="number" min="1" step="any" required></label>
+    <label>Target<input data-rp name="target_amount_idr" type="number" min="1" step="any" required></label>
     <label>Tanggal target<input name="target_date" type="date" required></label>
   </div>
-  <label>Setoran per bulan (IDR)<input name="monthly_contribution_idr" type="number" min="0" step="any" value="0"></label>
+  <label>Setoran per bulan<input data-rp name="monthly_contribution_idr" type="number" min="0" step="any" value="0"></label>
   <label>Catatan<input name="notes"></label>
   <div class="err" id="gerr2"></div>
   <div class="actions"><button type="button" class="danger" id="gdel" style="margin-right:auto">Hapus</button><button type="button" id="gcancel">Batal</button><button class="primary" id="gsave" value="save">Simpan</button></div>
@@ -1391,15 +1409,77 @@ const COLOR = { stock: "var(--stock)", gold: "var(--gold)", cash: "var(--cash)",
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
 const BUILD = "__BUILD__"; // diisi server; beda dengan server berarti tab ini memakai versi lama
-async function api(path, opts = {}) {
-  const res = await fetch("/api" + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
-  if (res.status === 401) { location.href = "/masuk"; throw new Error("unauthorized"); }
-  const nb = res.headers.get("X-Build"); if (nb && nb !== BUILD) $("newver").hidden = false;
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Error " + res.status);
-  if (opts.method && opts.method !== "GET" && !path.startsWith("/account") && !path.startsWith("/receipts")) window._stale = true;
-  return data;
+let lastBtn = null, lastTap = 0, flying = 0, workT;
+document.addEventListener("click", (e) => { lastTap = Date.now(); lastBtn = e.target.closest("button"); }, true);
+/** Garis proses muncul bila permintaan setelah ketukan pengguna belum selesai dalam 0,25 detik. */
+function working(d) {
+  flying += d; clearTimeout(workT);
+  if (flying > 0) workT = setTimeout(() => { if (flying > 0 && Date.now() - lastTap < 20000) $("work").classList.add("on"); }, 250);
+  else workT = setTimeout(() => { if (!flying) $("work").classList.remove("on"); }, 150);
 }
+async function api(path, opts = {}) {
+  const write = opts.method && opts.method !== "GET", b = write && lastBtn && Date.now() - lastTap < 1500 && lastBtn.isConnected && !lastBtn.classList.contains("busy") && lastBtn.id !== "refresh" ? lastBtn : null, was = b && b.disabled;
+  if (b) { b.classList.add("busy"); b.setAttribute("aria-busy", "true"); b.disabled = true; }
+  working(1);
+  try {
+    let res; try { res = await fetch("/api" + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } }); }
+    catch { throw new Error("Tidak bisa terhubung. Cek internetmu, lalu coba lagi. Isianmu masih ada."); }
+    if (res.status === 401) { location.href = "/masuk"; throw new Error("unauthorized"); }
+    const nb = res.headers.get("X-Build"); if (nb && nb !== BUILD) $("newver").hidden = false;
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Error " + res.status);
+    if (write && !path.startsWith("/account") && !path.startsWith("/receipts")) window._stale = true;
+    return data;
+  } finally {
+    working(-1);
+    if (b) { b.classList.remove("busy"); b.removeAttribute("aria-busy"); b.disabled = was; }
+  }
+}
+
+// ---- Isian nominal ----
+// Layar menampilkan "2.000.000", tapi .value dan FormData tetap berisi angka biasa ("2000000"), jadi form lain tidak perlu tahu.
+const rawVal = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+const grp = (t) => { let [a, ...d] = t.replace(/[^\d,]/g, "").split(","); a = a.replace(/^0+(?=\d)/, ""); return (a || (d.length ? "0" : "")).replace(/\B(?=(\d{3})+$)/g, ".") + (d.length ? "," + d.join("") : ""); };
+const ungrp = (t) => t.replace(/[^\d,]/g, "").replace(",", ".").replace(/\.$/, "");
+/** Angka tempelan dari mana pun: "Rp 1.500.000", "1,500,000", "763.03". */
+function pasted(t, dec) {
+  t = t.replace(/[^\d.,]/g, ""); const p = t.lastIndexOf("."), c = t.lastIndexOf(",");
+  if (p >= 0 && c >= 0) { const d = p > c ? "." : ","; return t.split(d === "." ? "," : ".").join("").replace(d, ","); }
+  const k = p >= 0 ? "." : ",", parts = t.split(k); if (parts.length < 2) return t;
+  return parts.length > 2 || (parts[1].length === 3 && !dec) ? parts.join("") : parts.join(",");
+}
+function moneyInput(i) {
+  if (i._rp) return; i._rp = true;
+  const g = () => rawVal.get.call(i), w = document.createElement("span"), min = i.min === "" ? null : Number(i.min), init = g();
+  const cur = () => i.form?.elements.currency?.value, kind = () => i.form?.elements.type?.value;
+  const pre = () => i.hasAttribute("data-usd") || (i.hasAttribute("data-cur") && cur() === "USD") ? "$" : i.hasAttribute("data-rp") ? "Rp" : i.name === "quantity" && ["cash", "bond", "fund"].includes(kind()) ? (cur() === "USD" ? "$" : "Rp") : "";
+  const check = () => { const v = ungrp(g()); i.setCustomValidity(v !== "" && min != null && Number(v) < min ? "Nominal harus lebih dari 0" : ""); };
+  const put = (t) => { rawVal.set.call(i, t); check(); };
+  const sync = () => { w.dataset.pre = pre(); put(grp(g().includes(".") && !g().includes(",") && /^\d*\.\d{1,2}$|^\d+\.\d{4,}$/.test(g()) ? g().replace(".", ",") : g())); };
+  w.className = "rp"; i.type = "text"; i.inputMode = "decimal"; i.autocomplete = "off"; i.before(w); w.append(i);
+  Object.defineProperty(i, "value", { configurable: true, get: () => ungrp(g()), set: (v) => {
+    let n = v === "" || v == null ? "" : String(v); w.dataset.pre = pre();
+    if (n && !/^\d*(\.\d*)?$/.test(n)) n = Number.isFinite(Number(n)) ? Number(n).toFixed(8).replace(/\.?0+$/, "") : "";
+    if (n.includes(".") && pre()) n = String(Number(Number(n).toFixed(pre() === "$" ? 4 : 2)));
+    put(grp(n.replace(".", ","))); } });
+  i.value = init;
+  i.addEventListener("input", (e) => {
+    let t = g(), at = i.selectionStart; const dec = pre() !== "Rp";
+    if (e.data === "." && dec) { // titik di angka berdesimal = koma; titik kedua berarti pemisah ribuan
+      const had = t.includes(","); t = had ? t.replace(",", "") : t.slice(0, at - 1) + "," + t.slice(at); if (had) at--;
+    }
+    const sig = t.slice(0, at).replace(/[^\d,]/g, "").length; put(grp(t)); t = g();
+    let p = 0, n = 0; while (n < sig && p < t.length) { if (/[\d,]/.test(t[p])) n++; p++; } i.setSelectionRange(p, p);
+  });
+  i.addEventListener("paste", (e) => { e.preventDefault(); const t = g(), a = i.selectionStart, b = i.selectionEnd, v = pasted(e.clipboardData.getData("text"), pre() !== "Rp"); put(grp(t.slice(0, a) + v + t.slice(b))); i.setSelectionRange(g().length, g().length); i.dispatchEvent(new Event("change", { bubbles: true })); });
+  i.addEventListener("focus", () => { if (ungrp(g()) === "0") i.select(); });
+  if (i.form && !i.form._rp) { i.form._rp = true;
+    i.form.addEventListener("formdata", (e) => { for (const x of e.target.querySelectorAll("input[name]")) if (x._rp && e.formData.has(x.name)) e.formData.set(x.name, x.value); });
+    i.form.addEventListener("reset", () => setTimeout(() => i.form.querySelectorAll("input").forEach((x) => x._sync && x._sync())));
+    i.form.addEventListener("change", (e) => { if (["currency", "type"].includes(e.target.name)) i.form.querySelectorAll("input").forEach((x) => x._sync && x._sync()); }); }
+  i._sync = sync;
+}
+const moneyUp = (root = document) => root.querySelectorAll("input[data-rp],input[data-usd],input[data-num]").forEach(moneyInput);
 
 // ---- Gerak buka/tutup: satu mesin untuk popover, dialog, toast, dan tooltip ----
 // Menutup = jalur gerak yang sama, dibalik. Bila diklik lagi di tengah jalan, gerak berbalik dari posisi saat itu.
@@ -1545,13 +1625,13 @@ function toast(msg, kind) {
   const t = $("toast"), shown = t.classList.contains("show");
   t.textContent = msg; t.className = "show " + (kind || "");
   if (!shown || t._leaving) { t._leaving = false; move(t, "toast", true); }
-  toast.arm();
+  if (kind === "load") clearTimeout(toast._t); else toast.arm();
 }
 toast.hide = () => { const t = $("toast"); clearTimeout(toast._t); if (!t.classList.contains("show") || t._leaving) return; t._leaving = true; move(t, "toast", false, () => { t._leaving = false; t.className = ""; }); };
 toast.arm = () => { clearTimeout(toast._t); toast._t = setTimeout(toast.hide, 6000); };
 $("toast").onclick = toast.hide; // ketuk untuk menutup; arahkan kursor untuk menahan
 $("toast").onpointerenter = () => clearTimeout(toast._t);
-$("toast").onpointerleave = () => toast.arm();
+$("toast").onpointerleave = () => { if (!$("toast").classList.contains("load")) toast.arm(); };
 function ask(msg, okLabel = "Hapus") {
   return new Promise((resolve) => {
     const d = $("dconfirm"); $("cmsg").textContent = msg; $("cok").textContent = okLabel;
@@ -1927,37 +2007,71 @@ $("adel").onclick = async () => {
 };
 $("aprice").onclick = () => { const p = lastAssets.find((x) => x.id == editingId); if (!p) return; $("dasset").close(); priceSym = p.symbol; $("psym").textContent = priceSym; $("fprice").reset(); $("perr").textContent = ""; $("dprice").showModal(); };
 
+/** Form aset mengikuti jenisnya: kas cukup saldo dan nama, tanpa kode atau harga beli. */
+const AFORM = {
+  stock: { symbol: ["Kode saham", "BBCA.JK / AAPL"], quantity: ["Jumlah (lembar)"], avg_cost: ["Harga beli per lembar"], platform: ["Platform", "GoTrade / Stockbit"], name: ["Nama (opsional)", "Bank Central Asia"], hint: "Saham Indonesia pakai akhiran .JK, 1 lot = 100 lembar. Saham Amerika cukup kodenya, boleh pecahan." },
+  gold: { symbol: ["Kode emas", "ANTAM / XAU"], quantity: ["Berat (gram)"], avg_cost: ["Harga beli per gram"], platform: ["Tempat simpan", "Antam / Pegadaian"], name: ["Nama (opsional)", "Emas batangan"], hint: "ANTAM: harga per gram diisi sendiri. XAU: mengikuti harga emas dunia otomatis." },
+  cash: { quantity: ["Saldo"], platform: ["Bank / dompet", "BCA / GoPay / tunai"], name: ["Nama", "Tabungan BCA"], hint: "Cukup isi saldonya. Ubah angkanya kapan saja kalau saldo berubah." },
+  bond: { symbol: ["Kode obligasi", "PBS030 / SBR015"], quantity: ["Nilai saat ini"], avg_cost: ["Total modal"], platform: ["Platform", "Bibit"], name: ["Nama (opsional)", ""], hint: "Total modal dipakai untuk menghitung untung/rugi. Harga otomatis bisa diaktifkan setelah asetnya disimpan." },
+  fund: { symbol: ["Kode / singkatan", "RDPU-TRIM"], quantity: ["Nilai saat ini"], avg_cost: ["Total modal"], platform: ["Platform", "Bibit"], name: ["Nama (opsional)", "RDPU TRIM Kas 2"], hint: "Total modal dipakai untuk menghitung untung/rugi. Harga otomatis bisa diaktifkan setelah asetnya disimpan." },
+};
+let curPicked = false;
+function assetFields() {
+  const e = $("fasset").elements, t = e.type.value, F = AFORM[t], lab = (k) => e[k].closest("label");
+  for (const k of ["symbol", "quantity", "avg_cost", "platform", "name"]) { const on = !!F[k]; lab(k).hidden = !on; if (on) { lab(k).firstChild.textContent = F[k][0]; e[k].placeholder = F[k][1] || ""; } }
+  e.symbol.required = !!F.symbol; lab("liquidity").hidden = t === "cash"; lab("currency").hidden = t === "gold" && e.currency.value === "IDR";
+  if (!editingId && !curPicked && t !== "stock") e.currency.value = "IDR";
+  $("ahint").textContent = F.hint; $("fasset").querySelectorAll("input").forEach((x) => x._sync && x._sync());
+}
+$("fasset").elements.type.addEventListener("change", assetFields);
+$("fasset").elements.currency.addEventListener("change", () => { curPicked = true; });
+// Saham tanpa .JK umumnya berharga dolar; pilihan pengguna tetap menang
+$("fasset").elements.symbol.addEventListener("change", (ev) => { const e = $("fasset").elements; if (editingId || curPicked || e.type.value !== "stock" || !ev.target.value.trim()) return; e.currency.value = /\.JK$/i.test(ev.target.value.trim()) ? "IDR" : "USD"; assetFields(); });
 function openAsset(p) {
   editingId = p ? p.id : null;
   const f = $("fasset");
   f.reset();
   $("dtitle").textContent = p ? "Ubah aset" : "Tambah aset";
-  for (const k of ["type", "symbol", "name", "quantity", "avg_cost", "currency", "platform", "liquidity", "notes"]) if (p && p[k] != null) f.elements[k].value = p[k];
+  for (const k of ["type", "currency", "symbol", "name", "quantity", "avg_cost", "platform", "liquidity", "notes"]) if (p && p[k] != null) f.elements[k].value = p[k];
   if (p) f.elements.emergency.value = p.emergency ? "1" : "0";
   $("adel").hidden = !p; $("aprice").hidden = !(p && p.type === "gold");
   $("afeed").hidden = !(p && ["bond", "fund"].includes(p.type));
   const fd = p && (window._feeds || []).find((x) => x.asset_id === p.id && x.enabled);
   $("afeedinfo").hidden = !fd;
   if (fd) $("afeedinfo").textContent = "Harga otomatis aktif (" + ({ nav: "NAB reksa dana", bond_price: "harga obligasi", par: "nilai nominal" })[fd.source] + "). Kolom Jumlah tidak dipakai selama harga otomatis menyala; ubah unit/nominal lewat tombol Harga otomatis atau catat transaksi.";
-  $("aerr").textContent = "";
+  $("aerr").textContent = ""; curPicked = !!p; assetFields();
   $("dasset").showModal();
 }
 $("add").onclick = () => openAsset(null);
 $("acancel").onclick = () => $("dasset").close();
+/** Aset tampil dulu, harga pasarnya menyusul. Setiap tahap diberitahukan. */
+async function afterAsset(a, fresh, needPrice) {
+  const did = fresh ? "ditambahkan" : "diperbarui", nm = a.name || a.symbol, market = needPrice && ["stock", "gold"].includes(a.type);
+  toast(market ? `${nm} ${did}. Mengambil harga terbaru…` : `${nm} ${did}. Memperbarui tampilan…`, "load"); lastTap = Date.now();
+  let err = "";
+  if (market) { const r = loadAll(); err = await api("/refresh", { method: "POST" }).then((x) => (x.errors || {})[a.symbol] || "").catch((e) => e.message); await r; }
+  await loadAll();
+  const p = (lastAssets || []).find((x) => x.id === a.id);
+  if (!market) return toast(`${nm} ${did}.`);
+  if (p && p.price != null) return toast(`${nm} ${did}. Harga sekarang ${p.currency === "USD" ? "$" + num(p.price, 2) : idr(p.price)}.`);
+  toast(a.symbol === "ANTAM" ? `${nm} ${did}. Isi harganya lewat tombol Harga manual di aset itu.` : `${nm} ${did}, tapi harganya belum ditemukan. Cek simbolnya, misalnya BBCA.JK atau AAPL.`, "warn");
+}
 $("asave").onclick = async (e) => {
   e.preventDefault();
   const f = $("fasset");
   if (!f.reportValidity()) return;
   const body = Object.fromEntries(new FormData(f));
   body.quantity = Number(body.quantity); body.avg_cost = Number(body.avg_cost || 0); body.emergency = body.emergency === "1";
+  if (body.type === "cash") { // kode tidak ditanyakan; dibuat dari nama atau banknya
+    if (!body.name && body.platform) body.name = "Kas " + body.platform;
+    if (!body.symbol.trim()) body.symbol = ("KAS-" + (body.name || "TUNAI").replace(/^kas\s+/i, "")).toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/-+$/, "").slice(0, 32);
+    if (!body.liquidity) body.liquidity = "liquid";
+  }
   if (!body.platform) body.platform = null; if (!body.liquidity) body.liquidity = null;
   if (!body.name) body.name = null; if (!body.notes) body.notes = null;
   try {
-    await api(editingId ? "/assets/" + editingId : "/assets", { method: editingId ? "PATCH" : "POST", body: JSON.stringify(body) });
-    $("dasset").close();
-    toast(editingId ? "Aset diperbarui" : "Aset ditambahkan");
-    if (!editingId) await api("/refresh", { method: "POST" }).catch(() => {});
-    loadAll();
+    const old = editingId ? (lastAssets || []).find((x) => x.id === editingId) : null, a = await api(editingId ? "/assets/" + editingId : "/assets", { method: editingId ? "PATCH" : "POST", body: JSON.stringify(body) });
+    $("dasset").close(); afterAsset(a, !old, !old || old.symbol !== a.symbol || old.type !== a.type);
   } catch (err) { $("aerr").textContent = err.message; }
 };
 
@@ -2192,11 +2306,12 @@ async function loadBudget(month) {
         <div class="bamt"><b class="${diff ? "strike" : ""}">${esc(idr(i.amount_idr))}</b>
           ${diff ? `<span class="small">nyatanya ${esc(idr(i.actual_idr))} <span class="${diff > 0 === (i.kind === "income") ? "pos" : "neg"}">(${diff > 0 ? "+" : "-"}${esc(short(Math.abs(diff)))})</span></span>` : ""}
           ${i.recorded_idr != null && i.actual_idr == null ? `<button class="link small" data-go="budgeting">tercatat ${esc(idr(i.recorded_idr))}</button>` : i.done || i.actual_idr != null ? `<button class="link small" data-bactbtn="${i.id}">${i.actual_idr != null ? "ubah nominal" : "nominal beda?"}</button>` : ""}
-          <input data-bact="${i.id}" type="number" min="0" step="any" inputmode="numeric" placeholder="nominal nyata" value="${i.actual_idr ?? ""}" aria-label="Nominal nyata ${esc(i.name)}" hidden></div>
+          <input data-rp data-bact="${i.id}" type="number" min="0" step="any" inputmode="numeric" placeholder="nominal nyata" value="${i.actual_idr ?? ""}" aria-label="Nominal nyata ${esc(i.name)}" hidden></div>
       </div>`;
     }).join("") + "</details>";
   }).join("") + (hiddenZero.length ? `<div class="zero">${budZero ? "" : `${hiddenZero.length} pos bernilai Rp0 disembunyikan. `}<button class="link" id="budz">${budZero ? "Sembunyikan pos Rp0" : "Tampilkan"}</button></div>` : "")
     || `<div class="empty"><b>Belum ada pos anggaran</b>Mulai dari gaji, lalu bagi ke kewajiban, biaya hidup, tabungan, dan investasi.<br><button class="link" data-go="budgeting">Isi otomatis dari gaji</button></div>`;
+  moneyUp($("budgroups"));
   if ($("budz")) $("budz").onclick = () => { budZero = !budZero; loadBudget(); };
   loadBudgetPlan();
 }
@@ -2254,7 +2369,7 @@ $("budgroups").addEventListener("change", (e) => {
 });
 $("budgroups").addEventListener("click", (e) => {
   const ab = e.target.closest("[data-bactbtn]");
-  if (ab) { const inp = document.querySelector(`[data-bact="${ab.dataset.bactbtn}"]`); inp.hidden = false; ab.hidden = true; inp.focus(); return; }
+  if (ab) { const inp = document.querySelector(`input[data-bact="${ab.dataset.bactbtn}"]`); inp.hidden = false; ab.hidden = true; inp.focus(); return; }
   const ed = e.target.closest("[data-bedit]");
   if (ed) openBud(lastBudget.items.find((i) => i.id == ed.dataset.bedit));
 });
@@ -2269,7 +2384,7 @@ $("bdel").onclick = async () => {
 function openBud(i) {
   editingBud = i ? i.id : null;
   const f = $("fbud"); f.reset();
-  $("btitle").textContent = i ? "Ubah pos anggaran" : "Tambah pos anggaran";
+  $("btitle").textContent = i ? `Ubah ${i.name}` : "Tambah budget";
   $("bbase").innerHTML = '<option value="">Total pemasukan bulan itu</option>' + (lastBudget.income_sources || []).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
   if (i) for (const k of ["name", "kind", "grp", "platform", "from_month", "to_month", "notes", "pct", "base_item_id"]) if (i[k] != null) f.elements[k].value = i[k];
   if (i) f.elements.amount_idr.value = i.planned_idr ?? i.amount_idr;
@@ -2277,14 +2392,14 @@ function openBud(i) {
   f.elements.use.value = i && i.daily ? "daily" : i && i.is_bill ? "bill" : "flex";
   syncBudMode();
   $("bdel").hidden = !i;
-  $("berr").textContent = ""; $("dbud").showModal();
+  $("bused").hidden = true; $("berr").textContent = ""; $("dbud").showModal();
 }
 function syncBudMode() {
   $("bdaily").hidden = $("fbud").elements.kind.value !== "expense";
   const m = $("bmode").value, f = $("fbud");
   $("bpctl").hidden = $("bbasel").hidden = m !== "pct"; $("bamtl").hidden = m === "pct";
   f.elements.amount_idr.required = m !== "pct"; f.elements.pct.required = m === "pct";
-  $("bamtl").firstChild.textContent = m === "rem" ? "Nominal minimal (IDR)" : "Nominal per bulan (IDR)";
+  $("bamtl").firstChild.textContent = m === "rem" ? "Nominal minimal" : "Nominal per bulan";
   $("bmodehelp").textContent = m === "pct" ? "Nominal dihitung ulang tiap bulan dari pemasukan yang dipilih. Contoh: Biaya Lebaran = 25% dari THR." :
     m === "rem" ? "Pos ini otomatis menerima sisa pemasukan yang belum dialokasikan (nominal minimal + sisa). Kalau gaji/THR naik, kelebihannya masuk ke sini. Cukup satu pos per bulan." : "";
 }
@@ -2352,10 +2467,10 @@ $("fadjust").addEventListener("change", loadForecast);
 async function loadAssumptions() {
   const a = await api("/assumptions").catch(() => null); if (!a) return;
   $("assump").innerHTML = `<div class="scroll"><table><tr><th>Jenis</th><th>Imbal hasil/thn (%)</th><th>Volatilitas (%)</th></tr>` +
-    TYPES.map((t) => `<tr><td>${TYPE[t]}</td><td><input data-a="${t}.mean" type="number" step="0.1" value="${(a.returns[t].mean * 100).toFixed(1)}"></td><td><input data-a="${t}.vol" type="number" step="0.1" value="${(a.returns[t].vol * 100).toFixed(1)}"></td></tr>`).join("") +
-    `<tr><td>Inflasi</td><td><input data-a="inflation" type="number" step="0.1" value="${(a.inflation * 100).toFixed(1)}"></td><td></td></tr>
-    <tr><td>Kenaikan gaji per tahun</td><td><input data-a="salary_growth" type="number" step="0.5" min="0" max="30" value="${((a.salary_growth ?? 0) * 100).toFixed(1)}"></td><td class="small mute">0 = gaji dianggap tetap</td></tr>
-    <tr><td>Porsi kenaikan yang diinvestasikan</td><td><input data-a="raise_invest_share" type="number" step="5" min="0" max="100" value="${((a.raise_invest_share ?? 0.5) * 100).toFixed(0)}"></td><td class="small mute">sisanya untuk gaya hidup</td></tr></table></div>
+    TYPES.map((t) => `<tr><td>${TYPE[t]}</td><td><input data-a="${t}.mean" aria-label="Imbal hasil ${esc(TYPE[t])} per tahun, persen" type="number" step="0.1" value="${(a.returns[t].mean * 100).toFixed(1)}"></td><td><input data-a="${t}.vol" aria-label="Volatilitas ${esc(TYPE[t])}, persen" type="number" step="0.1" value="${(a.returns[t].vol * 100).toFixed(1)}"></td></tr>`).join("") +
+    `<tr><td>Inflasi</td><td><input data-a="inflation" aria-label="Inflasi per tahun, persen" type="number" step="0.1" value="${(a.inflation * 100).toFixed(1)}"></td><td></td></tr>
+    <tr><td>Kenaikan gaji per tahun</td><td><input data-a="salary_growth" aria-label="Kenaikan gaji per tahun, persen" type="number" step="0.5" min="0" max="30" value="${((a.salary_growth ?? 0) * 100).toFixed(1)}"></td><td class="small mute">0 = gaji dianggap tetap</td></tr>
+    <tr><td>Porsi kenaikan yang diinvestasikan</td><td><input data-a="raise_invest_share" aria-label="Porsi kenaikan gaji yang diinvestasikan, persen" type="number" step="5" min="0" max="100" value="${((a.raise_invest_share ?? 0.5) * 100).toFixed(0)}"></td><td class="small mute">sisanya untuk gaya hidup</td></tr></table></div>
     <div class="actions"><span class="err" id="aserr" style="margin:0 auto 0 0"></span><button id="assave">Simpan asumsi</button></div>
     <p class="small mute">Angka bawaan hanya contoh ilustrasi. Ganti dengan asumsi yang kamu anggap wajar.</p>`;
   $("assave").onclick = async () => {
@@ -2919,9 +3034,9 @@ function renderSpending() {
 
   const rank = { over: 0, watch: 1, ok: 2, full: 3 }, TAG = { over: "lewat batas", watch: "cepat terpakai", full: "habis", ok: "aman" };
   const fcard = (b) => { const S = (v) => hideMoney ? "••••" : short(v), day = cur && b.status !== "full" && b.remaining_idr > 0 && d.days_left ? b.today_left_idr != null ? (b.today_left_idr >= 0 ? `hari ini ${nom(b.today_left_idr)}` : `hari ini lewat ${nom(-b.today_left_idr)}`) : `≈ ${S(Math.floor(b.remaining_idr / d.days_left))}/hari` : "";
-    return `<button type="button" class="env ${b.status}" data-env="${b.id}" aria-pressed="${spFilter.bud === b.id}"><span class="nm"><b>${esc(b.name)}</b><span class="tag">${TAG[b.status]}</span></span><span class="rem">${b.remaining_idr < 0 ? "−" + esc(nom(-b.remaining_idr)) : esc(nom(b.remaining_idr))} <small>${b.remaining_idr < 0 ? "lewat" : "tersisa"}</small></span>
+    return `<button type="button" class="env ${b.status}" data-env="${b.id}" aria-pressed="${spFilter.bud === b.id}" title="Ubah budget ${esc(b.name)}"><span class="nm"><b>${esc(b.name)}</b><span class="tag">${TAG[b.status]}<svg class="pen" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span></span><span class="rem">${b.remaining_idr < 0 ? "−" + esc(nom(-b.remaining_idr)) : esc(nom(b.remaining_idr))} <small>${b.remaining_idr < 0 ? "lewat" : "tersisa"}</small></span>
       <span class="meter"><i style="width:${Math.min(b.used_pct, 100)}%"></i>${cur ? `<s style="left:${Math.min(d.elapsed_pct, 99)}%"></s>` : ""}</span><span class="r2"><span>${esc(S(b.spent_idr))} dari ${esc(S(b.planned_idr))}</span><span>${esc(day)}</span></span></button>`; };
-  const envs = `<div class="card o2"><div class="sec-head"><div><h2>Budget belanja</h2><p class="small mute" style="margin:2px 0 0">${cur ? "Garis tegak = hari ini. Warna melewati garis berarti lebih cepat dari jatah." : "Ketuk satu budget untuk melihat catatannya."}</p></div><button id="spaddb" style="white-space:nowrap;flex:none">+ Budget</button></div>
+  const envs = `<div class="card o2"><div class="sec-head"><div><h2>Budget belanja</h2><p class="small mute" style="margin:2px 0 0">${`Ketuk kartu untuk mengubah.${cur ? " Garis tegak = hari ini, warna yang melewatinya berarti terlalu cepat." : ""}`}</p></div><button id="spaddb" style="white-space:nowrap;flex:none">+ Budget</button></div>
       <div class="fcards" id="envs">${[...flex].sort((a, b) => rank[a.status] - rank[b.status] || b.planned_idr - a.planned_idr).map(fcard).join("")}</div>${flex.length ? "" : '<div class="empty"><b>Belum ada budget belanja</b>Tambah budget seperti makan atau hiburan.</div>'}</div>`;
 
   // Tagihan dan tabungan: yang belum dulu, yang sudah dilipat
@@ -2941,7 +3056,13 @@ function renderSpending() {
   if ($("spaddb")) $("spaddb").onclick = () => openBud(null); $("spcats").onclick = openCats;
   if (d.has_budget) drawPace(d, flex);
   if ($("catl")) $("catl").onclick = (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; const id = Number(b.dataset.cat); spFilter.cat = spFilter.cat === id ? null : id; document.querySelectorAll("#catl button").forEach((x) => x.setAttribute("aria-pressed", Number(x.dataset.cat) === spFilter.cat)); renderEntries(); if (spFilter.cat != null && innerWidth <= 960) $("elist").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); };
-  if ($("envs")) $("envs").onclick = (e) => { const b = e.target.closest("[data-env]"); if (!b) return; const id = Number(b.dataset.env); spFilter.bud = spFilter.bud === id ? null : id; document.querySelectorAll("#envs .env").forEach((x) => x.setAttribute("aria-pressed", Number(x.dataset.env) === spFilter.bud)); renderEntries(); if ($("dentry").classList.contains("dock") && $("dentry").open && spFilter.bud) { if (entryKind !== "expense") setKind("expense"); drawBuds(id); $("dentry")._dirty = true; } if (spFilter.bud && phone.matches) $("elist").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // Ketuk kartu = ubah budget. Saat panel catat terbuka, ketukan memilih budget untuk catatan itu
+  if ($("envs")) $("envs").onclick = (e) => {
+    const b = e.target.closest("[data-env]"); if (!b) return; const id = Number(b.dataset.env);
+    if (!($("dentry").classList.contains("dock") && $("dentry").open)) return editBudget(id);
+    document.querySelectorAll("#envs .env").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    if (entryKind !== "expense") setKind("expense"); drawBuds(id); $("dentry")._dirty = true;
+  };
   renderEntries();
 }
 
@@ -2998,7 +3119,17 @@ $("spbody").addEventListener("click", (e) => {
   if (e.target.closest("[data-budclear]")) { spFilter.bud = spFilter.cat = null; renderSpending(); }
   const b = e.target.closest("[data-budedit]"); if (b) editBudget(Number(b.dataset.budedit));
 });
-async function editBudget(id) { await loadBudget(sp.month); const i = lastBudget.items.find((x) => x.id === id); if (i) openBud(i); else toast("Budget ini tidak berlaku di bulan ini. Ubah lewat menu Alokasi Gaji.", "warn"); }
+let budBusy = false;
+async function editBudget(id) {
+  if (budBusy || $("dbud").open) return; budBusy = true;
+  try { await loadBudget(sp.month); } finally { budBusy = false; }
+  const i = lastBudget.items.find((x) => x.id === id), B = sp.budgets.find((x) => x.id === id), n = sp.entries.filter((x) => x.budget_item_id === id).length;
+  if (i) {
+    openBud(i);
+    if (B) { $("bused").hidden = false; $("bused").innerHTML = `<span>Terpakai <b>${esc(nom(B.spent_idr))}</b> dari ${esc(nom(B.planned_idr))}</span>${n ? `<button type="button" class="link" id="bsee" style="white-space:nowrap">Lihat ${n} catatan</button>` : '<span class="mute">belum ada catatan</span>'}`;
+      if (n) $("bsee").onclick = () => { $("dbud").close(); spFilter.bud = id; spFilter.cat = null; renderSpending(); $("elist").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); }; }
+  } else toast("Budget ini tidak berlaku di bulan ini. Ubah lewat menu Alokasi Gaji.", "warn");
+}
 $("sprev").onclick = () => { spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(bShift(spMonth, -1)); }; $("snext").onclick = () => { spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(bShift(spMonth, 1)); };
 $("snow").onclick = () => { spMonth = null; spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(); };
 
@@ -3016,6 +3147,11 @@ $("dbills").addEventListener("click", async (e) => {
   try { await api("/budget/log", { method: "PUT", body: JSON.stringify({ month: window._dash.bud.month, item_id: Number(t.dataset.billdone), done: true }) }); toast("Tagihan ditandai dibayar"); window._nextLoad = null; await loadAll(); loadSpending(); loadBudget(); } catch (er) { t.disabled = false; toast(er.message, "err"); }
 });
 $("dspend").addEventListener("click", (e) => { const b = e.target.closest("[data-env]"); if (b) { spFilter.bud = Number(b.dataset.env); spMonth = null; go("budgeting"); } });
+
+moneyUp();
+// Pesan isian wajib dalam bahasa Indonesia, apa pun bahasa browsernya
+document.addEventListener("invalid", (e) => { const t = e.target; if (!t.validity.valueMissing) return; t.setCustomValidity("Kolom ini wajib diisi."); const c = () => { t.setCustomValidity(""); t.removeEventListener("input", c); t.removeEventListener("change", c); }; t.addEventListener("input", c, true); t.addEventListener("change", c, true); }, true);
+document.addEventListener("reset", (e) => { for (const t of e.target.elements) t.setCustomValidity?.(""); }, true);
 
 // ---- Isian rupiah dengan pemisah ribuan ----
 const rpVal = (i) => Number(i.value.replace(/\D/g, "")) || 0;

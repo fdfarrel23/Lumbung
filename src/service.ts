@@ -74,6 +74,20 @@ export class ValidationError extends Error {}
 
 // ---------- Validasi ----------
 
+/** Tanggal yang benar-benar ada di kalender (30 Februari ditolak) dan masuk akal tahunnya. */
+export function isoDate(v: unknown, field = "date", minYear = 2000): string {
+  const s = String(v ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new ValidationError(`Tanggal wajib diisi dengan format YYYY-MM-DD (${field})`);
+  const t = Date.parse(s);
+  if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== s) throw new ValidationError(`Tanggal ${s} tidak ada di kalender`);
+  const y = Number(s.slice(0, 4));
+  if (y < minYear || y > 2100) throw new ValidationError(`Tahun harus antara ${minYear} dan 2100`);
+  return s;
+}
+
+/** Batas atas supaya salah ketik tidak merusak total portofolio. */
+export const MAX_AMOUNT = 1e13;
+
 export function validateAssetInput(body: any, partial: boolean) {
   if (typeof body !== "object" || body === null) throw new ValidationError("Body harus berupa objek JSON");
   const out: Record<string, unknown> = {};
@@ -90,11 +104,13 @@ export function validateAssetInput(body: any, partial: boolean) {
   if (!partial || body.quantity !== undefined) {
     const q = Number(body.quantity);
     if (!Number.isFinite(q) || q < 0) throw new ValidationError("quantity harus angka >= 0");
+    if (q > MAX_AMOUNT) throw new ValidationError("Jumlahnya terlalu besar. Periksa lagi angkanya.");
     out.quantity = q;
   }
   if (body.avg_cost !== undefined) {
     const c = Number(body.avg_cost);
     if (!Number.isFinite(c) || c < 0) throw new ValidationError("avg_cost harus angka >= 0");
+    if (c > MAX_AMOUNT) throw new ValidationError("Harga belinya terlalu besar. Periksa lagi angkanya.");
     out.avg_cost = c;
   }
   if (body.currency !== undefined) {
