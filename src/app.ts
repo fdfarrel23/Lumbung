@@ -304,13 +304,25 @@ return app;
 }
 
 // ---- Pekerjaan berkala (tiap 5 menit) ----
-const SNAP_PER_TICK = 5, NOTIFY_PER_TICK = 2;
+const SNAP_PER_TICK = 4, NOTIFY_PER_TICK = 1;
 
 /**
- * Satu putaran: harga bersama, NAB, snapshot beberapa pengguna yang paling lama belum dicatat, lalu notifikasi Telegram.
- * Dicicil per putaran supaya tetap di bawah batas query per eksekusi pada paket gratis Cloudflare.
+ * Satu putaran mengerjakan notifikasi Telegram satu pengguna, ATAU harga bersama + NAB + snapshot beberapa pengguna.
+ * Dicicil supaya tetap di bawah 50 query per eksekusi pada paket gratis Cloudflare (dijaga oleh tes).
  */
 export async function tick(root: RootEnv, now = new Date(), f: typeof fetch = fetch) {
+  // Mulai 07.30 WIB, sekali sehari per pengguna yang menyambungkan Telegram
+  const wib = new Date(now.getTime() + 7 * 3600_000), day = wib.toISOString().slice(0, 10);
+  if (root.TELEGRAM_BOT_TOKEN && wib.toISOString().slice(11, 16) >= "07:30") {
+    const list = (await root.DB.prepare(
+      "SELECT u.id FROM users u JOIN settings s ON s.user_id = u.id AND s.key = 'telegram_chat_id' WHERE u.notified_on IS NULL OR u.notified_on < ?1 ORDER BY u.id LIMIT ?2",
+    ).bind(day, NOTIFY_PER_TICK).all<{ id: number }>()).results;
+    for (const { id } of list) {
+      await root.DB.prepare("UPDATE users SET notified_on = ?2 WHERE id = ?1").bind(id, day).run();
+      await dailyJob(userEnv(root, id)).catch((e) => console.error("daily", id, e));
+    }
+    if (list.length) return;
+  }
   const fr = await refreshAllFeeds(root.DB, f).catch((e) => ({ checked: 0, errors: { feeds: String(e) } }));
   if (Object.keys(fr.errors).length) console.warn("feed errors", JSON.stringify(fr.errors));
   const r = await refreshAllPrices(root.DB, f).catch((e) => ({ updated: [], errors: { prices: String(e) } }));
@@ -324,17 +336,6 @@ export async function tick(root: RootEnv, now = new Date(), f: typeof fetch = fe
     await recordSnapshot(userEnv(root, id)).catch((e) => console.error("snapshot", id, e));
   }
 
-  // Mulai 07.30 WIB, sekali sehari per pengguna yang menyambungkan Telegram
-  const wib = new Date(now.getTime() + 7 * 3600_000), day = wib.toISOString().slice(0, 10);
-  if (root.TELEGRAM_BOT_TOKEN && wib.toISOString().slice(11, 16) >= "07:30") {
-    const list = (await root.DB.prepare(
-      "SELECT u.id FROM users u JOIN settings s ON s.user_id = u.id AND s.key = 'telegram_chat_id' WHERE u.notified_on IS NULL OR u.notified_on < ?1 ORDER BY u.id LIMIT ?2",
-    ).bind(day, NOTIFY_PER_TICK).all<{ id: number }>()).results;
-    for (const { id } of list) {
-      await root.DB.prepare("UPDATE users SET notified_on = ?2 WHERE id = ?1").bind(id, day).run();
-      await dailyJob(userEnv(root, id)).catch((e) => console.error("daily", id, e));
-    }
-  }
   // Bersih-bersih
   await root.DB.batch([
     root.DB.prepare("DELETE FROM sessions WHERE expires_at < ?1").bind(now.getTime()),

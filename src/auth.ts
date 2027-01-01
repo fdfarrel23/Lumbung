@@ -144,7 +144,7 @@ auth.post("/register", async (c) => {
   await requireCaptcha(c.env, b.captcha, "register", new URL(originOf(c)).hostname, ip);
   if (!(await registrationOpen(c.env))) throw new ValidationError("Pendaftaran ditutup oleh pengelola");
   const code = recoveryCode();
-  const u = await createUser(c.env, { username, display_name: checkName(b.display_name, username), pass_hash: await hashPassword(password), recovery_hash: await sha256(normalizeRecovery(code)) });
+  const u = await createUser(c.env, { username, display_name: checkName(b.display_name, username), pass_hash: await hashPassword(c.env, password), recovery_hash: await sha256(normalizeRecovery(code)) });
   await startSession(c, u.id);
   return c.json({ ok: true, recovery_code: code }, 201);
 });
@@ -156,7 +156,7 @@ auth.post("/login", async (c) => {
   await hit(c.env, key, 8, 15 * MIN);
   await requireCaptcha(c.env, b.captcha, "login", new URL(originOf(c)).hostname, ip);
   const u = name ? await c.env.DB.prepare("SELECT * FROM users WHERE username = ?1").bind(name).first<User>() : null;
-  if (!(await verifyPassword(pw, u?.pass_hash))) throw new AuthError("Username atau kata sandi salah");
+  if (!(await verifyPassword(c.env, pw, u?.pass_hash))) throw new AuthError("Username atau kata sandi salah");
   await clearHits(c.env, key);
   await startSession(c, u!.id);
   return c.json({ ok: true });
@@ -170,7 +170,7 @@ auth.post("/reset", async (c) => {
   await requireCaptcha(c.env, b.captcha, "reset", new URL(originOf(c)).hostname, ip);
   const code = recoveryCode();
   const old = await sha256(normalizeRecovery(String(b.recovery_code ?? "")));
-  const hash = await hashPassword(password);
+  const hash = await hashPassword(c.env, password);
   // Kode lama langsung diganti dalam satu perintah, jadi hanya bisa dipakai sekali
   const u = await c.env.DB.prepare("UPDATE users SET pass_hash = ?3, recovery_hash = ?4 WHERE username = ?1 AND recovery_hash = ?2 RETURNING *")
     .bind(name, old, hash, await sha256(normalizeRecovery(code))).first<User>();
@@ -263,7 +263,7 @@ async function reauth(c: Ctx, pw: unknown) {
   const u = c.get("user");
   if (!u.pass_hash) return;
   await hit(c.env, "reauth:" + u.id, 8, 15 * MIN);
-  if (!(await verifyPassword(String(pw ?? "").slice(0, 200), u.pass_hash))) throw new ValidationError("Kata sandi saat ini salah");
+  if (!(await verifyPassword(c.env, String(pw ?? "").slice(0, 200), u.pass_hash))) throw new ValidationError("Kata sandi saat ini salah");
   await clearHits(c.env, "reauth:" + u.id);
 }
 
@@ -273,7 +273,7 @@ account.put("/password", async (c) => {
   await reauth(c, b.current_password);
   const username = u.username ?? checkUsername(b.username), password = checkPassword(b.password, username), code = recoveryCode();
   try {
-    await c.env.DB.prepare("UPDATE users SET username = ?2, pass_hash = ?3, recovery_hash = ?4 WHERE id = ?1").bind(u.id, username, await hashPassword(password), await sha256(normalizeRecovery(code))).run();
+    await c.env.DB.prepare("UPDATE users SET username = ?2, pass_hash = ?3, recovery_hash = ?4 WHERE id = ?1").bind(u.id, username, await hashPassword(c.env, password), await sha256(normalizeRecovery(code))).run();
   } catch (e) { if (/UNIQUE/i.test(String(e))) throw new ValidationError("Username sudah dipakai. Pilih yang lain."); throw e; }
   await c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(u.id).run();
   await startSession(c, u.id);

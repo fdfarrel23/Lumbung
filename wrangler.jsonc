@@ -14,6 +14,10 @@
   // Harga, snapshot, dan notifikasi dicicil tiap 5 menit
   "triggers": { "crons": ["*/5 * * * *"] },
 
+  // Hash kata sandi butuh lebih dari 10 ms CPU (batas paket gratis), jadi dikerjakan Durable Object
+  "durable_objects": { "bindings": [{ "name": "HASHER", "class_name": "PasswordHasher" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PasswordHasher"] }],
+
   // Pembaca struk. Hapus bagian ini bila tidak dipakai.
   "ai": { "binding": "AI" },
 

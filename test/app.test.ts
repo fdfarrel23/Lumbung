@@ -278,3 +278,19 @@ test("cron: harga bersama, NAB sekali per kode, dan snapshot tiap pengguna", asy
     for (const c of [a, b]) { const h = (await c.req("GET", "/api/history")).json; assert.equal(h.length, 1); assert.equal(h[0].total_value_idr, 1_900_000); }
   } finally { globalThis.fetch = real; }
 });
+
+test("cron tetap di bawah 50 query per eksekusi (batas paket gratis Cloudflare)", async () => {
+  const s = setup({ TELEGRAM_BOT_TOKEN: "t" }), real = globalThis.fetch;
+  for (let i = 0; i < 6; i++) { const c = new Client(s, "10.1.0." + i); await c.register("user" + i); await fill(c, "A"); s.raw.prepare("INSERT INTO settings (user_id, key, value) VALUES (?, 'telegram_chat_id', '1')").run(i + 1); }
+  let n = 0; const db = s.env.DB as any;
+  const wrap = (st: any): any => ({ bind: (...a: any[]) => wrap(st.bind(...a)), first: (c: any) => (n++, st.first(c)), all: () => (n++, st.all()), run: () => (n++, st.run()), exec: () => st.exec() });
+  const env = { ...s.env, DB: { prepare: (q: string) => wrap(db.prepare(q)), batch: (x: any[]) => (n++, db.batch(x)) } as any };
+  let sent = 0; globalThis.fetch = (async (u: any) => { if (String(u).includes("telegram")) { sent++; return Response.json({ ok: true, result: {} }); } return new Response("x", { status: 500 }); }) as typeof fetch;
+  try {
+    const first = new Date("2027-02-01T01:00:00Z");
+    for (let i = 0; i < 8; i++) { n = 0; await tick(env, new Date(first.getTime() + i * 3e5), globalThis.fetch); assert.ok(n <= 48, `putaran ${i}: ${n} query`); }
+    assert.ok(sent >= 1); assert.equal((s.raw.prepare("SELECT COUNT(*) AS n FROM users WHERE notified_on = '2027-02-01'").get() as any).n, 6);
+    // Halaman terberat juga harus muat
+    for (const g of GETS) { n = 0; const c = new Client({ ...s, env } as any, "10.1.0.0"); (c as any).jar = new Map(); await c.req("POST", "/auth/login", { username: "user0", password: PW, captcha: await c.captcha() }); n = 0; await c.req("GET", "/api" + g); assert.ok(n <= 45, `${g}: ${n} query`); s.raw.exec("DELETE FROM rate_limits"); }
+  } finally { globalThis.fetch = real; }
+});

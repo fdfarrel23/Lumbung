@@ -1,3 +1,4 @@
+import type { HashHost } from "./crypto.ts";
 import { TenantDB } from "./db.ts";
 import { feedOverrides, listFeeds } from "./feeds.ts";
 import {
@@ -8,7 +9,7 @@ import {
 } from "./providers.ts";
 
 /** Binding dan variabel instans. Semua selain DB opsional; lihat docs/SELF-HOSTING.md. */
-export interface RootEnv {
+export interface RootEnv extends HashHost {
   DB: D1Database;
   /** Workers AI (Cloudflare). Di Docker gunakan AI_BASE_URL. */
   AI?: { run(model: string, input: unknown): Promise<unknown> };

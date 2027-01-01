@@ -231,7 +231,7 @@ export async function refreshFeeds(env: Env, f: typeof fetch = fetch, opts: { fo
 /** Cron: NAB untuk semua pengguna. Satu kode produk diambil sekali lalu dipakai oleh semua pemiliknya. */
 export async function refreshAllFeeds(db: D1Database, f: typeof fetch = fetch) {
   const cutoff = new Date(Date.now() - 4 * 3600_000).toISOString();
-  const codes = (await db.prepare("SELECT code, MIN(COALESCE(checked_at, '')) AS c FROM asset_feeds WHERE enabled = 1 AND source = 'nav' GROUP BY code HAVING c < ?1 ORDER BY c LIMIT 8").bind(cutoff).all<DueFeed>()).results;
+  const codes = (await db.prepare("SELECT code, MIN(COALESCE(checked_at, '')) AS c FROM asset_feeds WHERE enabled = 1 AND source = 'nav' GROUP BY code HAVING c < ?1 ORDER BY c LIMIT 5").bind(cutoff).all<DueFeed>()).results;
   const errors: Record<string, string> = {}, now = new Date().toISOString();
   for (const { code } of codes) {
     try {
