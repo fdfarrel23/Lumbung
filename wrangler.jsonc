@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lumbung",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Log permintaan dimatikan karena URL MCP bisa memuat token pribadi pengguna (/mcp/<token>)
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+
+  // Halaman (public/*.html) dibundel ke Worker sebagai teks
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+
+  // Harga, snapshot, dan notifikasi dicicil tiap 5 menit
+  "triggers": { "crons": ["*/5 * * * *"] },
+
+  // Pembaca struk. Hapus bagian ini bila tidak dipakai.
+  "ai": { "binding": "AI" },
+
+  // Jangan hapus variabel yang diisi lewat dashboard saat deploy (GOOGLE_CLIENT_ID, REGISTRATION, dll.)
+  "keep_vars": true,
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lumbung-db",
+      // Ganti dengan id database milikmu: npx wrangler d1 create lumbung-db
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

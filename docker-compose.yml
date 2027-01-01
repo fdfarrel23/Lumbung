@@ -1,0 +1,34 @@
+# Jalankan: docker compose up -d --build   lalu buka http://localhost:8787
+services:
+  lumbung:
+    build: .
+    image: lumbung:local
+    restart: unless-stopped
+    ports:
+      # Hanya bisa dibuka dari komputer ini. Untuk HP di jaringan rumah ganti menjadi "8787:8787"
+      # dan baca bagian HTTPS di docs/SELF-HOSTING.md.
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - lumbung-data:/data
+    env_file:
+      - path: .env
+        required: false
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Opsional: pembaca struk lokal, jadi foto tidak keluar dari servermu.
+  # Nyalakan: docker compose --profile ai up -d
+  # Unduh model sekali: docker compose exec ollama ollama pull gemma3:4b
+  # Lalu isi AI_BASE_URL dan AI_MODEL di .env
+  ollama:
+    image: ollama/ollama
+    profiles: [ai]
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  lumbung-data:
+  ollama-data:

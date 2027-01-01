@@ -1,0 +1,34 @@
+{
+  "name": "lumbung",
+  "version": "1.0.0",
+  "description": "Lumbung: aplikasi keuangan pribadi open source. Simpan hasilnya, tumbuhkan asetnya.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fdfarrel23/Lumbung.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "start": "node src/server.ts",
+    "db:migrate:local": "wrangler d1 migrations apply lumbung-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply lumbung-db --remote",
+    "deploy": "wrangler d1 migrations apply lumbung-db --remote && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "hono": "^4.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^4.0.0"
+  }
+}
