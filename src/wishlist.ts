@@ -1,7 +1,7 @@
 import { addMonths, checkMonth, currentMonth, listBudget, resolveMonth } from "./budget.ts";
 import { HAIRCUT, averageRoutineExpense } from "./health.ts";
 import { getNetWorth } from "./networth.ts";
-import { allocationByType, budgetContrib, getAssumptions, getTargets, listGoals, monthsToReach, projectMonths, type Assumptions } from "./planning.ts";
+import { allocationByType, getAssumptions, plannedContrib, getTargets, listGoals, monthsToReach, projectMonths, type Assumptions } from "./planning.ts";
 import { ValidationError, getPortfolio, type AssetType, type Env } from "./service.ts";
 
 export const CATEGORIES = ["kebutuhan", "produktif", "keinginan"] as const;
@@ -311,7 +311,7 @@ export async function getWishlistPlan(env: Env) {
   const ef = efPos.reduce((s, p) => s + (p.value_idr ?? 0) * (HAIRCUT[p.type] ?? 1), 0);
   const g = goals[0];
   const ctx: PlanContext = {
-    start, values: allocationByType(pf), a, targets, invest: budgetContrib(budget, start, H, a), income, debt,
+    start, values: allocationByType(pf), a, targets, invest: (await plannedContrib(env, budget, H, a)).contrib, income, debt,
     goal: g ? { id: g.id, name: g.name, target_idr: g.target_amount_idr } : null,
     emergency_months: routine > 0 ? ef / routine : null, emergency_idr: ef, routine_expense_idr: routine,
     free_liquid_idr: Math.max(pf.total_value_idr - efValue, 0),

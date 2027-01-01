@@ -6,7 +6,7 @@ import { HAIRCUT, averageRoutineExpense } from "./health.ts";
 export { HAIRCUT };
 import { getNetWorth } from "./networth.ts";
 import {
-  allocationByType, budgetContrib, forecast, getAssumptions, getTargets, listGoals, monthsToReach, type Assumptions,
+  allocationByType, forecast, getAssumptions, getTargets, listGoals, monthsToReach, plannedContrib, type Assumptions,
 } from "./planning.ts";
 import { ASSET_TYPES, ValidationError, getPortfolio, jakartaDate, type AssetType, type Env, type Position } from "./service.ts";
 
@@ -86,15 +86,12 @@ export function monthsToBalance(values: Record<AssetType, number>, targets: Reco
 export const SMALL_POSITION_IDR = 500_000;
 
 export async function getAllocationPlan(env: Env) {
-  const start = currentMonth();
-  const next = addMonths(start, 1);
   const [pf, saved, budget, a, goals] = await Promise.all([getPortfolio(env), getTargets(env), listBudget(env), getAssumptions(env), listGoals(env)]);
   const suggestion = suggestTargets(goals, jakartaDate());
   const values = allocationByType(pf);
   const total = TYPES.reduce((s, t) => s + values[t], 0);
   const targets = saved ?? suggestion.targets;
-  const contrib = budgetContrib(budget, next, 60, a);
-  const amount = contrib[0] ?? 0;
+  const { contrib, next_month: next, next_idr: amount } = await plannedContrib(env, budget, 60, a);
   const route = routeContribution(values, targets, amount);
   const planned = Object.fromEntries(TYPES.map((t) => [t, 0])) as Record<AssetType, number>;
   const plannedItems = resolveMonth(budget, next).filter((i) => i.kind === "invest");
@@ -185,7 +182,7 @@ export function emergencyTiers(positions: Pos[], routine: number) {
 
 // ---------- Buffer anggaran ----------
 
-/** Ruang longgar per bulan: pos "sisa otomatis" + pemasukan yang belum dialokasikan. */
+/** Bantalan per bulan untuk hal tak terduga: pos tabungan/sinking fund, pos "sisa otomatis", dan pemasukan yang belum dialokasikan. */
 export function bufferByMonth(items: BudgetItem[], start: string, months = 12) {
   return Array.from({ length: months }, (_, k) => {
     const m = addMonths(start, k);
@@ -193,9 +190,10 @@ export function bufferByMonth(items: BudgetItem[], start: string, months = 12) {
     const income = act.filter((i) => i.kind === "income").reduce((s, i) => s + i.amount_idr, 0);
     const used = act.filter((i) => i.kind !== "income").reduce((s, i) => s + i.amount_idr, 0);
     // Pos "sisa otomatis" berjenis investasi (mis. RDPU) adalah setoran, bukan ruang longgar
-    const rem = act.filter((i) => i.remainder && i.kind !== "income" && i.kind !== "invest").reduce((s, i) => s + i.amount_idr, 0);
+    const rem = act.filter((i) => i.kind === "saving" || (i.remainder && i.kind === "expense")).reduce((s, i) => s + i.amount_idr, 0);
     const buffer = rem + Math.max(0, income - used);
-    return { month: m, income_idr: income, buffer_idr: buffer, pct: income > 0 ? (buffer / income) * 100 : null };
+    const invest = act.filter((i) => i.kind === "invest").reduce((s, i) => s + i.amount_idr, 0);
+    return { month: m, income_idr: income, invest_idr: invest, buffer_idr: buffer, pct: income > 0 ? (buffer / income) * 100 : null };
   });
 }
 
@@ -203,7 +201,8 @@ export function bufferCheck(rows: ReturnType<typeof bufferByMonth>) {
   const valid = rows.filter((r) => r.pct != null);
   const min = valid.reduce<(typeof valid)[number] | null>((a, r) => (!a || r.pct! < a.pct! ? r : a), null);
   const tight = valid.filter((r) => r.pct! < 5);
-  const status: Status = !min ? "watch" : min.pct! >= 5 ? "good" : min.pct! >= 2 ? "watch" : "risk";
+  // Kalau setoran investasi besar, kejutan kecil masih bisa ditutup dengan menunda setoran: perhatian, bukan bahaya
+  const status: Status = !min ? "watch" : min.pct! >= 5 ? "good" : min.pct! >= 2 || min.invest_idr >= min.income_idr * 0.1 ? "watch" : "risk";
   return {
     months: rows,
     min_month: min?.month ?? null,
@@ -213,8 +212,8 @@ export function bufferCheck(rows: ReturnType<typeof bufferByMonth>) {
     status,
     advice:
       status === "good"
-        ? "Setiap bulan masih ada ruang longgar minimal 5% gaji."
-        : `${tight.length} dari ${valid.length} bulan ke depan ruang longgarnya di bawah 5% gaji (terendah ${idr(min?.buffer_idr ?? 0)}). Satu pengeluaran tak terduga akan memotong setoran investasi. Sisihkan pos "buffer" ±5% gaji (±${idr((min?.income_idr ?? 0) * 0.05)}), misalnya dengan mengurangi sedikit setoran.`,
+        ? "Setiap bulan ada bantalan minimal 5% gaji untuk hal tak terduga."
+        : `Bantalan bulanan terendah ${idr(min?.buffer_idr ?? 0)} (${(min?.pct ?? 0).toFixed(0)}% gaji). Pengeluaran tak terduga di atas itu akan memotong setoran investasi. Patokan nyaman ±5% gaji (±${idr((min?.income_idr ?? 0) * 0.05)}).`,
   };
 }
 
@@ -294,18 +293,19 @@ export const createProtection = (env: Env, body: unknown) => insertRow(env, "pro
 export const updateProtection = (env: Env, id: number, body: unknown) => updateRow(env, "protections", id, validateProtection(body, true));
 export const deleteProtection = (env: Env, id: number) => deleteRow(env, "protections", id);
 
-/** Tanggungan per bulan: pos pengeluaran untuk orang lain (ortu, keluarga). */
+/** Tanggungan rutin per bulan: pos untuk orang lain (ortu, keluarga) yang berlaku berulang dalam 12 bulan ke depan. Yang sekali saja tidak dihitung. */
 export function dependentsMonthly(items: BudgetItem[], month: string) {
-  return resolveMonth(items, month)
-    .filter((i) => i.kind === "expense" && /\b(ortu|orang ?tua|keluarga|adik|anak|istri|suami|mama|papa|ibu|bapak)\b/i.test(i.name))
+  const at = (m: string) => resolveMonth(items, m)
+    .filter((i) => i.kind === "expense" && !(i.from_month && i.from_month === i.to_month) && /\b(ortu|orang ?tua|keluarga|adik|anak|istri|suami|mama|papa|ayah|ibu|bapak)\b/i.test(i.name))
     .reduce((s, i) => s + i.amount_idr, 0);
+  return Math.max(...Array.from({ length: 12 }, (_, k) => at(addMonths(month, k))));
 }
 
 export function protectionChecklist(list: Protection[], income: number, dependents: number) {
   const has = (...k: ProtectionKind[]) => list.filter((p) => k.includes(p.kind));
   const row = (key: string, label: string, need: "wajib" | "disarankan" | "opsional", found: Protection[], why: string, suggest?: string) => ({
     key, label, need, have: found.length > 0, items: found.map((p) => p.name),
-    status: (found.length ? "good" : need === "wajib" ? "risk" : need === "disarankan" ? "watch" : "good") as Status,
+    status: (found.length || need === "opsional" ? "good" : "watch") as Status, // belum dicatat = belum diketahui, bukan pasti tidak punya
     why, suggest: suggest ?? null,
   });
   const lifeNeed = dependents * 12 * 10;
@@ -349,7 +349,7 @@ export async function getResilience(env: Env) {
   const jht = prot.filter((p) => p.kind === "jht").reduce((s, p) => s + (p.balance_idr ?? 0), 0);
 
   const H = 120;
-  const contrib = budgetContrib(items, month, H, a);
+  const { contrib } = await plannedContrib(env, items, H, a);
   const values = allocationByType(pf);
   const goal = goals[0];
   const reach = (v: Record<AssetType, number>, c: number[]) => (goal ? monthsToReach(v, c, goal.target_amount_idr, H, a, targets).base : null);
@@ -430,10 +430,11 @@ export async function getGoalLadder(env: Env) {
   const ef = emergencyTiers(pf.positions, routine);
   const values = allocationByType(pf);
   const years = 40;
-  const contrib = budgetContrib(items, month, years * 12, a);
+  const { contrib } = await plannedContrib(env, items, years * 12, a);
   const pts = forecast(values, contrib, years, a, targets);
   const fiTarget = Math.round(routine * 12 * 25);
-  const fiYear = pts.find((p) => p.base_real >= fiTarget)?.year ?? null;
+  const fiPoint = pts.find((p) => p.base_real >= fiTarget)?.year ?? null;
+  const fiYear = fiPoint == null ? null : Number(addMonths(month, Math.max(fiPoint * 12 - 1, 0)).slice(0, 4)); // akhir bulan ke-12n
   const total = pf.total_value_idr;
 
   const steps: any[] = [];
@@ -459,9 +460,9 @@ export async function getGoalLadder(env: Env) {
     progress_pct: fiTarget > 0 ? Math.min((total / fiTarget) * 100, 100) : 0, status: "later",
     why: `25 × pengeluaran setahun (±${idr(routine * 12)}) dalam rupiah hari ini. Dengan aturan tarik 4%/tahun, aset sebesar ini bisa membiayai hidup tanpa gaji.`,
     action: fiYear != null
-      ? `Dengan rencana Anggaran sekarang${a.salary_growth > 0 ? ` dan kenaikan gaji ${(a.salary_growth * 100).toFixed(0)}%/thn` : ""}, tercapai sekitar ${new Date().getFullYear() + fiYear} (skenario dasar, nilai riil).`
+      ? `Dengan rencana Anggaran sekarang${a.salary_growth > 0 ? ` dan kenaikan gaji ${(a.salary_growth * 100).toFixed(0)}%/thn` : ""}, tercapai sekitar ${fiYear} (skenario dasar, nilai riil).`
       : "Belum tercapai dalam 40 tahun dengan setoran sekarang. Kenaikan setoran seiring kenaikan gaji yang paling berpengaruh.",
-    projected_year: fiYear == null ? null : new Date().getFullYear() + fiYear,
+    projected_year: fiYear,
     exists: goals.some((g) => /bebas|pensiun|fi\b/i.test(g.name)),
   });
   return {

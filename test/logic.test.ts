@@ -426,3 +426,25 @@ test("periode: tiap tanggal masuk tepat satu periode, untuk semua tanggal gajian
     assert.ok(periodStart(m, d) <= x && x <= periodEnd(m, d), `${x} gajian ${d}`);
   }
 });
+
+test("setoran yang sudah dicentang tidak dihitung dua kali di proyeksi", async () => {
+  const { upcomingContrib, DEFAULT_ASSUMPTIONS: A } = await import("../src/planning.ts");
+  const inv = (id: number, amount_idr: number, from_month: string, to_month: string | null) => ({ id, name: "i" + id, kind: "invest", amount_idr, notes: null, sort: 0, grp: null, platform: null, from_month, to_month }) as any;
+  const items = [inv(1, 4_000_000, "2027-01", "2027-01"), inv(2, 5_000_000, "2027-02", null)];
+  const P26 = { month: "2027-01", payday: 26 }, P1 = { month: "2027-01", payday: 1 };
+  // Gajian 26 Des sudah dipindahkan: setoran berikutnya = budget Februari, dibayar 26 Jan
+  assert.deepEqual(upcomingContrib(items, "2027-01", P26, new Set([1]), 3, A), { contrib: [5e6, 5e6, 5e6], next_month: "2027-02", next_idr: 5e6 });
+  assert.deepEqual(upcomingContrib(items, "2027-01", P26, new Set(), 2, A).contrib, [9e6, 5e6]);
+  // Bulan kalender biasa
+  assert.deepEqual(upcomingContrib(items, "2027-01", P1, new Set([1]), 3, A).contrib, [0, 5e6, 5e6]);
+  assert.deepEqual(upcomingContrib(items, "2027-01", P1, new Set(), 2, A), { contrib: [4e6, 5e6], next_month: "2027-01", next_idr: 4e6 });
+});
+
+test("bantalan menghitung sinking fund, dan tanggungan rutin dibaca walau baru mulai bulan depan", async () => {
+  const { bufferByMonth, bufferCheck, dependentsMonthly } = await import("../src/advisor.ts");
+  const it = (id: number, name: string, kind: string, amount_idr: number, from_month: string | null = null, to_month: string | null = null) => ({ id, name, kind, amount_idr, notes: null, sort: 0, grp: null, platform: null, from_month, to_month }) as any;
+  const items = [it(1, "Gaji", "income", 10e6), it(2, "Kos", "expense", 4e6), it(3, "Sinking fund", "saving", 300_000), it(4, "Reksa dana", "invest", 5_700_000), it(5, "Kiriman ortu", "expense", 600_000, "2027-02"), it(6, "Bantu ayah", "expense", 500_000, "2027-02", "2027-02")];
+  const b = bufferCheck(bufferByMonth(items, "2027-01", 3));
+  assert.equal(b.min_buffer_idr, 300_000); assert.equal(b.status, "watch");
+  assert.equal(dependentsMonthly(items, "2027-01"), 600_000);
+});

@@ -663,7 +663,6 @@
   .aga { font-weight:650; font-variant-numeric:tabular-nums; }
   .scard, .perfgrid .hcard { grid-template-columns:1fr !important; }
   .scard > *, .perfgrid .hcard > * { grid-column:auto !important; grid-row:auto !important; text-align:left !important; }
-  #rkpis .s .chip { margin-right:4px; }
   .show-sm { display:none; } @media (max-width:720px) { .show-sm { display:block; } }
   @media (max-width:1100px) { .scen, .perfgrid { grid-template-columns:repeat(2,1fr); } }
   @media (max-width:720px) {
@@ -677,7 +676,7 @@
   /* ===== Arus investasi ===== */
   .pibars { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; height:140px; }
   .pb { display:grid; grid-template-rows:1fr 16px; gap:2px; text-align:center; position:relative; }
-  .pb.split::before { content:""; position:absolute; left:-2px; top:0; bottom:16px; border-left:1.5px dashed var(--mute); opacity:.6; }
+  .pb.nowline::before { content:""; position:absolute; left:-2px; top:0; bottom:16px; border-left:1.5px dashed var(--mute); opacity:.6; }
   .pbs { display:flex; flex-direction:column; justify-content:flex-end; height:100%; }
   .pbs i { display:block; border-radius:3px 3px 1px 1px; } .pbs i.a { background:var(--brand); } .pbs i.c { background:var(--bond); } .pbs i.f { background:var(--fund); opacity:.7; }
   .pb.proj .pbs i { opacity:.75; }
@@ -845,6 +844,48 @@
   @media (max-width:960px) { .spall { display:flex; flex-direction:column; gap:var(--s4); } .spall > .sprow, .spall > .spgrid, .spall > .spgrid > div { display:contents; } .o1 { order:1; } .o2 { order:2; } .o3 { order:3; } .o4 { order:4; } .o5 { order:5; } .o6 { order:6; } .o7 { order:7; } .o8 { order:8; } }
   @media (max-width:560px) { .fcards { gap:10px; } .fcards .env { padding:12px; } .fcards .rem { font-size:17px; } .fcards .rem small { display:block; } .fcards .r2 { display:block; } .fcards .r2 span { display:block; } .fcards .nm { display:block; } .fcards .tag { display:block; margin-top:2px; } }
   @media (max-width:1700px) { body.docked .sprow { grid-template-columns:minmax(0,1fr); } }
+  /* Halaman detail: susunan baru */
+  .half { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s5); align-items:stretch; } @media (max-width:1100px) { .half { grid-template-columns:minmax(0,1fr); } } @media (max-width:1700px) { body.docked .half { grid-template-columns:minmax(0,1fr); } }
+  #budgroups { columns:auto; display:grid; gap:var(--s3); } #budgroups .bgrp { margin:0; }
+  details.bgrp > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:minmax(0,1fr) auto 14px; gap:6px 14px; align-items:center; padding:12px 16px; min-height:0; background:var(--soft); font-variant-numeric:tabular-nums; } details.bgrp > summary::-webkit-details-marker { display:none; }
+  details.bgrp > summary { color:var(--ink); } details.bgrp > summary::after { content:""; grid-column:3; grid-row:1; width:8px; height:8px; border-right:2px solid var(--mute); border-bottom:2px solid var(--mute); transform:rotate(45deg) translate(-2px,-2px); transition:transform .2s; } details.bgrp[open] > summary::after { transform:rotate(225deg) translate(-2px,-2px); } details.bgrp[open] > summary { border-bottom:1px solid var(--line); }
+  .bgrp .gn { display:flex; gap:10px; align-items:center; min-width:0; flex-wrap:wrap; } .bgrp .gn .tag { color:var(--good); } .bgrp .gn .tag.w { color:var(--warn); } .bgrp .ga { text-align:right; } .bgrp .ga small { color:var(--mute); margin-left:8px; display:inline-block; min-width:34px; }
+  .bgrp .gbar { grid-column:1 / -1; height:5px; border-radius:99px; background:var(--line); overflow:hidden; } .bgrp .gbar i { display:block; height:100%; border-radius:99px; }
+  .brow .bnote { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .brow .bmain { min-width:0; } .brow.done .bmain b { text-decoration:none; } .bamt button.link { color:var(--mute); font-weight:500; } .bamt button.link:hover { color:var(--brand); } .brow { padding:10px 16px; }
+  .zero { font-size:12.5px; color:var(--mute); padding:10px 16px; } .zero .link { font-size:inherit; padding:0 4px; min-height:0; }
+  .avrow { display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:12px; align-items:center; padding:9px 0; font-size:13.5px; font-variant-numeric:tabular-nums; } .avrow .wbar { position:relative; height:14px; border-radius:5px; overflow:visible; } .avrow .wbar i { border-radius:5px; } .avrow .wbar s { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.6; } .avrow small { display:block; color:var(--mute); text-align:right; }
+  .callout { display:flex; gap:10px; align-items:baseline; font-size:13px; line-height:1.5; padding:10px 12px; border-radius:12px; background:var(--soft); margin-top:var(--s3); } .callout b { white-space:nowrap; }
+  @media (max-width:720px) { details.bgrp > summary { padding:12px; } .brow { padding:10px 12px; } .bgrp .ga small { display:none; } }
+  .warnt { color:var(--warn); font-weight:600; }
+  .pval .v { font-size:30px; font-weight:700; letter-spacing:-.03em; line-height:1.15; font-variant-numeric:tabular-nums; } .pval .s { font-size:13px; margin-top:2px; } .pval h2 { font-size:13px !important; color:var(--mute); font-weight:500; }
+  #hist { margin-top:var(--s3); } #histsum .facts3 { margin-top:var(--s3); }
+  .al { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 12px; padding:8px 0; font-size:13.5px; font-variant-numeric:tabular-nums; align-items:baseline; } .al .mut { color:var(--mute); font-size:12.5px; } .al .wbar { grid-column:1 / -1; position:relative; height:10px; border-radius:99px; overflow:visible; } .al .wbar i { border-radius:99px; } .al .wbar s { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.65; }
+  .al .dr { min-width:74px; text-align:right; font-size:12.5px; } .facts3 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-top:var(--s3); } .facts3 > div { background:var(--soft); border-radius:12px; padding:10px 12px; font-size:12.5px; } .facts3 b { display:block; font-size:13px; margin-bottom:2px; }
+  .prow { grid-template-columns:minmax(200px,2.2fr) minmax(150px,1.6fr) 60px minmax(160px,1.1fr); } .prow .pc { text-align:right; color:var(--mute); font-size:13px; font-variant-numeric:tabular-nums; } .pgh .gp { font-variant-numeric:tabular-nums; }
+  details.psmall > summary { list-style:none; cursor:pointer; padding:12px 16px; font-size:13px; color:var(--brand); font-weight:600; min-height:0; } details.psmall > summary::-webkit-details-marker { display:none; } details.psmall > summary::after { content:" ▾"; } details.psmall[open] > summary { border-bottom:1px solid var(--line); } details.psmall > summary span { color:var(--mute); font-weight:500; }
+  .setr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; font-variant-numeric:tabular-nums; align-items:center; } .setr:last-of-type { border:0; } .setr small { color:var(--mute); } .setr .r { text-align:right; } .setr .r small { display:block; }
+  .txl { display:grid; grid-template-columns:54px minmax(0,1fr) auto; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; font-variant-numeric:tabular-nums; } .txl:last-child { border:0; } .txl .d { color:var(--mute); font-size:12.5px; } .txl .r { text-align:right; } .txl small { display:block; color:var(--mute); } .txl .link { font-size:12px; padding:0; min-height:0; }
+  @media (max-width:720px) { .prow .pc { display:none; } .pval .v { font-size:26px; } }
+  .cols2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s5); align-items:start; } .cols2 > div { display:grid; gap:var(--s5); min-width:0; } @media (max-width:1100px) { .cols2 { grid-template-columns:minmax(0,1fr); } } @media (max-width:1700px) { body.docked .cols2 { grid-template-columns:minmax(0,1fr); } } @media (max-width:720px) { .cols2, .cols2 > div { gap:var(--s4); } }
+  .fillc { display:flex; flex-direction:column; } .fillc > div:last-child { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  #hrange { flex:none; } #hrange button { padding:6px 12px; }
+  @media (max-width:720px) { .prow { grid-template-columns:auto minmax(0,1fr) auto; } .pgh { align-items:flex-start; } }
+  /* Rencana */
+  .goalh { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s5); align-items:center; } .goalh .big { font-size:26px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .goalh + .goalh { margin-top:var(--s5); padding-top:var(--s5); border-top:1px solid var(--line); } .goalh .gt { display:flex; justify-content:space-between; gap:12px; align-items:baseline; } .goalh .gt .link { padding:0; min-height:0; } .goalh p { margin:4px 0 0; font-size:13.5px; line-height:1.55; }
+  .ladder2 { list-style:none; margin:0; padding:0; display:grid; gap:14px; } .ladder2 li { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:4px 12px; align-items:center; font-size:13.5px; } .ladder2 .ln { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:13px; background:var(--soft); color:var(--mute); grid-row:1 / 3; } .ladder2 .done .ln { background:var(--brandsoft); color:var(--good); } .ladder2 .active .ln { background:var(--brand); color:var(--card); } .ladder2 .bar { grid-column:2 / -1; margin:0; height:6px; } .ladder2 small { grid-column:2 / -1; color:var(--mute); font-size:12.5px; line-height:1.5; } .ladder2 small .link { padding:0; min-height:0; font-size:inherit; }
+  .miles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s3); margin-top:var(--s4); } .miles > div { background:var(--soft); border-radius:12px; padding:10px 12px; font-variant-numeric:tabular-nums; min-width:0; } .miles span { display:block; font-size:12px; color:var(--mute); } .miles b { font-size:16px; }
+  #agenda { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:0 var(--s5); } #agenda > .empty { grid-column:1 / -1; } #agenda .agm h3 { margin-top:10px; }
+  @media (max-width:720px) { .goalh { grid-template-columns:84px minmax(0,1fr); gap:var(--s4); } .goalh .ring { width:84px; height:84px; } .goalh .big { font-size:20px; } .miles b { font-size:14px; } .miles > div { padding:8px 10px; } #agenda { grid-template-columns:minmax(0,1fr); } }
+  #agenda .agm h3, #agenda .agm:first-child h3 { margin:12px 0 6px; }
+  #goaltpl .tmpl { margin-top:var(--s5); }
+  /* Ketahanan */
+  .rhero { background:var(--hero); color:#fff; display:flex; flex-direction:column; justify-content:center; gap:6px; } .rhero h2 { color:rgba(255,255,255,.8) !important; font-size:13.5px !important; font-weight:500; } .rhero .v { font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1.1; } .rhero p { margin:0; color:rgba(255,255,255,.84); font-size:13.5px; line-height:1.55; max-width:56ch; } .rhero .rb { height:12px; border-radius:99px; background:rgba(255,255,255,.18); position:relative; margin:18px 0 22px; } .rhero .rb i { position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:#f2c14e; } .rhero .rb i.b { background:#8fd0a4; } .rhero .rb s { position:absolute; top:-4px; bottom:-4px; width:2px; background:#fff; text-decoration:none; } .rhero .rb s em { position:absolute; top:22px; left:50%; transform:translateX(-50%); font-style:normal; font-size:11.5px; white-space:nowrap; color:rgba(255,255,255,.8); }
+  .rhero .lg2 { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:rgba(255,255,255,.84); } .rhero .lg2 i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+  .todo { display:grid; gap:0; } .todo > div { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px; } .todo > div:last-child { border:0; } .todo .ic { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--grainsoft); color:var(--warn); font-weight:700; font-size:13px; } .todo .ic.ok { background:var(--brandsoft); color:var(--good); } .todo small { display:block; color:var(--mute); line-height:1.5; } .todo button { white-space:nowrap; font-size:12.5px; padding:7px 12px; min-height:0; }
+  .scen { grid-template-columns:repeat(3,minmax(0,1fr)); } .tier .titems { margin-top:2px; } .plist { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:var(--s3); } .protrow { align-content:start; padding:14px; }
+  @media (max-width:960px) { .scen, .tiers { grid-template-columns:minmax(0,1fr); } } @media (max-width:1700px) { body.docked .scen, body.docked .tiers { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:720px) { .rhero .v { font-size:32px; } .plist { grid-template-columns:minmax(0,1fr); } .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .toolbar > div:first-child { grid-column:1 / -1; }
+    details:not(.bgrp):not(.psmall) > summary::before { content:"▸"; margin-right:8px; } details:not(.bgrp):not(.psmall)[open] > summary::before { content:"▾"; } details.psmall > summary { display:block; } .scard.hcard { grid-template-columns:minmax(0,1fr) auto; } .scard.hcard > div { grid-column:1 / -1 !important; grid-row:auto !important; text-align:left !important; } }
   /* Catat cepat: ada di bilah atas, jadi selalu terlihat walau halaman digulir */
   .quick { display:none; gap:var(--s2); margin-right:var(--s2); } .quick button { height:42px; white-space:nowrap; }
   @media (min-width:1180px) { .quick { display:flex; } }
@@ -950,34 +991,37 @@
 
   <section id="portofolio" class="sect" aria-labelledby="h-port">
     <h2 class="sect-title" id="h-port">Portofolio</h2>
-    <section class="grid g4" id="kpis" aria-label="Ringkasan portofolio"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></section>
-    <div class="card">
-      <div class="sec-head"><h2>Alokasi vs target</h2><button class="link" id="edtargets">Atur target</button></div>
-      <div id="alloc"></div>
-    </div>
-    <div class="card" id="rebal">
-      <div class="sec-head"><div><h2>Arah setoran bulan depan</h2><p class="small mute" id="rebsub" style="margin:2px 0 0"></p></div></div>
-      <div id="rebalbody"><div class="skeleton"></div></div>
-    </div>
-    <div class="card">
-      <div class="sec-head"><div><h2>Kinerja per kelas aset</h2><p class="small mute" style="margin:2px 0 0">Nilai sekarang dibanding modal yang disetor. Belum terealisasi.</p></div></div>
-      <div id="perf"></div>
-    </div>
-    <div class="card" id="passive">
-      <div class="sec-head"><div><h2>Pendapatan pasif</h2><p class="small mute" style="margin:2px 0 0">Kupon, dividen, dan bunga: yang sudah masuk dan perkiraan 12 bulan ke depan.</p></div><button id="addinc">+ Catat</button></div>
-      <div id="pibody"><div class="skeleton"></div></div>
-    </div>
-    <div class="card" id="feescard">
-      <div class="sec-head"><div><h2>Transaksi &amp; biaya investasi</h2><p class="small mute" style="margin:2px 0 0">Biaya platform, pajak, dan selisih kurs yang menggerus hasil.</p></div><button id="addtxn">+ Transaksi</button></div>
-      <div id="feebody"><div class="skeleton"></div></div>
+    <div class="sprow">
+      <div class="card">
+        <div class="sec-head" style="align-items:flex-start"><div id="kpis" aria-label="Ringkasan portofolio"><div class="skeleton"></div></div>
+          <div class="seg" id="hrange" role="group" aria-label="Rentang waktu"><button data-d="30" aria-pressed="false">1B</button><button data-d="90" aria-pressed="true">3B</button><button data-d="180" aria-pressed="false">6B</button><button data-d="365" aria-pressed="false">1T</button></div></div>
+        <div id="hist"></div>
+        <div id="histsum"></div>
+      </div>
+      <div class="card fillc">
+        <div class="sec-head"><div><h2>Alokasi vs target</h2><p class="small mute" style="margin:2px 0 0">Garis tegak = target.</p></div><button class="link" id="edtargets" style="white-space:nowrap">Atur target</button></div>
+        <div id="alloc"></div>
+      </div>
     </div>
     <div class="card">
-      <div class="sec-head"><h2>Posisi</h2><button class="primary" id="add">+ Tambah aset</button></div>
-      <p class="small mute" style="margin:0 0 12px">Ketuk satu baris untuk mengubah atau menghapus. Persen = bobot dari total aset likuid.</p><div id="pos"></div>
-      <div class="small mute" id="unpriced" style="margin-top:8px"></div>
+      <div class="sec-head"><div><h2>Daftar aset</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu baris untuk mengubah atau menghapus.</p></div><button class="primary" id="add" style="white-space:nowrap">+ Tambah aset</button></div>
+      <div id="pos"></div>
+      <p class="small mute" id="unpriced"></p>
+    </div>
+    <div class="cols2">
+    <div>
+      <div class="card"><div class="sec-head"><div><h2>Arah setoran berikutnya</h2><p class="small mute" id="rebsub" style="margin:2px 0 0"></p></div></div><div id="rebalbody"></div></div>
+      <div class="card"><div class="sec-head"><div><h2>Transaksi &amp; biaya</h2><p class="small mute" style="margin:2px 0 0">Biaya platform, pajak, dan selisih kurs.</p></div><button id="addtxn" style="white-space:nowrap">+ Transaksi</button></div><div id="feebody"></div></div>
+    </div>
+    <div>
+      <div class="card"><div class="sec-head"><div><h2>Pendapatan pasif</h2><p class="small mute" style="margin:2px 0 0">Kupon, dividen, dan imbal hasil reksa dana.</p></div><button id="addinc" style="white-space:nowrap">+ Catat</button></div><div id="pibody"></div></div>
+      <div class="card" id="networth">
+        <div class="sec-head"><div><h2>Aset tetap &amp; utang</h2><p class="small mute" style="margin:2px 0 0">Masuk kekayaan bersih, tidak dihitung untuk tujuan.</p></div><div style="display:flex;gap:8px"><button id="addfixed" style="white-space:nowrap">+ Aset</button><button id="addliab" style="white-space:nowrap">+ Utang</button></div></div>
+        <div id="nwbody"></div>
+      </div>
+    </div>
     </div>
   </section>
-
   <section id="anggaran" class="sect" aria-label="Anggaran">
     <div class="pagebar">
       <div class="mswitch" role="group" aria-label="Pilih bulan">
@@ -988,40 +1032,40 @@
     </div>
     <p class="small mute pdnote" data-pdnote></p>
     <div id="budsum" class="grid g4"></div>
-    <div class="grid split">
-      <div class="card" id="budget"><div class="sec-head"><h2 id="budflowh">Ke mana gaji pergi</h2></div><div id="budbar"></div></div>
-      <div class="card">
-        <div class="sec-head"><h2>Rencana 12 bulan</h2></div>
-        <div id="budchart"></div>
-        <p class="small mute" style="margin:8px 0 0">Ketuk satu bulan untuk membukanya. Garis hitam = pemasukan.</p>
-        <details class="plan"><summary>Lihat sebagai tabel</summary>
-          <div class="scroll"><table id="budplan"></table></div>
-          <p class="small mute">Pos punya masa berlaku (mis. cicilan sampai bulan tertentu, THR hanya sekali), jadi angkanya berubah per bulan.</p>
-        </details>
-      </div>
-    </div>
-    <div class="card">
-      <div class="sec-head"><h2>Checklist gajian</h2><button id="addbud">+ Tambah pos</button></div>
+    <div class="card" id="budget">
+      <div class="sec-head"><div><h2>Checklist gajian</h2><p class="small mute" id="budsub" style="margin:2px 0 0"></p></div><div style="display:flex;gap:10px;align-items:center"><span id="budchip"></span><button id="addbud" style="white-space:nowrap">+ Tambah pos</button></div></div>
       <div id="budprog"></div>
       <div id="budgroups"></div>
     </div>
-    <div class="card" id="actuals">
-      <div class="sec-head"><div><h2>Rencana vs aktual</h2><p class="small mute" style="margin:2px 0 0">6 bulan terakhir, dari centang dan nominal aktual di Checklist gajian.</p></div></div>
-      <div id="actbody"></div>
+    <div class="grid half">
+      <div class="card">
+        <div class="sec-head"><div><h2>Rencana 12 bulan</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu bulan untuk membukanya.</p></div></div>
+        <div id="budchart"></div>
+        <details class="plan"><summary>Lihat sebagai tabel</summary><div class="scroll"><table id="budplan"></table></div></details>
+      </div>
+      <div class="card" id="actuals">
+        <div class="sec-head"><div><h2>Rencana vs kenyataan</h2><p class="small mute" style="margin:2px 0 0">Pengeluaran per bulan, dari yang kamu centang dan catat.</p></div></div>
+        <div id="actbody"></div>
+        <h3 class="sub3" id="budnoteh" style="margin-top:20px">Yang akan datang</h3>
+        <div id="budnote"></div>
+      </div>
     </div>
   </section>
   <section id="rencana" class="sect" aria-labelledby="h-ren">
     <h2 class="sect-title" id="h-ren">Rencana</h2>
-    <div class="card">
-      <div class="sec-head"><div><h2>Tangga target</h2><p class="small mute" style="margin:2px 0 0">Urutan yang disarankan: fondasi dulu, baru target berikutnya.</p></div></div>
-      <div id="ladder"></div>
+    <div class="sprow">
+      <div class="card">
+        <div class="sec-head"><h2>Tujuan keuangan</h2><button id="addgoal" style="white-space:nowrap">+ Tujuan</button></div>
+        <div id="goals"></div>
+        <div id="goaltpl"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><div><h2>Urutan yang disarankan</h2><p class="small mute" style="margin:2px 0 0">Fondasi dulu, baru target berikutnya.</p></div></div>
+        <div id="ladder"></div>
+      </div>
     </div>
     <div class="card">
-      <div class="sec-head"><h2>Tujuan keuangan</h2><button id="addgoal">+ Tambah goal</button></div>
-      <div id="goals"></div>
-    </div>
-    <div class="card">
-      <div class="sec-head"><h2>Forecast aset likuid</h2></div>
+      <div class="sec-head"><div><h2>Proyeksi aset likuid</h2><p class="small mute" id="fsrcnote" style="margin:2px 0 0"></p></div></div>
       <div class="toolbar">
         <div><span class="tl">Horizon</span><div class="seg" id="fyseg" role="group" aria-label="Horizon tahun"><button data-y="1">1 th</button><button data-y="3">3 th</button><button data-y="5" aria-pressed="true">5 th</button><button data-y="10">10 th</button><button data-y="20">20 th</button></div>
           <input id="fyears" type="hidden" value="5"></div>
@@ -1029,13 +1073,11 @@
         <label class="tsel" id="fadjwrap">Dasar<select id="fadjust"><option value="plan">Sesuai rencana</option><option value="actual">Koreksi realisasi</option></select></label>
         <label id="fmwrap" hidden>Setoran per bulan (IDR)<input id="fmonthly" type="number" min="0" step="100000" value="1000000"></label>
       </div>
-      <p class="small mute" id="fsrcnote" style="margin:0 0 8px"></p>
       <div id="fchart"></div>
       <div class="legend small" id="flegend"></div>
-      <div id="fgoals"></div>
-      <div class="scroll"><table id="ftable"></table></div>
-      <details style="margin-top:10px"><summary>Asumsi (imbal hasil, volatilitas, inflasi)</summary><div id="assump" style="margin-top:8px"></div></details>
-      <p class="small mute" id="fnote"></p>
+      <div id="fmiles"></div>
+      <details style="margin-top:12px"><summary>Angka per tahun</summary><div class="scroll"><table id="ftable"></table></div></details>
+      <details style="margin-top:4px"><summary>Asumsi dan cara hitung</summary><div id="assump" style="margin-top:8px"></div><p class="small mute" id="fnote"></p></details>
     </div>
     <div class="card">
       <div class="sec-head"><div><h2>Agenda keuangan</h2><p class="small mute" style="margin:2px 0 0">12 bulan ke depan</p></div>
@@ -1043,35 +1085,24 @@
       <div id="agenda"></div>
       <p class="small mute" id="agnote"></p>
     </div>
-    <div class="grid split2">
-    <div class="card"><div class="sec-head"><h2>Riwayat aset likuid</h2>
-      <div class="seg" id="hrange" role="group" aria-label="Rentang waktu"><button data-d="30" aria-pressed="false">1B</button><button data-d="90" aria-pressed="true">3B</button><button data-d="180" aria-pressed="false">6B</button><button data-d="365" aria-pressed="false">1T</button></div></div>
-      <div id="histsum"></div><div id="hist"></div>
-      <div class="legend small"><span><i style="background:var(--brand)"></i>Nilai</span><span><i style="background:var(--mute)"></i>Modal (uang yang disetor)</span></div></div>
-    <div class="card" id="networth">
-      <h2>Aset tetap &amp; utang</h2><p class="small mute" style="margin:0 0 6px">Masuk kekayaan bersih, tapi tidak dihitung untuk tujuan keuangan.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="addfixed">+ Aset tetap</button><button id="addliab">+ Utang</button></div>
-      <div id="nwkpi" class="grid g4" style="margin-bottom:12px"></div>
-      <div id="nwfixed"></div>
-      <div id="nwliab"></div>
-      <p class="small mute" id="nwnote"></p>
-    </div>
-    </div>
   </section>
   <section id="ketahanan" class="sect" aria-label="Ketahanan">
-    <div id="rkpis" class="grid g4"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
-    <div class="card">
-      <div class="sec-head"><div><h2>Dana darurat bertingkat</h2><p class="small mute" style="margin:2px 0 0" id="rtiersub"></p></div></div>
-      <div id="rtiers"></div>
+    <div class="sprow">
+      <div class="card rhero" id="rhero"><div class="skeleton" style="opacity:.25"></div></div>
+      <div class="card"><div class="sec-head"><h2>Yang perlu dikerjakan</h2><span id="rtodochip"></span></div><div class="todo" id="rtodo"></div></div>
     </div>
     <div class="card">
-      <div class="sec-head"><div><h2>Uji ketahanan</h2><p class="small mute" style="margin:2px 0 0">Kalau hal buruk terjadi, seberapa jauh rencana bergeser?</p></div></div>
+      <div class="sec-head"><div><h2>Kalau hal buruk terjadi</h2><p class="small mute" style="margin:2px 0 0">Seberapa jauh rencanamu bergeser.</p></div></div>
       <div id="rscen" class="scen"></div>
     </div>
-    <div class="grid split2">
-      <div class="card"><div class="sec-head"><div><h2>Ruang longgar anggaran</h2><p class="small mute" style="margin:2px 0 0">Sisa gaji yang belum terikat pos, 12 bulan ke depan.</p></div></div><div id="rbuf"></div></div>
-      <div class="card"><div class="sec-head"><div><h2>Proteksi</h2><p class="small mute" style="margin:2px 0 0">Asuransi dan BPJS yang melindungi rencana.</p></div><button id="addprot">+ Catat</button></div><div id="rprot"></div></div>
+    <div class="card">
+      <div class="sec-head"><div><h2>Dari mana uang daruratnya</h2><p class="small mute" style="margin:2px 0 0" id="rtiersub"></p></div></div>
+      <div id="rtiers"></div>
     </div>
+    <div class="card" id="rbufcard">
+      <div class="sec-head"><div><h2>Bantalan bulanan</h2><p class="small mute" style="margin:2px 0 0">Sinking fund dan gaji yang belum terikat pos, 12 bulan ke depan.</p></div></div><div id="rbuf"></div>
+    </div>
+    <div class="card"><div class="sec-head"><div><h2>Proteksi</h2><p class="small mute" style="margin:2px 0 0">Asuransi dan BPJS yang melindungi rencana.</p></div><button id="addprot" style="white-space:nowrap">+ Catat</button></div><div id="rprot"></div></div>
     <p class="small mute" id="rnote"></p>
   </section>
   <section id="wishlist" class="sect" aria-label="Wishlist">
@@ -1524,8 +1555,7 @@ async function loadAll() {
   window._stale = false;
   try {
     const [pf, ins] = await Promise.all([api("/portfolio"), api("/insights")]);
-    renderPortfolio(pf); renderInsights(ins);
-    window._usd = pf.usd_idr;
+    window._usd = pf.usd_idr; renderPortfolio(pf); renderInsights(ins);
     const rest = await Promise.allSettled([loadSummary(pf, ins), loadNetWorth(), loadBudget(), loadForecast(), loadHistory(), loadAssumptions(), loadAdvisor(), loadFlows(), loadSpending()]);
     setupCard();
     const bad = rest.filter((x) => x.status === "rejected");
@@ -1662,7 +1692,7 @@ function renderDash() {
       <div class="mini"><div>Aset likuid<b>${esc(money(nw.liquid_idr))}</b></div><div>Aset tetap<b>${esc(money(nw.fixed_assets_idr))}</b></div><div>Utang<b>${nw.liabilities_idr ? "−" + esc(money(nw.liabilities_idr)) : "Rp0"}</b></div></div>
       <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><path d="M0 150c60-16 150-18 220-6v26H0z" fill="#123421" opacity=".55"/><path d="M84 122v28M168 122v28" stroke="#d99a1c" stroke-width="8" stroke-linecap="round"/><path d="M66 74h120l-11 52H77z" fill="#fff8e6"/><path d="M116 126V98a10 10 0 0 1 20 0v28z" fill="#1f5135"/><path d="M76 92h28M148 92h28M79 108h25M148 108h25" stroke="#e6d9b4" stroke-width="3"/><path d="M36 74C66 62 98 40 126 8c28 32 60 54 90 66l-14 9H50z" fill="#f2c14e"/><path d="M50 83h152" stroke="#b97f12" stroke-width="3.5" stroke-linecap="round"/><path d="M126 8c-10 26-26 50-48 74M126 8c10 26 26 50 48 74M126 8v74" stroke="#d99a1c" stroke-width="2.6" fill="none"/><path d="M28 156c0-26 4-48 16-66" stroke="#9cc98f" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#f2c14e"><ellipse cx="47" cy="86" rx="8" ry="3.8" transform="rotate(-50 47 86)"/><ellipse cx="36" cy="94" rx="8" ry="3.8" transform="rotate(-78 36 94)"/><ellipse cx="47" cy="100" rx="8" ry="3.8" transform="rotate(-18 47 100)"/><ellipse cx="31" cy="108" rx="8" ry="3.8" transform="rotate(-84 31 108)"/><ellipse cx="42" cy="114" rx="8" ry="3.8" transform="rotate(-16 42 114)"/></g></svg>`;
     if (!hideMoney) countUp($("heroamt"), nw.net_worth_idr, idr, 1100);
-    $("eye").onclick = () => { hideMoney = !hideMoney; try { localStorage.setItem("lb_hide", hideMoney ? "1" : "0"); } catch {} renderDash(); };
+    $("eye").onclick = () => { hideMoney = !hideMoney; try { localStorage.setItem("lb_hide", hideMoney ? "1" : "0"); } catch {} renderDash(); loadAll(); };
   }
   // Alokasi: batang berurutan (lebih mudah dibandingkan daripada sudut donut)
   if (!pf.positions.length) $("dalloc").innerHTML = `<div class="sec-head"><h2>Alokasi aset</h2></div><div class="empty"><b>Belum ada aset</b>Tambahkan tabungan, emas, atau investasi untuk melihat sebarannya.</div>`;
@@ -1769,7 +1799,8 @@ function go(v, push = true) {
   requestAnimationFrame(() => { // gambar ulang grafik dengan lebar yang benar
     if (v === "ringkasan") { renderDash(); if (window._stale) loadAll(); }
     if (v === "anggaran" && typeof loadBudgetPlan === "function" && budMonth) loadBudgetPlan();
-    if (v === "rencana") { loadForecast(); loadHistory(); }
+    if (v === "rencana") loadForecast();
+    if (v === "portofolio") loadHistory();
     if (v === "budgeting") { if (!$("app").hidden) loadSpending(); }
     if (v === "wishlist") loadWishlist();
     if (v === "ketahanan" && window._adv) renderResilience(window._adv.res);
@@ -1805,13 +1836,9 @@ function renderPortfolio(pf) {
     $("upd").innerHTML = `<i class="live ${live ? "on" : ""}"></i>${live ? "Harga live · " + esc(t.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })) : "Harga terakhir " + esc(t.toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}`;
     $("upd").title = live ? "Harga diperbarui otomatis tiap 5 menit" : "Pembaruan otomatis tertunda; tekan Refresh";
   } else $("upd").textContent = "";
-  $("kpis").innerHTML = [
-    ["Nilai aset likuid", idr(pf.total_value_idr), pf.positions.length + " posisi" + (pf.unpriced.length ? ", " + pf.unpriced.length + " belum berharga" : ""), ""],
-    ["Modal yang ditanam", idr(pf.total_cost_idr), "tanpa kas", ""],
-    ["Untung / rugi", sidr(pf.pnl_idr), (pf.pnl_idr >= 0 ? "▲ " : "▼ ") + pct(pf.pnl_pct) + " · belum terealisasi", cls(pf.pnl_idr)],
-    ["Kurs USD/IDR", pf.usd_idr ? "Rp" + num(pf.usd_idr, 0) : "-", "untuk saham AS", ""],
-  ].map(([t, v, s, c], k) => `<div class="card kpi lift"><h2>${esc(t)}</h2><div class="v ${c}" id="kv${k}">${esc(v)}</div><div class="s ${c}">${esc(s)}</div></div>`).join("");
-  countUp($("kv0"), pf.total_value_idr, idr); countUp($("kv1"), pf.total_cost_idr, idr); countUp($("kv2"), pf.pnl_idr, sidr);
+  $("kpis").className = "pval";
+  $("kpis").innerHTML = `<h2>Nilai aset likuid</h2><div class="v" id="kv0">${esc(money(pf.total_value_idr))}</div><div class="s">${pf.positions.length ? `<b class="${cls(pf.pnl_idr)}">${pf.pnl_idr >= 0 ? "▲" : "▼"} ${esc(hideMoney ? "••••" : sidr(pf.pnl_idr))} (${esc(pct(pf.pnl_pct))})</b> <span class="mute">dari modal ${esc(hideMoney ? "••••" : short(pf.total_cost_idr))}</span>` : ""}</div>`;
+  if (!hideMoney) countUp($("kv0"), pf.total_value_idr, idr);
   // kilatan hijau/merah saat nilai posisi berubah setelah refresh
   window._prevVals = window._prevVals || {}; window._flash = {};
   for (const p of pf.positions) { const o = window._prevVals[p.id]; if (o != null && p.value_idr != null && Math.abs(p.value_idr - o) > 1) window._flash[p.id] = p.value_idr > o ? "flash-up" : "flash-down"; window._prevVals[p.id] = p.value_idr; }
@@ -1819,22 +1846,27 @@ function renderPortfolio(pf) {
   const total = pf.total_value_idr || 1;
   const order = ["stock", "gold", "bond", "fund", "cash"];
   const GN = { stock: "Saham & ETF", gold: "Emas", bond: "Obligasi / SBN", fund: "Reksa dana", cash: "Kas" };
-  const groups = order.map((t) => ({ t, items: pf.positions.filter((p) => p.type === t).sort((x, y) => (y.value_idr ?? 0) - (x.value_idr ?? 0)) })).filter((g) => g.items.length);
-  const priceLine = (p) => p.type === "cash" ? "" : MANUAL.includes(p.type) ? [p.cost_idr > 0 ? "modal " + idr(p.cost_idr) : "", p.price_source ? "⟳ " + p.price_source : ""].filter(Boolean).join(" · ") :
-    `${p.currency === "USD" ? "$" : "Rp"}${num(p.avg_cost, p.currency === "USD" ? 2 : 0)} → ${p.price == null ? "?" : (p.currency === "USD" ? "$" : "Rp") + num(p.price, p.currency === "USD" ? 2 : 0)}${p.price_source && p.price_source.startsWith("xau") ? " (spot)" : ""}`;
-  $("pos").innerHTML = groups.length ? groups.map((g) => {
-    const gv = g.items.reduce((a, p) => a + (p.value_idr ?? 0), 0), gc = g.items.reduce((a, p) => a + (p.pnl_idr != null ? p.cost_idr ?? 0 : 0), 0), gp = g.items.reduce((a, p) => a + (p.pnl_idr ?? 0), 0);
-    return `<div class="pgrp"><div class="pgh"><span><i class="dot" style="background:${COLOR[g.t]}"></i><b>${GN[g.t]}</b> <span class="mute small">${g.items.length} posisi</span></span>
-      <span class="small"><b>${esc(idr(gv))}</b> <span class="mute">· ${pc1(gv / total * 100)}</span>${gc ? ` · <span class="${cls(gp)}">${esc(sidr(gp))}</span>` : ""}</span></div>` +
-      g.items.map((p) => `<div class="prow ${window._flash[p.id] || ""}" role="button" tabindex="0" data-edit="${p.id}" aria-label="Ubah ${esc(p.symbol)}">
-        <div class="pn"><span class="lg" style="background:${COLOR[p.type]}">${esc(p.symbol.slice(0, 4))}</span><div><b>${esc(p.symbol)}</b> <span class="mute small">${esc(p.name || "")}</span>
-          <div class="small mute"><span class="wmob">${pc1((p.value_idr ?? 0) / total * 100)} · </span>${esc([p.platform, LIQ[p.liquidity], p.emergency ? "dana darurat" : ""].filter(Boolean).join(" · "))}</div></div></div>
-        <div class="pw"><div class="wbar"><i style="width:${Math.min((p.value_idr ?? 0) / total * 100, 100)}%;background:${COLOR[p.type]}"></i></div><span class="small mute">${pc1((p.value_idr ?? 0) / total * 100)}</span></div>
+  const gval = (g) => g.items.reduce((a, p) => a + (p.value_idr ?? 0), 0);
+  const groups = order.map((t) => ({ t, items: pf.positions.filter((p) => p.type === t).sort((x, y) => (y.value_idr ?? 0) - (x.value_idr ?? 0)) })).filter((g) => g.items.length).sort((x, y) => gval(y) - gval(x));
+  const srcD = (x) => String(x).replace(/\d{4}-\d{2}-\d{2}/g, (d) => dShort(d)); // tanggal ISO jadi "26 Des"
+  const priceLine = (p) => p.type === "cash" ? "" : MANUAL.includes(p.type) ? [p.cost_idr > 0 ? "modal " + idr(p.cost_idr) : "", p.price_source ? srcD(p.price_source) : ""].filter(Boolean).join(" · ") :
+    `beli ${p.currency === "USD" ? "$" : "Rp"}${num(p.avg_cost, p.currency === "USD" ? 2 : 0)} → kini ${p.price == null ? "?" : (p.currency === "USD" ? "$" : "Rp") + num(p.price, p.currency === "USD" ? 2 : 0)}${p.price_source && p.price_source.startsWith("xau") ? " (spot)" : ""}`;
+  const row = (p) => `<div class="prow ${window._flash[p.id] || ""}" role="button" tabindex="0" data-edit="${p.id}" aria-label="Ubah ${esc(p.symbol)}">
+        <div class="pn"><span class="lg" style="background:${COLOR[p.type]}">${esc(p.symbol.slice(0, 4))}</span><div><b>${esc(p.name || p.symbol)}</b>
+          <div class="small mute">${esc([p.name && p.name !== p.symbol ? p.symbol : "", p.platform, p.emergency ? "dana darurat" : "", p.liquidity === "locked" ? "terkunci" : ""].filter(Boolean).join(" · "))}</div></div></div>
         <div class="pp small mute">${esc(priceLine(p))}</div>
-        <div class="pv"><b>${esc(idr(p.value_idr))}</b>
-          <div class="small ${cls(p.pnl_pct)}">${p.pnl_idr == null ? "&nbsp;" : esc(sidr(p.pnl_idr)) + " (" + esc(pct(p.pnl_pct)) + ")"}</div></div>
-      </div>`).join("") + "</div>";
-  }).join("") : `<div class="empty"><b>Belum ada aset</b>Klik "+ Tambah aset" untuk mulai mencatat saham, emas, kas, obligasi, atau reksa dana.</div>`;
+        <div class="pc">${pc1((p.value_idr ?? 0) / total * 100)}</div>
+        <div class="pv"><b>${esc(money(p.value_idr))}</b>
+          <div class="small ${cls(p.pnl_pct)}">${p.pnl_idr == null ? "" : Math.abs(p.pnl_idr) < 1 ? '<span class="mute">tetap</span>' : esc(hideMoney ? "" : sidr(p.pnl_idr)) + " (" + esc(pct(p.pnl_pct)) + ")"}</div></div>
+      </div>`;
+  const openSmall = !!$("pos").querySelector(".psmall[open]"), SMALL = 500000;
+  $("pos").innerHTML = groups.length ? groups.map((g) => {
+    const gv = gval(g), gc = g.items.reduce((a, p) => a + (p.pnl_idr != null ? p.cost_idr ?? 0 : 0), 0), gp = g.items.reduce((a, p) => a + (p.pnl_idr ?? 0), 0);
+    const tiny = g.t === "stock" ? g.items.filter((p) => p.value_idr != null && p.value_idr < SMALL) : [], fold = tiny.length >= 3 ? tiny : [], main = g.items.filter((p) => !fold.includes(p));
+    return `<div class="pgrp"><div class="pgh"><span><i class="dot" style="background:${COLOR[g.t]}"></i><b>${GN[g.t]}</b> <span class="mute small">${g.items.length > 1 ? g.items.length + " posisi" : ""}</span></span>
+      <span class="small gp"><b>${esc(money(gv))}</b> <span class="mute">· ${pc1(gv / total * 100)}</span>${gc ? ` · <span class="${cls(gp)}">${esc(pct(gp / gc * 100))}</span>` : ""}</span></div>` +
+      main.map(row).join("") + (fold.length ? `<details class="psmall" ${openSmall ? "open" : ""}><summary>${fold.length} posisi kecil <span>· ${esc(money(fold.reduce((a, p) => a + p.value_idr, 0)))} · masing-masing di bawah Rp500 rb</span></summary>${fold.map(row).join("")}<p class="small mute" style="margin:0;padding:10px 16px">Posisi sekecil ini sulit dipantau dan hampir tidak memengaruhi portofolio. Setoran berikutnya lebih terasa kalau diarahkan ke ETF. Tidak perlu dijual.</p></details>` : "") + "</div>";
+  }).join("") : `<div class="empty"><b>Belum ada aset</b>Mulai dari yang paling mudah: saldo tabungan atau emas.<br><button class="link" onclick="document.getElementById('add').click()">Tambah aset</button></div>`;
   $("unpriced").textContent = pf.unpriced.length ? "Belum ada harga untuk: " + pf.unpriced.join(", ") + ". Klik Refresh harga; bila tetap kosong, cek simbol atau sumber harga." : "";
 }
 
@@ -1910,56 +1942,30 @@ $("refresh").onclick = async () => {
 };
 
 function renderInsights(d) {
-  const tv = d.allocation.reduce((x, a) => x + a.value_idr, 0) || 1;
-  let acc = 0; const R = 54, C = 2 * Math.PI * R;
-  const arcs = d.allocation.filter((a) => a.value_idr > 0).map((a) => { const f = a.value_idr / tv, o = acc; acc += f;
-    return `<circle class="seg" data-t="${a.type}" cx="70" cy="70" r="${R}" fill="none" stroke="${COLOR[a.type]}" stroke-width="22" stroke-dasharray="${Math.max(C * f - 1.5, 0)} ${C}" stroke-dashoffset="${-C * o}" transform="rotate(-90 70 70)" tabindex="0" aria-label="${esc(TYPE[a.type])} ${pc1(f * 100)}"></circle>`; }).join("");
-  const pos = lastAssets || [];
-  const share = (f) => pos.filter(f).reduce((x, p) => x + (p.value_idr ?? 0), 0) / tv * 100;
-  const stack = (title, parts) => `<div class="small" style="margin-top:10px"><b>${title}</b></div><div class="comp" style="margin:6px 0 4px">${parts.map(([l, v, c]) => `<span style="width:${v}%;background:${c}" data-tip="${esc(`<b>${esc(title)}</b>` + tipRow(c, l, pc1(v) + " · " + short(v / 100 * tv)))}"></span>`).join("")}</div>
-    <div class="legend small">${parts.map(([l, v, c]) => `<span><i class="dot" style="background:${c}"></i>${esc(l)} ${v.toFixed(0)}%</span>`).join("")}</div>`;
-  $("alloc").innerHTML = `<div class="allocwrap"><svg class="donut" data-chart viewBox="0 0 140 140" width="180" height="180" role="img" aria-label="Alokasi per kelas aset">${arcs}
-      <text class="dl" x="70" y="62" text-anchor="middle" style="font-size:9.5px">Aset likuid</text><text class="dv" x="70" y="79" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--ink)">${esc(short(tv))}</text><text class="dp" x="70" y="93" text-anchor="middle" style="font-size:9px"></text></svg>
-    <div class="alist">${d.allocation.map((a) => `<div class="arow" data-t="${a.type}"><span><i class="dot" style="background:${COLOR[a.type]}"></i>${esc(TYPE[a.type])}</span>
-      <span class="small mute">${esc(idr(a.value_idr))}</span><b>${pc1(a.pct)}</b>
-      <span class="small ${a.drift_pp == null ? "mute" : Math.abs(a.drift_pp) >= 5 ? "neg" : "mute"}">${a.target_pct == null ? "" : "target " + a.target_pct + "%" + (a.drift_pp != null && Math.abs(a.drift_pp) >= 1 ? " (" + (a.drift_pp > 0 ? "+" : "") + a.drift_pp.toFixed(0) + ")" : "")}</span></div>`).join("")}
-      ${d.allocation.every((a) => a.target_pct == null) ? `<div class="small mute" style="padding-top:8px">Belum ada target alokasi. <button class="link small" onclick="document.getElementById('edtargets').click()">Atur target</button> untuk melihat selisihnya.</div>` : ""}</div>
-    <div class="aside">${stack("Mata uang", [["Rupiah", share((p) => p.currency !== "USD"), "var(--cash)"], ["Dolar AS", share((p) => p.currency === "USD"), "var(--stock)"]])}
-      ${stack("Kecepatan cair", [["Likuid", share((p) => p.liquidity === "liquid"), "var(--good)"], ["Semi", share((p) => p.liquidity === "semi"), "var(--gold)"], ["Terkunci", share((p) => p.liquidity === "locked"), "var(--mute)"], ["Belum diisi", share((p) => !p.liquidity), "var(--line)"]].filter((x) => x[1] > 0.05))}</div></div>`;
-  const donut = $("alloc").querySelector(".donut"), info = Object.fromEntries(d.allocation.map((a) => [a.type, a]));
-  const focusSeg = (t, e) => {
-    donut.querySelectorAll(".seg").forEach((c) => { c.style.opacity = !t || c.dataset.t === t ? 1 : .3; c.setAttribute("stroke-width", c.dataset.t === t ? 28 : 22); });
-    $("alloc").querySelectorAll(".arow").forEach((r) => r.classList.toggle("hl", r.dataset.t === t));
-    const a = t && info[t];
-    donut.querySelector(".dl").textContent = a ? TYPE[t] : "Aset likuid";
-    donut.querySelector(".dv").textContent = a ? short(a.value_idr) : short(tv);
-    donut.querySelector(".dp").textContent = a ? pc1(a.pct) + (a.target_pct != null ? " · target " + a.target_pct + "%" : "") : "";
-    if (a && e) { const n = pos.filter((p) => p.type === t); showTip(`<b>${esc(TYPE[t])}</b>` + tipRow(COLOR[t], "Nilai", idr(a.value_idr)) + tipRow(COLOR[t], "Porsi", pc1(a.pct)) +
-      `<div class="small mute" style="margin-top:4px">${esc(n.slice(0, 4).map((p) => p.symbol).join(", "))}${n.length > 4 ? " +" + (n.length - 4) : ""}</div>`, donut.getBoundingClientRect().right - 6, e.clientY + 40); }
-  };
-  donut.addEventListener("pointermove", (e) => { const c = e.target.closest(".seg"); if (c) focusSeg(c.dataset.t, e); });
-  donut.addEventListener("pointerdown", (e) => { const c = e.target.closest(".seg"); if (c) focusSeg(c.dataset.t, e); });
-  donut.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { focusSeg(null); hideTip(); } });
-  donut.addEventListener("focusin", (e) => { const c = e.target.closest(".seg"); if (c) focusSeg(c.dataset.t); });
-  donut.addEventListener("focusout", () => focusSeg(null));
-  $("alloc").querySelectorAll(".arow").forEach((r) => { r.addEventListener("pointerenter", () => focusSeg(r.dataset.t)); r.addEventListener("pointerleave", () => focusSeg(null)); });
+  const tv = d.allocation.reduce((x, a) => x + a.value_idr, 0) || 1, pos = lastAssets || [], has = d.allocation.some((a) => a.target_pct != null);
+  const share = (f) => pos.filter(f).reduce((x, p) => x + (p.value_idr ?? 0), 0) / tv * 100, scale = Math.max(...d.allocation.map((a) => Math.max(a.pct, a.target_pct ?? 0)), 10) * 1.08;
+  const liq = [["Cair cepat", share((p) => p.liquidity === "liquid")], ["perlu waktu", share((p) => p.liquidity === "semi" || !p.liquidity)], ["terkunci", share((p) => p.liquidity === "locked")]].filter((x) => x[1] > .5), usd = share((p) => p.currency === "USD");
+  $("alloc").innerHTML = !pos.length ? '<div class="empty"><b>Belum ada aset</b>Sebaran asetmu muncul di sini.</div>' : d.allocation.filter((a) => a.value_idr > 0 || a.target_pct > 0).sort((a, b) => b.pct - a.pct).map((a) => { const dr = a.drift_pp, big = dr != null && Math.abs(dr) >= 5;
+    return `<div class="al" data-tip="${esc(`<b>${esc(TYPE[a.type])}</b>` + tipRow(COLOR[a.type], "Nilai", money(a.value_idr)) + tipRow(COLOR[a.type], "Porsi", pc1(a.pct)) + (a.target_pct != null ? tipRow("var(--ink)", "Target", a.target_pct + "%") : ""))}"><span><i class="dot" style="background:${COLOR[a.type]}"></i> ${esc(TYPE[a.type])} <span class="mut">${esc(hideMoney ? "" : short(a.value_idr))}</span></span><b>${pc1(a.pct)}</b><span class="dr ${big ? "warnt" : "mut"}">${dr == null ? "" : Math.abs(dr) < 1 ? "pas" : `${Math.abs(dr).toFixed(0)} poin ${dr > 0 ? "lebih" : "kurang"}`}</span>
+      <span class="wbar"><i style="width:${a.pct / scale * 100}%;background:${COLOR[a.type]}"></i>${a.target_pct != null ? `<s style="left:${a.target_pct / scale * 100}%"></s>` : ""}</span></div>`; }).join("") +
+    (has ? "" : `<div class="callout"><span>Belum ada target alokasi. <button class="link small" style="padding:0;min-height:0" onclick="document.getElementById('edtargets').click()">Atur target</button> untuk melihat selisihnya.</span></div>`) +
+    `<div class="facts3"><div><b>${usd.toFixed(0)}% dalam dolar</b><span class="mute">${window._usd || pos.length ? "kurs Rp" + esc(num(window._usd || 0, 0)) : ""}</span></div><div><b>${liq[0] ? liq[0][1].toFixed(0) : 0}% ${liq[0] ? esc(liq[0][0].toLowerCase()) : ""}</b><span class="mute">${liq.slice(1).map((x) => `${x[1].toFixed(0)}% ${esc(x[0])}`).join(" · ") || "semua aset"}</span></div></div>`;
   const shown = d.insights.filter((i) => i.code !== "concentration");
   $("insights").innerHTML = shown.length ? shown.map((i) => `<div class="ins ${esc(i.level)}">${esc(i.message)}</div>`).join("") : '<div class="mute">Tidak ada peringatan.</div>';
   $("disc").textContent = d.disclaimer;
-  $("goals").innerHTML = d.goals.length ? d.goals.map((g) => `<div class="goal">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(g.name)}</b>
-      <div class="small mute">Target ${esc(idr(g.target_amount_idr))} pada ${esc(ymLabel(g.target_date.slice(0, 7)))} · ${g.months_left > 0 ? esc(g.months_left) + " bulan lagi" : "lewat"}</div></div>
-      <button class="link" data-gedit="${g.id}">Ubah</button></div>
-    <div class="bar" style="margin:8px 0;height:10px"><i style="width:${Math.min(g.progress_pct, 100)}%;background:var(--brand)"></i></div>
-    <div class="gstats">
-      <div><span class="small mute">Terkumpul</span><b>${esc(idr(g.current_total_idr))}</b><span class="small mute">${g.progress_pct.toFixed(0)}%</span></div>
-      <div><span class="small mute">Kurang</span><b>${esc(idr(Math.max(g.target_amount_idr - g.current_total_idr, 0)))}</b></div>
-      ${g.projected_at_date ? `<div><span class="small mute">Proyeksi di tanggal target</span><b>${esc(idr(g.projected_at_date.base))}</b><span class="small mute">${esc(short(g.projected_at_date.pessimistic))} – ${esc(short(g.projected_at_date.optimistic))}</span></div>` : ""}
-      ${g.required_monthly_idr != null ? `<div><span class="small mute">Setoran agar tepat waktu</span><b>${esc(idr(g.required_monthly_idr))}/bln</b><span class="small ${g.required_monthly_idr > g.monthly_contribution_idr ? "neg" : "pos"}">rencana ${esc(idr(g.monthly_contribution_idr))}</span></div>` : ""}
-    </div>
-    <p class="small mute" style="margin:6px 0 0">Angka di sini memakai setoran tetap pada goal. Forecast di bawah memakai rencana Anggaran per bulan (termasuk THR), jadi tanggal tercapainya bisa sedikit berbeda.</p></div>`).join("")
-    : '<div class="empty"><b>Belum ada goal</b>Tambahkan tujuan seperti dana darurat, DP rumah, atau dana menikah.</div>';
-  window._goals = d.goals;
+  window._goals = d.goals; renderGoals();
+}
+/** Tujuan utama: satu angka kemajuan, satu tanggal. Tanggalnya dari proyeksi Anggaran, sama dengan grafik di bawah. */
+function renderGoals() {
+  const gs = window._goals || [], steps = window._adv?.lad?.steps || [], tpl = (window._adv?.lad?.templates || []).filter((t) => !gs.some((g) => g.name.toLowerCase() === t.name.toLowerCase()));
+  $("goaltpl").innerHTML = tpl.length ? `<div class="tmpl"><span class="small mute">Tujuan lain yang umum:</span>${tpl.map((t) => `<button class="pill2" data-ltpl="${esc(t.name)}" title="${esc(t.hint)}">+ ${esc(t.name)}</button>`).join("")}</div>` : "";
+  $("goaltpl").onclick = (e) => { const t = e.target.closest("[data-ltpl]"); if (t) openGoal({ name: t.dataset.ltpl }); };
+  $("goals").innerHTML = gs.length ? gs.map((g) => { const st = steps.find((x) => x.id === g.id), done = g.progress_pct >= 100, need = g.required_monthly_idr, ok = need != null && need <= g.monthly_contribution_idr, proj = st && st.projected_month;
+    return `<div class="goalh">${ring(Math.min(g.progress_pct, 100), done ? "var(--good)" : "var(--brand2)", 118, 11)}<div><div class="gt"><b>${esc(g.name)}</b><button class="link" data-gedit="${g.id}">Ubah</button></div>
+      <div class="big">${esc(money(g.current_total_idr))}</div><div class="small mute">dari ${esc(idr(g.target_amount_idr))}${done ? "" : ` · kurang ${esc(idr(g.target_amount_idr - g.current_total_idr))}`}</div>
+      <p>${done ? "✓ Tercapai." : proj ? `Perkiraan tercapai <b>${esc(ymLabel(proj))}</b> ${st.on_time ? chipS("good", "✓ tepat waktu") : chipS("watch", `target ${ymLabel(g.target_date.slice(0, 7))}`)}` : `Target ${esc(ymLabel(g.target_date.slice(0, 7)))}.`}</p>
+      ${!done && need != null ? `<p class="mute">Butuh ${esc(idr(need))}/bln, rencanamu ${esc(idr(g.monthly_contribution_idr))}/bln${ok ? "." : `. Kurang ${esc(idr(need - g.monthly_contribution_idr))}.`}</p>` : ""}</div></div>`; }).join("")
+    : '<div class="empty"><b>Belum ada tujuan</b>Mulai dari satu tujuan dengan nominal dan tanggal, misalnya dana darurat.<br><button class="link" onclick="document.getElementById(\'addgoal\').click()">Buat tujuan</button></div>';
 }
 
 $("goals").addEventListener("click", (e) => { const ed = e.target.closest("[data-gedit]"); if (ed) openGoal(window._goals.find((g) => g.id == ed.dataset.gedit)); });
@@ -2071,7 +2077,7 @@ const dec = (v, d) => Number(v.toFixed(d)).toLocaleString("id-ID", { maximumFrac
 const short = (n) => { const a = Math.abs(n); return a >= 1e12 ? dec(n / 1e12, 1) + " T" : a >= 1e9 ? dec(n / 1e9, a >= 1e10 ? 0 : 1) + " M" : a >= 1e6 ? dec(n / 1e6, a >= 1e8 ? 0 : 1) + " jt" : a >= 1e3 ? Math.round(n / 1e3) + " rb" : String(Math.round(n)); };
 
 const KIND = { income: "Pemasukan", expense: "Pengeluaran", saving: "Tabungan", invest: "Investasi" };
-const KCOL = { expense: "var(--bad)", saving: "var(--gold)", invest: "var(--brand)", free: "var(--line)" };
+const KCOL = { expense: "var(--c3)", saving: "var(--c2)", invest: "var(--c1)", free: "var(--line)" }; // merah hanya untuk peringatan
 const BMON = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const bLabel = (m) => BMON[Number(m.slice(5)) - 1] + " " + m.slice(0, 4);
 // Periode budget = gajian ke gajian. PD = tanggal gajian; 1 = bulan kalender biasa.
@@ -2086,22 +2092,18 @@ function setPer(id, p) {
   document.querySelectorAll("[data-pdnote]").forEach((x) => { x.innerHTML = PD > 1 ? `Dihitung dari gajian ke gajian, tiap tanggal ${PD}. <button class="link" data-setpd>Ubah</button>` : `Dihitung per bulan kalender. Gajian bukan tanggal 1? <button class="link" data-setpd>Atur tanggal gajian</button>`; });
 }
 const bShift = (m, n) => { const t = Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 + n; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); };
+let budZero = false; const budOpen = new Set(); // pilihan buka/tutup kelompok diingat selama halaman terbuka
 let lastBudget = null, editingBud = null, budMonth = null, lastPlan = null;
 
 async function loadNetWorth() {
   try {
     const n = await api("/networth");
-    window._nw = n; $("nwkpi").innerHTML = ""; void [
-      ["Aset likuid", idr(n.liquid_idr), "dasar tujuan keuangan", ""],
-      ["Aset tetap (susut)", idr(n.fixed_assets_idr), "perkiraan nilai jual", ""],
-      ["Liabilitas", idr(n.liabilities_idr), "sisa cicilan/utang", n.liabilities_idr > 0 ? "neg" : ""],
-      ["Kekayaan bersih total", idr(n.net_worth_idr), "likuid + aset tetap - liabilitas", ""],
-    ].map(([t, v, sub, c]) => `<div class="card kpi"><h2>${esc(t)}</h2><div class="v ${c}">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
-    $("nwfixed").innerHTML = n.fixed_assets.map((a) => `<details class="plan"><summary><b>${esc(a.name)}</b> &middot; ${esc(idr(a.current_value_idr))} <span class="mute small">(umur ${num(a.age_years, 1)} th, susut ${num(a.rate_year1 * 100, 0)}% th-1 lalu ${num(a.rate_after * 100, 0)}%/th)</span></summary>
-      <p class="small mute">Dibeli ${esc(a.purchase_date)}. Biaya yang kamu keluarkan ${esc(idr(a.cost_idr))}, nilai acuan baru ${esc(idr(a.reference_idr))}. ${esc(a.notes || "")} <button type="button" class="link" data-fx="${a.id}">Ubah</button></p>
-      <div class="scroll"><table><tr><th>Tahun ke</th><th>Tanggal</th><th>Perkiraan nilai</th></tr>${a.schedule.map((r) => `<tr><td>${r.year}</td><td>${esc(r.date)}</td><td>${esc(idr(r.value_idr))}</td></tr>`).join("")}</table></div></details>`).join("");
-    $("nwliab").innerHTML = n.liabilities.length ? `<div class="small" style="margin-top:8px">${n.liabilities.map((l) => `${esc(l.name)}: <b>${esc(idr(l.balance_idr))}</b>${l.monthly_payment_idr ? " (" + esc(idr(l.monthly_payment_idr)) + "/bln" + (l.end_month ? " sampai " + esc(l.end_month) : "") + ")" : ""} <button type="button" class="link" data-lb="${l.id}">Ubah</button>`).join("<br>")}</div>` : "";
-    $("nwnote").textContent = n.note;
+    window._nw = n; const debts = n.liabilities.filter((l) => l.balance_idr > 0), paid = n.liabilities.filter((l) => !(l.balance_idr > 0));
+    $("nwbody").innerHTML = (!n.fixed_assets.length && !n.liabilities.length ? '<div class="empty"><b>Belum ada catatan</b>Catat kendaraan, laptop, atau cicilan supaya kekayaan bersihmu lengkap.</div>' : `<p class="pacev">${esc(money(n.net_worth_idr))}</p><p class="small mute" style="margin:2px 0 var(--s3)">Kekayaan bersih = aset likuid ${esc(hideMoney ? "••" : short(n.liquid_idr))}${n.fixed_assets_idr ? ` + aset tetap ${esc(hideMoney ? "••" : short(n.fixed_assets_idr))}` : ""}${n.liabilities_idr ? ` − utang ${esc(hideMoney ? "••" : short(n.liabilities_idr))}` : ""}.</p>
+      ${n.fixed_assets.map((a) => `<div class="setr"><span>${esc(a.name)}<br><small>umur ${num(a.age_years, 1)} th · biaya ${esc(idr(a.cost_idr))}</small></span><span class="r"><b>${esc(money(a.current_value_idr))}</b><small><button type="button" class="link" style="font-size:12px;padding:0;min-height:0" data-fx="${a.id}">Ubah</button></small></span></div>`).join("")}
+      ${debts.map((l) => `<div class="setr"><span>${esc(l.name)}<br><small>${l.monthly_payment_idr ? esc(idr(l.monthly_payment_idr)) + "/bln" : "utang"}${l.end_month ? " sampai " + esc(bLabel(l.end_month)) : ""}</small></span><span class="r"><b class="neg">−${esc(money(l.balance_idr))}</b><small><button type="button" class="link" style="font-size:12px;padding:0;min-height:0" data-lb="${l.id}">Ubah</button></small></span></div>`).join("")}
+      ${debts.length ? "" : '<div class="callout"><b class="pos">✓ Bebas utang</b><span class="mute">Tidak ada cicilan berjalan.</span></div>'}
+      ${n.fixed_assets.length || paid.length ? `<details style="margin-top:10px"><summary>Perkiraan nilai tahun depan${paid.length ? " dan utang lunas" : ""}</summary>${n.fixed_assets.map((a) => `<h3 class="sub3">${esc(a.name)}</h3>${a.schedule.filter((r) => r.year > 0).map((r) => `<div class="vrow"><span>${esc(dShort(r.date))} ${esc(r.date.slice(0, 4))}</span><span></span><b>${esc(idr(r.value_idr))}</b></div>`).join("")}`).join("")}${paid.map((l) => `<div class="vrow"><span>${esc(l.name)}</span><span class="small pos">lunas</span><button type="button" class="link small" data-lb="${l.id}">Ubah</button></div>`).join("")}<p class="small mute">${esc(n.note)}</p></details>` : ""}`);
   } catch (e) { if (e.message !== "unauthorized") console.error(e); }
 }
 
@@ -2110,72 +2112,58 @@ async function loadBudget(month) {
   const b = await api("/budget" + (budMonth ? "?month=" + budMonth : "")).catch(() => null); if (!b) return;
   lastBudget = b; budMonth = b.month;
   setPer("b", b.period);
-  const pr = b.progress;
+  const inc = b.income || 1, exPct = b.expense / inc * 100, sr = b.savings_rate_pct;
   $("budsum").innerHTML = [
-    ["Pemasukan", idr(b.income), PD > 1 ? "gajian " + dShort(b.period.start) : "bulan ini", ""],
-    ["Pengeluaran", idr(b.expense), b.income ? (b.expense / b.income * 100).toFixed(0) + "% dari pemasukan" : "", ""],
-    ["Tabungan + investasi", idr(b.saving + b.invest), b.savings_rate_pct == null ? "" : "rasio menabung " + b.savings_rate_pct.toFixed(0) + "%", "pos"],
-    [b.unallocated >= 0 ? "Belum dialokasikan" : "Kelebihan alokasi", idr(Math.abs(b.unallocated)), b.unallocated < 0 ? "kurangi salah satu pos" : b.unallocated === 0 ? "semua gaji sudah punya tujuan" : "masih bebas dipakai", b.unallocated < 0 ? "neg" : ""],
-  ].map(([t, v, sub, c]) => `<div class="card kpi"><h2>${esc(t)}</h2><div class="v ${c}">${esc(v)}</div><div class="s">${esc(sub)}</div></div>`).join("");
-  const inc = b.income || 1;
-  const GCOL = { "Kebutuhan": "#c9772f", "Keinginan": "#8f6bc4", "Kewajiban": "var(--bad)", "Hidup bulanan": "#e8833a", "Dana pribadi": "var(--mute)", "Belum dialokasikan": "var(--line)" };
-  const gsum = [];
-  for (const i of b.items) { if (i.kind === "income") continue; const g = i.grp || KIND[i.kind]; let G = gsum.find((x) => x.g === g); if (!G) gsum.push(G = { g, kind: i.kind, v: 0 }); G.v += i.amount_idr; }
-  if (b.unallocated > 0) gsum.push({ g: "Belum dialokasikan", kind: "free", v: b.unallocated });
-  const need = b.items.filter((i) => i.kind === "expense").reduce((x, i) => x + i.amount_idr, 0);
-  $("budflowh").textContent = "Ke mana gaji " + (PD > 1 ? dShort(b.period.start) : bLabel(b.month)) + " pergi";
-  $("budbar").innerHTML = `<div class="bflow">` + gsum.map((G) => `<div class="frow" data-tip="${esc(`<b>${esc(G.g)}</b>` + b.items.filter((i) => i.kind !== "income" && (i.grp || KIND[i.kind]) === G.g).map((i) => tipRow(GCOL[G.g] || KCOL[i.kind] || "var(--mute)", i.name, idr(i.amount_idr))).join("") + (G.kind === "free" ? tipRow("var(--line)", "Sisa", idr(G.v)) : ""))}"><span>${esc(G.g)}</span>
-      <div class="wbar tall"><i style="width:${Math.min(G.v / inc * 100, 100)}%;background:${GCOL[G.g] || KCOL[G.kind] || "var(--mute)"}"></i></div>
-      <span class="small"><b>${(G.v / inc * 100).toFixed(0)}%</b> <span class="mute">${esc(short(G.v))}</span></span></div>`).join("") +
-    `</div>` + (() => {
-      const sav = b.items.filter((i) => i.kind === "saving" || i.kind === "invest").reduce((x, i) => x + i.amount_idr, 0);
-      const rows = [["Pengeluaran", need / inc * 100, 80, "max", "maksimal 80% (50% kebutuhan + 30% keinginan)"], ["Tabungan + investasi", sav / inc * 100, 20, "min", "minimal 20% dari pemasukan"]];
-      return `<div class="bench"><div class="bh"><b>Dibanding pedoman 50/30/20</b></div>` + rows.map(([l, v, t, dir, hint]) => {
-        const ok = dir === "min" ? v >= t : v <= t;
-        return `<div class="bm"><div class="bml"><span>${esc(l)}</span><b class="${ok ? "pos" : "neg"}">${v.toFixed(0)}%</b></div>
-          <div class="meter"><i style="width:${Math.min(v, 100)}%;background:${ok ? "var(--brand2)" : "var(--bad)"}"></i><s style="left:${t}%" title="pedoman ${t}%"></s></div>
-          <div class="small mute">${esc(hint)} · ${ok ? "✓ sesuai" : "! perlu disesuaikan"}</div></div>`; }).join("") + `</div>`;
-    })();
+    ["Pemasukan", idr(b.income), PD > 1 ? "gajian " + dShort(b.period.start) : "bulan ini", "", ""],
+    ["Pengeluaran", idr(b.expense), b.income ? exPct.toFixed(0) + "% gaji · patokan maks 80%" : "", "", b.income ? (exPct <= 80 ? "good" : "watch") : ""],
+    ["Tabungan + investasi", idr(b.saving + b.invest), sr == null ? "" : sr.toFixed(0) + "% gaji · patokan min 20%", "", sr == null ? "" : sr >= 20 ? "good" : "watch"],
+    [b.unallocated >= 0 ? "Belum dialokasikan" : "Kelebihan alokasi", idr(Math.abs(b.unallocated)), b.unallocated < 0 ? "kurangi salah satu pos" : b.unallocated === 0 ? (b.income ? "semua gaji punya tujuan" : "") : "masih bebas dibagi", b.unallocated < 0 ? "neg" : "", b.income && b.unallocated === 0 ? "good" : ""],
+  ].map(([t, v, sub, c, st]) => `<div class="card kpi"><h2>${esc(t)}</h2><div class="v ${c}">${esc(v)}</div><div class="s">${st ? `<span class="${st === "good" ? "pos" : "neg"}">${st === "good" ? "✓" : "!"}</span> ` : ""}${esc(sub)}</div></div>`).join("");
 
-  const pct = pr.steps_total ? Math.round(pr.steps_done / pr.steps_total * 100) : 0;
-  $("budprog").innerHTML = pr.steps_total ? `<div class="bprog"><div class="small"><b>Langkah gajian</b>: ${pr.steps_done} dari ${pr.steps_total} selesai &middot; sudah ${esc(idr(pr.realized_idr))} &middot; sisa ${esc(idr(pr.remaining_idr))}</div>
-    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-    <div class="small mute">Saat gajian, kerjakan dari atas ke bawah: kewajiban, biaya hidup, tabungan, lalu investasi (bayar diri sendiri di hari yang sama). Centang setelah uangnya benar-benar dipindahkan. Ketuk nama pos untuk mengubahnya.</div></div>` : "";
-
-  // Kelompokkan sesuai urutan pos; pos tanpa kelompok memakai nama jenisnya
-  const groups = [];
-  for (const i of b.items) {
+  // Urutan kerja saat gajian: terima gaji, kewajiban, hidup, tabungan, investasi
+  const groups = [], rankG = (G) => G.kind === "income" ? 0 : G.kind === "saving" ? 4 : G.kind === "invest" ? 5 : /kewajiban/i.test(G.name) ? 1 : /pribadi/i.test(G.name) ? 3 : 2;
+  const hiddenZero = b.items.filter((i) => !i.amount_idr && !i.actual_idr && !i.recorded_idr), shownItems = b.items.filter((i) => budZero || !hiddenZero.includes(i));
+  for (const i of shownItems) {
     const g = i.grp || KIND[i.kind];
-    let G = groups.find((x) => x.name === g);
+    let G = groups.find((x) => x.name === g && x.kind === i.kind);
     if (!G) groups.push(G = { name: g, kind: i.kind, items: [] });
     G.items.push(i);
   }
+  groups.sort((x, y) => rankG(x) - rankG(y));
+  const steps = b.items.filter((i) => i.kind !== "income" && !hiddenZero.includes(i)), sd = steps.filter((i) => i.done).length, allDone = steps.length > 0 && sd === steps.length;
+  $("budsub").textContent = !steps.length ? "" : allDone ? "Semua uang sudah dibagi. Buka kelompok untuk melihat rinciannya." : "Kerjakan dari atas ke bawah. Centang setelah uangnya benar-benar dipindahkan.";
+  $("budchip").innerHTML = steps.length ? `<span class="chip ${allDone ? "good" : "watch"}" style="white-space:nowrap">${allDone ? "✓ " : ""}${sd} dari ${steps.length} selesai</span>` : "";
+  $("budprog").innerHTML = steps.length && !allDone ? `<div class="bar" style="margin:0 0 var(--s4)" role="progressbar" aria-valuenow="${sd}" aria-valuemin="0" aria-valuemax="${steps.length}"><span style="width:${sd / steps.length * 100}%"></span></div>` : "";
   $("budgroups").innerHTML = groups.map((G) => {
-    const plan = G.items.reduce((s, i) => s + i.amount_idr, 0);
-    const done = G.items.filter((i) => i.done).length;
-    return `<div class="bgrp"><div class="bgh"><b>${esc(G.name)}</b><span class="small mute">${done}/${G.items.length} &middot; ${esc(idr(plan))}</span></div>` + G.items.map((i) => {
+    const plan = G.items.reduce((s, i) => s + i.amount_idr, 0), done = G.items.filter((i) => i.done).length, full = done === G.items.length, key = b.month + G.name + G.kind;
+    const col = G.kind === "expense" && /kewajiban/i.test(G.name) ? "var(--c4)" : KCOL[G.kind] || "var(--brand)";
+    return `<details class="bgrp" data-gk="${esc(key)}" ${budOpen.has(key) || (!full && !budOpen.has("x" + key)) ? "open" : ""}><summary><span class="gn"><b>${esc(G.name)}</b><span class="tag ${full ? "" : "w"}">${full ? "✓ " : ""}${done}/${G.items.length}</span></span><span class="ga"><b>${esc(idr(plan))}</b><small>${G.kind === "income" ? "" : (plan / inc * 100).toFixed(0) + "%"}</small></span>
+      ${G.kind === "income" ? "" : `<span class="gbar"><i style="width:${Math.min(plan / inc * 100, 100)}%;background:${col}"></i></span>`}</summary>` + G.items.map((i) => {
       const verb = i.kind === "income" ? "diterima" : i.kind === "expense" ? "dibayar" : "dipindahkan";
       const diff = i.actual_idr != null ? i.actual_idr - i.amount_idr : null;
       const src = (lastBudget.income_sources || []).find((x) => x.id === i.base_item_id);
       const rule = i.pct != null ? `${String(i.pct).replace(".", ",")}% dari ${src ? src.name : "pemasukan"}` : i.remainder ? "otomatis: + sisa pemasukan" : "";
-      const per = i.from_month && i.from_month === i.to_month ? "sekali, " + bLabel(i.from_month) : i.to_month ? "sampai " + bLabel(i.to_month) : i.from_month ? "mulai " + bLabel(i.from_month) : "";
+      const per = i.from_month && i.from_month === i.to_month ? "sekali saja" : i.to_month ? "sampai " + bLabel(i.to_month) : i.from_month && i.from_month > b.month ? "mulai " + bLabel(i.from_month) : "", meta = [per, i.notes].filter(Boolean).join(" · ");
       return `<div class="brow ${i.done ? "done" : ""}">
         <input type="checkbox" data-bdone="${i.id}" ${i.done ? "checked" : ""} aria-label="${esc(i.name)} sudah ${verb}">
-        <div class="bmain" data-bedit="${i.id}" role="button" tabindex="0" aria-label="Ubah ${esc(i.name)}"><b>${esc(i.name)}</b>${i.platform ? ` <span class="badge">${esc(i.platform)}</span>` : ""}<div class="small mute">${rule ? `<span class="badge auto">${esc(rule)}</span> ` : ""}${esc([i.notes, per].filter(Boolean).join(" · "))}</div></div>
+        <div class="bmain" data-bedit="${i.id}" role="button" tabindex="0" aria-label="Ubah ${esc(i.name)}"><b>${esc(i.name)}</b>${i.platform ? ` <span class="badge">${esc(i.platform)}</span>` : ""}${rule ? ` <span class="badge auto">${esc(rule)}</span>` : ""}${meta ? `<span class="small mute bnote" title="${esc(meta)}">${esc(meta)}</span>` : ""}</div>
         <div class="bamt"><b class="${diff ? "strike" : ""}">${esc(idr(i.amount_idr))}</b>
-          ${diff ? `<span class="small">aktual ${esc(idr(i.actual_idr))} <span class="${diff > 0 === (i.kind === "income") ? "pos" : "neg"}">(${diff > 0 ? "+" : "-"}${esc(short(Math.abs(diff)))})</span></span>` : ""}
-          ${i.recorded_idr != null && i.actual_idr == null ? `<button class="link small" data-go="budgeting">tercatat ${esc(idr(i.recorded_idr))}</button>` : ""}
-          ${i.done || i.actual_idr != null ? `<button class="link small" data-bactbtn="${i.id}">${i.actual_idr != null ? "ubah aktual" : "nominal beda?"}</button>` : ""}
-          <input data-bact="${i.id}" type="number" min="0" step="any" inputmode="numeric" placeholder="nominal aktual" value="${i.actual_idr ?? ""}" aria-label="Nominal aktual ${esc(i.name)}" hidden></div>
+          ${diff ? `<span class="small">nyatanya ${esc(idr(i.actual_idr))} <span class="${diff > 0 === (i.kind === "income") ? "pos" : "neg"}">(${diff > 0 ? "+" : "-"}${esc(short(Math.abs(diff)))})</span></span>` : ""}
+          ${i.recorded_idr != null && i.actual_idr == null ? `<button class="link small" data-go="budgeting">tercatat ${esc(idr(i.recorded_idr))}</button>` : i.done || i.actual_idr != null ? `<button class="link small" data-bactbtn="${i.id}">${i.actual_idr != null ? "ubah nominal" : "nominal beda?"}</button>` : ""}
+          <input data-bact="${i.id}" type="number" min="0" step="any" inputmode="numeric" placeholder="nominal nyata" value="${i.actual_idr ?? ""}" aria-label="Nominal nyata ${esc(i.name)}" hidden></div>
       </div>`;
-    }).join("") + "</div>";
-  }).join("") || `<div class="empty"><b>Belum ada pos anggaran</b>Mulai dari pemasukan (gaji), lalu pecah ke kewajiban, hidup, tabungan, dan investasi.</div>`;
+    }).join("") + "</details>";
+  }).join("") + (hiddenZero.length ? `<div class="zero">${budZero ? "" : `${hiddenZero.length} pos bernilai Rp0 disembunyikan. `}<button class="link" id="budz">${budZero ? "Sembunyikan pos Rp0" : "Tampilkan"}</button></div>` : "")
+    || `<div class="empty"><b>Belum ada pos anggaran</b>Mulai dari gaji, lalu bagi ke kewajiban, biaya hidup, tabungan, dan investasi.<br><button class="link" data-go="budgeting">Isi otomatis dari gaji</button></div>`;
+  if ($("budz")) $("budz").onclick = () => { budZero = !budZero; loadBudget(); };
   loadBudgetPlan();
 }
 
 async function loadBudgetPlan() {
   const p = await api("/budget/plan?months=12&start=" + (budMonth ? bShift(budMonth, -1) : "")).catch(() => null); if (!p) return;
   lastPlan = p;
+  $("budnoteh").hidden = !p.months.some((m) => m.income || m.expense);
+  if ($("budnoteh").hidden) { $("budnote").innerHTML = ""; $("budchart").innerHTML = '<div class="empty"><b>Belum ada rencana</b>Setelah gaji dan pos diisi, rencana 12 bulanmu muncul di sini.</div>'; return; }
   const W = Math.max($("budchart").clientWidth || 600, 300), H = 190, P = { l: 44, r: 8, t: 10, b: 22 };
   const bt = niceTicks(0, Math.max(...p.months.map((m) => Math.max(m.income, m.expense + m.saving + m.invest)), 1), 3), mx = bt[bt.length - 1];
   const bw = (W - P.l - P.r) / p.months.length, y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b);
@@ -2190,6 +2178,9 @@ async function loadBudgetPlan() {
   });
   $("budchart").innerHTML = `<svg data-chart viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Rencana 12 bulan: pengeluaran, tabungan, investasi dan pemasukan" style="max-width:100%;height:auto;display:block">${g}</svg>
     <div class="legend small">${["expense", "saving", "invest"].map((k) => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]}</span>`).join("")}<span><i style="background:var(--ink)"></i>Pemasukan</span></div>`;
+  const sorted = p.months.map((m) => m.income).sort((x, y) => x - y), usual = sorted[Math.floor(sorted.length / 2)] || 0, odd = p.months.filter((m) => usual && m.month > budMonth && Math.abs(m.income - usual) > usual * .15).slice(0, 2);
+  const avg = p.months.filter((m) => m.month >= budMonth), rate = avg.reduce((x, m) => x + m.income, 0) ? avg.reduce((x, m) => x + m.saving + m.invest, 0) / avg.reduce((x, m) => x + m.income, 0) * 100 : null;
+  $("budnote").innerHTML = odd.map((m) => `<div class="callout"><b>${esc(bLabel(m.month))}</b><span>Pemasukan ${m.income > usual ? "naik" : "turun"} ke ${esc(idr(m.income))}. ${m.invest ? `Rencana ${esc(idr(m.invest))} masuk investasi.` : ""}</span></div>`).join("") + (rate == null ? "" : `<div class="callout"><b>Rata-rata</b><span>${rate.toFixed(0)}% pemasukan disimpan dalam rencana ini.</span></div>`);
   $("budplan").innerHTML = `<thead><tr><th>Bulan</th><th>Pemasukan</th><th>Pengeluaran</th><th>Tabungan</th><th>Investasi</th><th>Sisa</th><th>Rasio</th></tr></thead><tbody>` +
     p.months.map((m) => `<tr data-bm="${m.month}" style="cursor:pointer${m.month === budMonth ? ";font-weight:650" : ""}"><td>${esc(bLabel(m.month))}</td><td>${esc(short(m.income))}</td><td>${esc(short(m.expense))}</td><td>${esc(short(m.saving))}</td><td>${esc(short(m.invest))}</td><td class="${m.unallocated < 0 ? "neg" : ""}">${esc(short(m.unallocated))}</td><td>${m.savings_rate_pct == null ? "-" : m.savings_rate_pct.toFixed(0) + "%"}</td></tr>`).join("") + "</tbody>";
 }
@@ -2213,6 +2204,7 @@ async function budLog(body) {
   try { await api("/budget/log", { method: "PUT", body: JSON.stringify({ month: budMonth, ...body }) }); await loadBudget(); }
   catch (er) { toast(er.message, "err"); }
 }
+$("budgroups").addEventListener("click", (e) => { const m = e.target.closest("summary"); if (!m) return; const d = m.parentElement, k = d.dataset.gk; if (d.open) { budOpen.delete(k); budOpen.add("x" + k); } else { budOpen.add(k); budOpen.delete("x" + k); } });
 $("budgroups").addEventListener("change", (e) => {
   const d = e.target.closest("[data-bdone]"), a = e.target.closest("[data-bact]");
   if (d) budLog({ item_id: Number(d.dataset.bdone), done: d.checked });
@@ -2280,32 +2272,33 @@ async function loadForecast() {
   try {
     $("fadjwrap").hidden = source !== "budget";
     const d = await api(`/forecast?years=${years}&monthly=${monthly}&source=${source}&adjust=${$("fadjust").value}`);
-    $("fsrcnote").textContent = source === "budget" ? "Setoran mengikuti pos Investasi di Anggaran bulanan: bulan ini " + idr(d.monthly_contribution_idr) + ", lalu berubah sesuai fase dan THR yang kamu catat." +
-      (d.salary_growth > 0 ? " Gaji diasumsikan naik " + (d.salary_growth * 100).toFixed(1).replace(".", ",") + "%/tahun dan sebagian kenaikannya ikut diinvestasikan." : "") +
-      (d.adjust === "actual" ? (d.correction_idr > 0 ? " Dikoreksi −" + idr(d.correction_idr) + "/bln sesuai rata-rata selisih realisasi." : " Belum ada selisih realisasi yang perlu dikoreksi (atau belum ada bulan yang tercatat).") : "")
-      : "Setoran tetap tiap bulan. Pilih \"Ikuti anggaran\" untuk memakai rencana per bulan.";
-    const yr = (p) => d.start_year + p.year;
-    const xs = d.points.map((p) => p.year === 0 ? "Kini" : String(yr(p)));
+    $("fsrcnote").textContent = source === "budget" ? (d.monthly_contribution_idr ? `Setoran berikutnya ${idr(d.monthly_contribution_idr)} (budget ${bLabel(d.next_contribution_month)}), lalu mengikuti pos investasi dan THR di Anggaran.` : "Belum ada pos investasi di Anggaran, jadi proyeksi hanya menghitung aset yang ada.") +
+      (d.salary_growth > 0 ? ` Gaji naik ${(d.salary_growth * 100).toFixed(1).replace(".", ",")}%/tahun.` : "") + (d.adjust === "actual" ? (d.correction_idr > 0 ? ` Dikurangi ${idr(d.correction_idr)}/bln sesuai kenyataan.` : " Kenyataan masih sesuai rencana, jadi tidak ada koreksi.") : "")
+      : "Setoran tetap tiap bulan.";
+    // Titik ke-n = setelah 12n bulan setoran, jadi mulai Januari 2027 titik pertama = Desember 2027
+    const endM = (p) => bShift(d.start_month, 12 * p.year - 1), yl = (p) => p.year === 0 ? "Kini" : ymLabel(endM(p));
+    const xs = d.points.map((p) => p.year === 0 ? "Kini" : endM(p).endsWith("-12") ? endM(p).slice(0, 4) : ymLabel(endM(p)));
     const h0 = (d.goal_hits || [])[0];
     const markIdx = h0 && h0.base && h0.base !== "now" ? ((Number(h0.base.slice(0, 4)) * 12 + Number(h0.base.slice(5))) - (Number(String(d.start_month).slice(0, 4)) * 12 + Number(String(d.start_month).slice(5)))) / 12 : null;
     const marks = markIdx != null && markIdx <= years ? (() => { const i = Math.min(Math.max(markIdx, 0), d.points.length - 1); return [{ i, v: h0.target_idr, label: "tercapai " + ymLabel(h0.base) }]; })() : [];
-    lineChart($("fchart"), xs, [
+    if (!d.points.some((p) => p.base > 0)) $("fchart").innerHTML = '<div class="empty"><b>Belum ada yang bisa diproyeksikan</b>Tambah aset atau pos investasi, lalu perkiraan nilainya muncul di sini.</div>';
+    else lineChart($("fchart"), xs, [
       { v: d.points.map((p) => p.contributed + d.points[0].base), c: "var(--mute)", d: true, w: 1.5, n: "Hanya setoran" },
       { v: d.points.map((p) => p.base_real), c: "var(--fund)", d: true, n: "Dasar (nilai hari ini)" },
       { v: d.points.map((p) => p.base), c: "var(--brand)", w: 3, n: "Dasar" },
-    ], short, "Proyeksi nilai aset likuid per tahun dengan rentang pesimis sampai optimis", (d.goal_hits || []).map((h) => ({ v: h.target_idr, label: "Target " + short(h.target_idr) })),
+    ], short, "Proyeksi nilai aset likuid per tahun dengan rentang pesimis sampai optimis", (d.goal_hits || []).map((h) => ({ v: h.target_idr, label: phone.matches ? "" : "Target " + short(h.target_idr) })),
       { band: { lo: d.points.map((p) => p.pessimistic), hi: d.points.map((p) => p.optimistic), c: "var(--brand)" }, marks, zero: true,
-        tip: (i) => { const p = d.points[i]; return `<b>${p.year === 0 ? "Kini" : "Akhir " + (d.start_year + p.year)}</b>` + tipRow("var(--brand)", "Dasar", idr(p.base)) + tipRow("var(--good)", "Optimis", idr(p.optimistic)) + tipRow("var(--bad)", "Pesimis", idr(p.pessimistic)) + tipRow("var(--fund)", "Nilai hari ini", idr(p.base_real)) + tipRow("var(--mute)", "Total setoran", idr(p.contributed)); } });
+        tip: (i) => { const p = d.points[i]; return `<b>${yl(p)}</b>` + tipRow("var(--brand)", "Dasar", idr(p.base)) + tipRow("var(--good)", "Optimis", idr(p.optimistic)) + tipRow("var(--bad)", "Pesimis", idr(p.pessimistic)) + tipRow("var(--fund)", "Nilai hari ini", idr(p.base_real)) + tipRow("var(--mute)", "Total setoran", idr(p.contributed)); } });
+    $("flegend").hidden = !d.points.some((p) => p.base > 0);
     $("flegend").innerHTML = '<span><i style="background:var(--brand);height:4px"></i>Skenario dasar</span><span><i style="background:var(--brand);opacity:.25;height:9px"></i>Rentang pesimis–optimis</span><span><i style="background:var(--fund)"></i>Dasar dalam rupiah hari ini (setelah inflasi)</span><span><i style="background:var(--mute)"></i>Uang yang kamu setor saja</span>';
     const fT = window.innerWidth < 560 ? (n) => "Rp" + short(n) : idr;
-    const keep = new Set([0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 40, years]);
+    const keep = new Set([0, 1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, years]);
     const pick = d.points.filter((p) => keep.has(p.year));
-    const MON = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-    const ym = (v) => v == null ? "belum tercapai" : v === "now" ? "sudah" : MON[Number(v.slice(5)) - 1] + " " + v.slice(0, 4);
-    $("fgoals").innerHTML = (d.goal_hits || []).length ? '<h3 style="margin:14px 0 6px;font-size:14px">Kapan target tercapai</h3><div class="scroll"><table><tr><th>Target</th><th>Pesimis</th><th>Dasar</th><th>Optimis</th></tr>' +
-      d.goal_hits.map((h) => `<tr><td>${esc(h.name)}<div class="small mute">${esc(idr(h.target_idr))} · rencana ${esc(h.target_date)}</div></td><td>${esc(ym(h.pessimistic))}</td><td><b>${esc(ym(h.base))}</b></td><td>${esc(ym(h.optimistic))}</td></tr>`).join("") + '</table></div>' : "";
+    const last = d.points[d.points.length - 1], mid = d.points[Math.round(years / 2)], ms = [...new Set([d.points[1], mid, last])].filter((p) => p && p.year > 0);
+    $("fmiles").innerHTML = last.base > 0 ? `<div class="miles" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map((p) => `<div><span>${esc(yl(p))}</span><b>Rp${esc(short(p.base))}</b><span>${esc(short(p.pessimistic))} – ${esc(short(p.optimistic))}</span></div>`).join("")}</div>
+      ${(d.goal_hits || []).map((h) => `<div class="callout"><span><b>${esc(h.name)}</b> ${h.base === "now" ? "sudah tercapai." : h.base ? `tercapai sekitar <b>${esc(ymLabel(h.base))}</b>${h.pessimistic && h.pessimistic !== h.base ? `, paling lambat ${esc(ymLabel(h.pessimistic))} kalau pasar buruk` : ""}. Rencanamu ${esc(ymLabel(h.target_date.slice(0, 7)))}.` : "belum tercapai dalam rentang ini."}</span></div>`).join("")}` : "";
     $("ftable").innerHTML = "<tr><th>Tahun</th><th>Pesimis</th><th>Dasar</th><th>Optimis</th><th class=\"hide-sm\">Dasar (riil)</th><th class=\"hide-sm\">Total setoran</th><th class=\"hide-sm\">Hasil investasi</th></tr>" +
-      pick.map((p) => `<tr><td>${p.year === 0 ? "Kini" : "Akhir " + yr(p)}</td><td>${esc(fT(p.pessimistic))}</td><td><b>${esc(fT(p.base))}</b></td><td>${esc(fT(p.optimistic))}</td><td class="hide-sm">${esc(idr(p.base_real))}</td><td class="hide-sm">${esc(idr(p.contributed))}</td><td class="hide-sm pos">${esc(sidr(p.base - p.contributed - d.points[0].base))}</td></tr>`).join("");
+      pick.map((p) => `<tr><td>${esc(yl(p))}</td><td>${esc(fT(p.pessimistic))}</td><td><b>${esc(fT(p.base))}</b></td><td>${esc(fT(p.optimistic))}</td><td class="hide-sm">${esc(idr(p.base_real))}</td><td class="hide-sm">${esc(idr(p.contributed))}</td><td class="hide-sm pos">${esc(sidr(p.base - p.contributed - d.points[0].base))}</td></tr>`).join("");
     $("fnote").textContent = d.note;
   } catch (e) { if (e.message !== "unauthorized") $("fnote").textContent = e.message; }
 }
@@ -2348,12 +2341,7 @@ async function loadHistory() {
   const k0 = known[0], k1 = known[known.length - 1], split = known.length >= 2;
   const dc = split ? capital(k1) - capital(k0) : 0, mkt = split ? k1.total_value_idr - k0.total_value_idr - dc : 0;
   const day = (d) => new Date(d + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-  const since = split && k0.date !== a0.date ? `<span class="small mute">sejak ${esc(day(k0.date))}</span>` : "";
-  const none = '<b class="mute">-</b><span class="small mute">terisi setelah ada data 2 hari</span>';
-  $("histsum").innerHTML = `<div class="gstats hstats">
-    <div><span class="small mute">Perubahan nilai</span><b class="${cls(dv)}">${esc(sidr(dv))}</b><span class="small mute">${a0.total_value_idr ? pct(dv / a0.total_value_idr * 100) : ""} sejak ${esc(day(a0.date))}</span></div>
-    <div><span class="small mute">Dari setoran bersih</span>${split ? `<b>${esc(sidr(dc))}</b>${since}` : none}</div>
-    <div><span class="small mute">Dari pergerakan harga</span>${split ? `<b class="${cls(mkt)}">${esc(sidr(mkt))}</b>${since}` : none}</div></div>`;
+  $("histsum").innerHTML = `<div class="facts3"><div><span class="mute">Sejak ${esc(day(a0.date))}</span><b class="${cls(dv)}" style="font-size:15px;margin:2px 0 0">${esc(sidr(dv))}${a0.total_value_idr ? ` (${esc(pct(dv / a0.total_value_idr * 100))})` : ""}</b></div>${split ? `<div><span class="mute">${k0.date !== a0.date ? "Rincian sejak " + esc(day(k0.date)) : "Rinciannya"}</span><b style="margin:2px 0 0"><span style="white-space:nowrap">setoran ${esc(sidr(Math.round(dc / 1000) * 1000))}</span> · <span style="white-space:nowrap" class="${cls(mkt)}">harga ${esc(sidr(Math.round(mkt / 1000) * 1000))}</span></b></div>` : `<div><span class="mute">Setoran dan harga</span><b style="margin:2px 0 0">terpisah mulai besok</b></div>`}</div>`;
   const series = [{ v: rows.map((x) => x.total_value_idr), c: "var(--brand)", w: 2.5, n: "Nilai" }];
   if (known.length === rows.length) series.push({ v: rows.map(capital), c: "var(--mute)", d: true, n: "Modal + kas" });
   lineChart($("hist"), rows.map((x) => x.date.slice(8) + "/" + x.date.slice(5, 7)), series, short, "Riwayat nilai aset likuid", [], { area: true,
@@ -2386,53 +2374,53 @@ async function loadAdvisor() {
 
 // ---------- Ketahanan ----------
 function renderResilience(r) {
-  const e = r.emergency, routine = e.routine_expense_idr;
-  const all = e.tiers.reduce((s, t) => s + t.usable_idr, 0);
-  const must = r.protection_checklist.filter((c) => c.need === "wajib"), mustOk = must.filter((c) => c.have).length;
-  const sugg = r.protection_checklist.filter((c) => c.need === "disarankan" && !c.have).length;
-  const b = r.buffer;
-  $("rkpis").innerHTML = [
-    ["Dana darurat", bln(e.dedicated_months), `target 6 bln · siap pakai ${bln(e.instant_months)}`, e.status],
-    ["Bertahan tanpa gaji", bln(routine ? all / routine : null), "kalau semua yang bisa cair ikut dijual", routine && all / routine >= 6 ? "good" : "watch"],
-    ["Ruang longgar", b.min_month ? idr(b.min_buffer_idr) : "-", b.min_month ? `terendah, ${(b.min_pct ?? 0).toFixed(0)}% gaji · ${ymLabel(b.min_month)}` : "", b.status],
-    ["Proteksi wajib", `${mustOk}/${must.length}`, sugg ? `${sugg} yang disarankan belum dicatat` : "yang disarankan sudah lengkap", mustOk === must.length ? "good" : "risk"],
-  ].map(([t, v, sub, st]) => `<div class="card kpi lift"><h2>${esc(t)}</h2><div class="v">${esc(v)}</div><div class="s">${chipS(st)} ${esc(sub)}</div></div>`).join("");
+  const e = r.emergency, routine = e.routine_expense_idr, b = r.buffer, t1 = e.tiers[0].usable_idr, t2 = e.tiers[1].usable_idr, all = e.tiers.reduce((x, t) => x + t.usable_idr, 0);
+  const scale = Math.max(routine * 6, t1 + t2) * 1.12 || 1, w = (v) => Math.min(v / scale * 100, 100).toFixed(2) + "%";
+  // Jawaban utama: berapa lama bertahan tanpa gaji
+  $("rhero").innerHTML = routine ? `<h2>Tanpa gaji, dana daruratmu cukup untuk</h2><div class="v">${esc(bln(e.dedicated_months).replace("bln", "bulan"))}</div>
+      <div class="rb" role="img" aria-label="Dana darurat ${esc(bln(e.dedicated_months))} dari target 6 bulan"><i class="b" style="width:${w(t1 + t2)}"></i><i style="width:${w(t1)}"></i><s style="left:${w(routine * 3)}"><em>3 bulan</em></s><s style="left:${w(routine * 6)}"><em>6 bulan</em></s></div>
+      <div class="lg2"><span><i style="background:#f2c14e"></i>Siap pakai ${esc(hideMoney ? "••" : short(t1))} (${esc(bln(e.instant_months))})</span>${t2 ? `<span><i style="background:#8fd0a4"></i>Perlu dijual dulu ${esc(hideMoney ? "••" : short(t2))} (${esc(bln(e.tiers[1].months))})</span>` : ""}</div>
+      <p>Dihitung dari biaya hidup ±${esc(nom(routine))}/bln. Kalau semua investasi ikut dijual, bisa sampai ${esc(bln(all / routine).replace("bln", "bulan"))}.</p>`
+    : `<h2>Dana darurat</h2><div class="v" style="font-size:24px">Belum bisa dihitung</div><p>Isi pengeluaran rutinmu di Anggaran dulu. Dari situ Lumbung menghitung berapa bulan kamu bisa bertahan tanpa gaji.</p><div><button data-go="anggaran" style="margin-top:10px;background:#fff;color:#1d4d33;border-color:transparent;font-weight:600">Buka Anggaran</button></div>`;
 
-  // Batang bertingkat: lapis 1 + lapis 2 terhadap penanda 3 dan 6 bulan
-  $("rtiersub").textContent = `Biaya rutin ±${idr(routine)}/bln (rata-rata 12 bulan Anggaran, termasuk kiriman dan kewajiban). Aset yang harganya bisa turun dihitung setelah potongan.`;
-  const t1 = e.tiers[0].usable_idr, t2 = e.tiers[1].usable_idr, scale = Math.max(routine * 6, t1 + t2) * 1.08 || 1;
-  const w = (v) => (v / scale * 100).toFixed(2) + "%";
-  const mark = (m) => routine ? `<span class="tmark" style="left:${w(routine * m)}"><b>${m} bln</b></span>` : "";
-  $("rtiers").innerHTML = `<div class="tierbar" role="img" aria-label="Dana darurat ${bln(e.dedicated_months)} dari target 6 bulan">
-      <i class="t1" style="width:${w(t1)}" data-tip="${esc(`<b>Lapis 1 · Siap pakai</b>` + tipRow("var(--good)", "Nilai", idr(t1)) + tipRow("var(--good)", "Menutup", bln(e.tiers[0].months)))}"></i><i class="t2" style="width:${w(t2)}" data-tip="${esc(`<b>Lapis 2 · Cadangan</b>` + tipRow("var(--bond)", "Setelah potongan", idr(t2)) + tipRow("var(--bond)", "Menutup", bln(e.tiers[1].months)))}"></i>
-      ${mark(3)}${mark(6)}</div>
-    <div class="legend small" style="margin:8px 0 14px"><span><i style="background:var(--good)"></i>Lapis 1 ${esc(idr(t1))}</span><span><i style="background:var(--bond)"></i>Lapis 2 ${esc(idr(t2))}</span><span><i style="background:var(--line)"></i>Kurang ${esc(idr(e.shortfall_idr))} untuk 6 bln</span></div>
-    <div class="tiers">${e.tiers.map((t, k) => `<div class="tier ${k === 2 ? "last" : ""}">
-      <div class="th"><b>${esc(t.label)}</b><span class="tv">${esc(idr(t.usable_idr))}<span class="small mute"> · ${esc(bln(t.months))}</span></span></div>
-      <p class="small mute">${esc(t.desc)}</p>
-      ${t.items.length ? `<div class="titems">${t.items.slice(0, 4).map((i) => `<span>${esc(i.symbol)} <b>${esc(shortM(i.usable_idr))}</b>${i.haircut < 1 ? `<em>dari ${esc(shortM(i.value_idr))}</em>` : ""}</span>`).join("")}${t.items.length > 4 ? `<span class="mute">+${t.items.length - 4} lainnya</span>` : ""}</div>` : '<p class="small mute" style="margin:0">Belum ada aset di lapis ini. Tandai aset sebagai dana darurat di Portofolio.</p>'}
-    </div>`).join("")}</div>
-    <div class="ins ${e.status === "good" ? "" : "warning"}" style="margin-top:12px">${esc(e.advice)}</div>`;
+  // Daftar tindakan, yang paling berdampak dulu
+  const kindOf = (c) => c.key === "health" ? "bpjs_kes" : c.key, todo = [];
+  if (routine && e.instant_shortfall_idr > 0) todo.push(["Tambah dana siap pakai", `Kurang ${idr(e.instant_shortfall_idr)} di kas atau RDPU untuk 3 bulan.`, '<button data-go="anggaran">Atur</button>']);
+  if (routine && e.shortfall_idr > 0 && e.shortfall_idr > e.instant_shortfall_idr) todo.push(["Lengkapi dana darurat 6 bulan", `Kurang ${idr(e.shortfall_idr)}.`, '<button data-go="anggaran">Atur</button>']);
+  for (const c of r.protection_checklist.filter((x) => x.need === "wajib" && !x.have)) todo.push([`Pastikan ${c.key === "health" ? "jaminan kesehatan" : c.label}`, "Kalau sudah punya, tinggal dicatat.", `<button data-pkind="${esc(kindOf(c))}">Catat</button>`]);
+  for (const c of r.protection_checklist.filter((x) => x.need === "disarankan" && !x.have)) todo.push([c.label, c.key === "life" ? "Ada yang bergantung pada penghasilanmu." : "Disarankan. Biasanya otomatis dari kantor.", `<button data-pkind="${esc(kindOf(c))}">Catat</button>`]);
+  if (b.min_month && b.status !== "good" && routine) todo.push(["Perbesar bantalan bulanan", `Terendah ${idr(b.min_buffer_idr)} (${(b.min_pct ?? 0).toFixed(0)}% gaji), patokan nyaman 5%.`, '<button data-go="anggaran">Atur</button>']);
+  $("rtodochip").innerHTML = todo.length ? `<span class="chip watch">${todo.length} hal</span>` : "";
+  $("rtodo").innerHTML = todo.length ? todo.slice(0, 5).map(([t, d, btn], k) => `<div><span class="ic">${k + 1}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span>${btn}</div>`).join("") : '<div><span class="ic ok">✓</span><span><b>Semua sudah beres</b><small>Cek lagi kalau ada perubahan gaji, tanggungan, atau pekerjaan.</small></span></div>';
 
-  $("rscen").innerHTML = r.scenarios.map((x) => `<div class="hcard scard"><div class="ht"><span>${esc(x.title)}</span>${chipS(x.status)}</div>
-    <div class="hv">${esc(x.metric)}</div><div class="small mute">${esc(x.assumption)}</div><div class="small">${esc(x.detail)}</div></div>`).join("");
+  $("rtiersub").textContent = "Dipakai berurutan dari lapis 1. Aset yang harganya bisa turun dihitung setelah potongan.";
+  $("rtiers").innerHTML = `<div class="tiers">${e.tiers.map((t, k) => `<div class="tier ${k === 2 ? "last" : ""}">
+      <div class="th"><b>${esc(t.label)}</b><span class="tv">${esc(nom(t.usable_idr))}<span class="small mute"> · ${esc(bln(t.months))}</span></span></div>
+      <p class="small mute">${["Kas dan RDPU bertanda dana darurat.", "Aset darurat yang perlu dijual dulu, misalnya obligasi.", "Investasi lain. Menjualnya mengorbankan target."][k]}</p>
+      ${t.items.length ? `<div class="titems">${[...t.items].sort((x, y) => y.usable_idr - x.usable_idr).slice(0, 3).map((i) => `<span>${esc(i.symbol)} <b>${esc(hideMoney ? "••" : short(i.usable_idr))}</b></span>`).join("")}${t.items.length > 3 ? `<span class="mute">+${t.items.length - 3} lainnya</span>` : ""}</div>` : `<p class="small" style="margin:0">${k === 2 ? "Belum ada." : 'Belum ada. Tandai aset sebagai dana darurat di <button class="link small" style="padding:0;min-height:0" data-go="portofolio">Portofolio</button>.'}</p>`}
+    </div>`).join("")}</div>`;
 
-  const rows = b.months.filter((m) => m.pct != null), max = Math.max(12, ...rows.map((m) => m.pct));
-  $("rbuf").innerHTML = `<div class="bufbars" role="img" aria-label="Ruang longgar per bulan">${rows.map((m) => { const st = m.pct >= 5 ? "good" : m.pct >= 2 ? "watch" : "risk";
-      return `<div class="bb" data-tip="${esc(`<b>${esc(ymLabel(m.month))}</b>` + tipRow("var(--brand)", "Ruang longgar", idr(m.buffer_idr)) + tipRow("var(--mute)", "Dari gaji", m.pct.toFixed(1).replace(".", ",") + "%"))}"><i class="${st}" style="height:${Math.max(m.pct / max * 100, 2)}%"></i><span>${esc(MONS[Number(m.month.slice(5)) - 1])}</span></div>`; }).join("")}
-      <span class="bline" style="bottom:calc(${(5 / max * 100).toFixed(1)}% * .82 + 22px)"><b>5%</b></span></div>
-    <div class="ins ${b.status === "good" ? "" : "warning"}" style="margin-top:12px">${esc(b.advice)}</div>`;
+  // Kehilangan pekerjaan sudah dijawab kartu teratas
+  const hasAsset = all > 0;
+  $("rscen").innerHTML = hasAsset ? r.scenarios.filter((x) => x.key !== "job_loss").map((x) => `<div class="hcard scard"><div class="ht"><span>${esc(x.title)}</span>${chipS(x.status, x.status === "good" ? "Aman" : x.status === "watch" ? "Terasa" : "Berat")}</div>
+    <div class="hv">${esc(hideMoney ? "••••" : x.metric)}</div><div class="small">${esc(hideMoney ? x.detail.replace(/Rp[\d.]+\d/g, "Rp••••") : x.detail)}</div><div class="small mute">${esc(x.assumption)}</div></div>`).join("") : '<div class="empty" style="grid-column:1/-1"><b>Belum ada aset</b>Simulasi muncul setelah asetmu dicatat di Portofolio.</div>';
+
+  // Grafik hanya kalau bantalannya memang berubah antar bulan
+  const rows = b.months.filter((m) => m.pct != null), max = Math.max(8, ...rows.map((m) => m.pct)), spread = rows.length ? Math.max(...rows.map((m) => m.pct)) - Math.min(...rows.map((m) => m.pct)) : 0;
+  $("rbufcard").hidden = !rows.length || spread < 2;
+  $("rbuf").innerHTML = `<div class="bufbars" role="img" aria-label="Bantalan per bulan">${rows.map((m) => { const st = m.pct >= 5 ? "good" : m.pct >= 2 ? "watch" : "risk";
+      return `<div class="bb" data-tip="${esc(`<b>${esc(ymLabel(m.month))}</b>` + tipRow("var(--brand)", "Bantalan", idr(m.buffer_idr)) + tipRow("var(--mute)", "Dari gaji", m.pct.toFixed(1).replace(".", ",") + "%"))}"><i class="${st}" style="height:${Math.max(m.pct / max * 100, 2)}%"></i><span>${esc(MONS[Number(m.month.slice(5)) - 1])}</span></div>`; }).join("")}
+      <span class="bline" style="bottom:calc(${(5 / max * 100).toFixed(1)}% * .82 + 22px)"><b>5%</b></span></div><p class="small mute">${esc(b.advice)}</p>`;
 
   $("rprot").innerHTML = `<div class="plist">${r.protection_checklist.map((c) => `<div class="protrow">
-      <div class="pt"><b>${esc(c.label)}</b><span class="badge">${esc(c.need)}</span>${c.have ? chipS("good", "Ada") : chipS(c.status, c.need === "opsional" ? "Opsional" : "Belum dicatat")}</div>
+      <div class="pt"><b>${esc(c.label)}</b>${c.have ? chipS("good", "✓ Ada") : c.need === "opsional" ? '<span class="badge">opsional</span>' : chipS("watch", c.need === "wajib" ? "Wajib, belum dicatat" : "Disarankan")}</div>
       <p class="small mute">${esc(c.have ? c.items.join(", ") : c.why)}</p>
       ${!c.have && c.suggest ? `<p class="small">${esc(c.suggest)}</p>` : ""}
-      ${!c.have && c.need !== "opsional" ? `<button class="link small" data-pkind="${esc(c.key === "health" ? "bpjs_kes" : c.key)}">Catat sekarang</button>` : ""}</div>`).join("")}</div>
-    ${r.protections.length ? `<h3 class="sub3">Tercatat</h3>${r.protections.map((p) => `<button class="prsaved" data-pid="${p.id}"><b>${esc(p.name)}</b><span class="small mute">${esc([p.provider, p.balance_idr != null ? "saldo " + idr(p.balance_idr) : null, p.coverage_idr != null ? "limit " + idr(p.coverage_idr) : null, p.renewal_date ? "perpanjang " + p.renewal_date : null].filter(Boolean).join(" · "))}</span></button>`).join("")}` : ""}`;
+      ${!c.have && c.need !== "opsional" ? `<button class="link small" style="justify-self:start;padding:0;min-height:0;margin-top:4px" data-pkind="${esc(kindOf(c))}">Catat sekarang</button>` : ""}</div>`).join("")}</div>
+    ${r.protections.length ? `<h3 class="sub3">Tercatat</h3>${r.protections.map((p) => `<button class="prsaved" data-pid="${p.id}"><b>${esc(p.name)}</b><span class="small mute">${esc([p.provider, p.balance_idr != null ? "saldo " + idr(p.balance_idr) : null, p.coverage_idr != null ? "limit " + idr(p.coverage_idr) : null, p.renewal_date ? "perpanjang " + dShort(p.renewal_date) + " " + p.renewal_date.slice(0, 4) : null].filter(Boolean).join(" · "))}</span></button>`).join("")}` : ""}`;
   $("rnote").textContent = r.note;
   window._prots = r.protections;
 }
-
 function openProt(p, kind) {
   editingProt = p ? p.id : null;
   const f = $("fprot"); f.reset();
@@ -2441,6 +2429,7 @@ function openProt(p, kind) {
   $("prdel").hidden = !p; $("prerr").textContent = ""; $("dprot").showModal();
 }
 $("addprot").onclick = () => openProt(null);
+$("rtodo").addEventListener("click", (e) => { const k = e.target.closest("[data-pkind]"); if (k) openProt(null, k.dataset.pkind); });
 $("rprot").addEventListener("click", (e) => {
   const k = e.target.closest("[data-pkind]"); if (k) return openProt(null, k.dataset.pkind);
   const s = e.target.closest("[data-pid]"); if (s) openProt((window._prots || []).find((p) => p.id == s.dataset.pid));
@@ -2463,69 +2452,41 @@ $("prdel").onclick = async () => {
 
 // ---------- Portofolio: arah setoran & kinerja ----------
 function renderAllocPlan(p) {
-  $("rebsub").innerHTML = p.targets_saved
-    ? `Berdasarkan target alokasi kamu. Setoran ${esc(ymLabel(p.month))}: ${esc(idr(p.next_contribution_idr))}.`
-    : `Target alokasi belum diatur, jadi memakai saran awal. <button class="link small" id="usesug">Tinjau &amp; simpan sebagai target</button>`;
-  const cls2 = p.classes.filter((c) => c.value_idr > 0 || c.target_pct > 0 || c.next_planned_idr > 0);
-  const dir = (c) => c.next_suggested_idr - c.next_planned_idr;
-  $("rebalbody").innerHTML = `<div class="ins ${p.classes.some((c) => Math.abs(c.drift_pp) >= 5) ? "warning" : ""}" style="margin-bottom:12px">${esc(p.headline)}${p.months_to_balance != null ? ` Dengan setoran sesuai saran, porsi seimbang (±5 poin) dalam ±${esc(p.months_to_balance)} bulan.` : ""}</div>
-    <div class="scroll"><table class="rtable"><tr><th>Kelas</th><th>Sekarang</th><th class="hide-sm">Target</th><th class="hide-sm">Rencana Anggaran</th><th>Saran setoran</th></tr>
-    ${cls2.map((c) => `<tr><td><i class="dot" style="background:${COLOR[c.type]}"></i> ${esc(TYPE[c.type])}</td>
-      <td><b>${esc(pc1(c.pct))}</b><div class="small mute hide-sm">${esc(shortM(c.value_idr))}</div><div class="small show-sm ${Math.abs(c.drift_pp) >= 5 ? "neg" : "mute"}">target ${esc(c.target_pct)}%</div></td>
-      <td class="hide-sm">${esc(c.target_pct)}%<div class="small ${Math.abs(c.drift_pp) >= 5 ? "neg" : "mute"}">${c.drift_pp > 0 ? "+" : ""}${esc(c.drift_pp.toFixed(0))} poin</div></td>
-      <td class="hide-sm">${esc(idr(c.next_planned_idr))}</td>
-      <td><b>${esc(idr(c.next_suggested_idr))}</b>${dir(c) ? `<div class="small ${dir(c) > 0 ? "pos" : "neg"}">${dir(c) > 0 ? "+" : "−"}${esc(short(Math.abs(dir(c))))}<span class="hide-sm"> vs rencana</span></div>` : ""}</td></tr>`).join("")}
-    <tr class="tot"><td>Total</td><td>${esc(shortM(p.total_value_idr))}</td><td class="hide-sm">100%</td><td class="hide-sm">${esc(idr(p.classes.reduce((s, c) => s + c.next_planned_idr, 0)))}</td><td><b>${esc(idr(p.next_contribution_idr))}</b></td></tr></table></div>
-    <p class="small mute" style="margin:8px 0 0">${esc(p.note)} Pos investasi di Anggaran tidak diubah; ganti sendiri kalau setuju dengan saran.</p>`;
-  const u = $("usesug"); if (u) u.onclick = () => $("edtargets").click();
-
-  const perfRows = p.classes.filter((c) => c.value_idr > 0 && c.type !== "cash");
-  $("perf").innerHTML = `<div class="perfgrid">${perfRows.map((c) => `<div class="hcard"><div class="ht"><span><i class="dot" style="background:${COLOR[c.type]}"></i> ${esc(TYPE[c.type])}</span><span class="small">${esc(c.positions)} posisi</span></div>
-      <div class="hv ${cls(c.pnl_idr)}">${esc(c.pnl_pct == null ? "-" : pct(c.pnl_pct))}</div>
-      <div class="small"><span class="mute">Modal</span> ${esc(idr(c.cost_idr))}</div><div class="small"><span class="mute">Nilai</span> ${esc(idr(c.value_idr))} · <span class="${cls(c.pnl_idr)}">${esc(sidr(c.pnl_idr))}</span></div></div>`).join("")}</div>
-    ${p.small_positions.length ? `<div class="ins warning" style="margin-top:12px"><b>${esc(p.small_positions.length)} posisi saham di bawah Rp500 rb</b> (total ${esc(idr(p.small_positions_total_idr))}). Posisi sekecil ini sulit dipantau dan dampaknya ke portofolio kecil. Pertimbangkan berhenti menambah saham satuan dan arahkan setoran saham ke ETF (mis. SPY/QQQ yang sudah kamu punya). Tidak perlu dijual.
-      <div class="titems" style="margin-top:8px">${p.small_positions.map((x) => `<span>${esc(x.symbol)} <b>${esc(shortM(x.value_idr))}</b>${x.pnl_pct != null ? `<em class="${cls(x.pnl_pct)}">${esc(pct(x.pnl_pct))}</em>` : ""}</span>`).join("")}</div></div>` : ""}`;
+  $("rebsub").innerHTML = `${esc(idr(p.next_contribution_idr))} dari budget ${esc(bLabel(p.month))}${p.targets_saved ? "" : ". Memakai target saran, karena targetmu belum diatur"}`;
+  const rows = p.classes.filter((c) => c.next_planned_idr > 0 || c.next_suggested_idr > 0).sort((a, b) => b.next_suggested_idr - a.next_suggested_idr), dir = (c) => c.next_suggested_idr - c.next_planned_idr, same = rows.every((c) => Math.abs(dir(c)) < 50000);
+  $("rebalbody").innerHTML = !p.next_contribution_idr ? `<div class="empty"><b>Belum ada pos investasi</b>Tambah pos investasi di Anggaran untuk melihat ke mana sebaiknya diarahkan.<br><button class="link" data-go="anggaran">Buka Anggaran</button></div>` :
+    `<div class="callout" style="margin:0 0 var(--s3)"><span>${esc(p.headline)}${p.months_to_balance != null ? ` Dengan saran ini, porsinya seimbang dalam ±${esc(p.months_to_balance)} bulan.` : ""}</span></div>
+    ${rows.map((c) => { const x = dir(c); return `<div class="setr"><span><i class="dot" style="background:${COLOR[c.type]}"></i> ${esc(TYPE[c.type])}<br><small>rencana ${esc(idr(c.next_planned_idr))}</small></span><span class="r"><b>${esc(idr(c.next_suggested_idr))}</b><small>${Math.abs(x) < 1000 ? "sama" : (x > 0 ? "+" : "−") + esc(short(Math.abs(x))) + " dari rencana"}</small></span></div>`; }).join("")}
+    <p class="small mute" style="margin:10px 0 0">${same ? "Rencanamu sudah searah dengan target." : "Ini saran. Pos di Anggaran tidak berubah sampai kamu mengubahnya."} Menyeimbangkan lewat setoran baru, jadi tidak ada biaya jual.</p>`;
 }
 
 // ---------- Anggaran: rencana vs aktual ----------
 function renderActuals(a) {
-  const ms = a.months;
-  const max = Math.max(1, ...ms.map((m) => Math.max(m.expense.planned, m.expense.actual)));
-  const bars = `<div class="actbars" role="img" aria-label="Pengeluaran rencana vs aktual per bulan">${ms.map((m) => `<div class="ab ${m.recorded ? "" : "nod"}" data-tip="${esc(`<b>${esc(ymLabel(m.month))}</b>` + tipRow("var(--line)", "Rencana", idr(m.expense.planned)) + (m.recorded ? tipRow(m.expense.diff > 0 ? "var(--bad)" : "var(--brand)", "Aktual", idr(m.expense.actual)) : "") + `<div class="small mute">${Math.round(m.expense.coverage * 100)}% pos tercatat</div>`)}">
-      <div class="abp"><i class="pl" style="height:${m.expense.planned / max * 100}%"></i>${m.recorded ? `<i class="ac ${m.expense.diff > 0 ? "over" : ""}" style="height:${m.expense.actual / max * 100}%"></i>` : ""}</div>
-      <span>${esc(MONS[Number(m.month.slice(5)) - 1])}</span><em>${m.recorded ? (m.expense.diff === 0 ? "pas" : (m.expense.diff > 0 ? "+" : "−") + short(Math.abs(m.expense.diff))) : Math.round(m.expense.coverage * 100) + "%"}</em></div>`).join("")}</div>
-    <div class="legend small" style="margin-top:6px"><span><i style="background:var(--line)"></i>Rencana</span><span><i style="background:var(--brand)"></i>Aktual</span><span><i style="background:var(--bad)"></i>Aktual melebihi rencana</span><span class="mute">angka % = pos yang sudah tercatat</span></div>`;
-  const over = a.items_variance.filter((i) => i.avg_diff_idr > 0).slice(0, 5);
-  $("actbody").innerHTML = a.has_data
-    ? `<div class="gstats" style="margin-bottom:12px">
-        <div><span class="small mute">Rata-rata selisih pengeluaran</span><b class="${a.avg_overspend_idr > 0 ? "neg" : "pos"}">${a.avg_overspend_idr > 0 ? "+" : ""}${esc(idr(a.avg_overspend_idr))}/bln</b><span class="small mute">${esc(a.recorded_months.length)} bulan tercatat terakhir</span></div>
-        <div><span class="small mute">Setoran investasi yang kurang</span><b>${esc(idr(Math.max(a.avg_invest_gap_idr, 0)))}/bln</b></div>
-        <div><span class="small mute">Koreksi proyeksi</span><b>${a.contribution_correction_idr ? "−" + esc(idr(a.contribution_correction_idr)) + "/bln" : "tidak perlu"}</b><span class="small mute">pilih "Koreksi realisasi" di Forecast</span></div></div>${bars}
-       ${over.length ? `<h3 class="sub3">Pos yang sering melebihi rencana</h3>${over.map((i) => `<div class="vrow"><span>${esc(i.name)}</span><span class="small mute">${esc(i.months_over)}/${esc(i.months)} bulan lebih</span><b class="neg">+${esc(idr(i.avg_diff_idr))}</b></div>`).join("")}` : ""}`
-    : `<div class="empty" style="margin-bottom:12px"><b>Belum ada bulan yang tercatat</b>Setiap gajian, centang pos yang sudah dibayar di Checklist gajian. Kalau nominalnya beda dari rencana, isi lewat "nominal beda?". Satu bulan dihitung tercatat bila minimal separuh pos pengeluaran sudah dicentang. Setelah itu proyeksi bisa dikoreksi dengan angka nyata.</div>${bars}`;
+  const ms = a.months.filter((m) => m.recorded), cur = window._dash?.bud?.period?.current ? window._dash.bud.month : null, max = Math.max(1, ...ms.map((m) => Math.max(m.expense.planned, m.expense.actual))) * 1.06;
+  const over = a.items_variance.filter((i) => i.avg_diff_idr > 0).slice(0, 4);
+  if (!ms.length) { $("actbody").innerHTML = `<div class="empty"><b>Belum ada bulan yang tercatat</b>Centang pos yang sudah dibayar di Checklist gajian. Bulan muncul di sini setelah separuh pos pengeluarannya dicentang.</div>`; return; }
+  const d = a.avg_overspend_idr;
+  $("actbody").innerHTML = `<p class="pacev">${Math.abs(d) < 1000 ? "Sesuai rencana" : `${esc(idr(Math.abs(d)))}/bln ${d > 0 ? "di atas" : "di bawah"} rencana`}</p><p class="small mute" style="margin:2px 0 var(--s3)">Rata-rata dari ${ms.length} bulan yang tercatat.${ms.length < 3 ? " Makin banyak bulan, makin akurat." : ""}</p>
+    ${ms.map((m) => { const x = m.expense.diff ?? 0; return `<div class="avrow"><span>${esc(MONS[Number(m.month.slice(5)) - 1])}</span><span class="wbar"><i style="width:${m.expense.actual / max * 100}%;background:${x > 0 ? "var(--bad)" : "var(--c3)"}"></i><s style="left:${m.expense.planned / max * 100}%"></s></span><span><b>${esc(idr(m.expense.actual))}</b><small>${m.month === cur ? "masih berjalan" : x === 0 ? "pas" : (x > 0 ? "+" : "−") + short(Math.abs(x))}</small></span></div>`; }).join("")}
+    <p class="small mute" style="margin:6px 0 0">Garis tegak = rencana.</p>
+    ${over.length ? `<h3 class="sub3">Sering melebihi rencana</h3>${over.map((i) => `<div class="vrow"><span>${esc(i.name)}</span><span class="small mute">${esc(i.months_over)} dari ${esc(i.months)} bulan</span><b class="neg">+${esc(idr(i.avg_diff_idr))}</b></div>`).join("")}` : ""}
+    ${a.avg_invest_gap_idr > 0 ? `<div class="callout"><b>Investasi</b><span>Rata-rata kurang ${esc(idr(a.avg_invest_gap_idr))}/bln dari rencana.</span></div>` : ""}`;
 }
 
 // ---------- Rencana: tangga target ----------
 function renderLadder(l) {
-  const st = { done: ["good", "Selesai"], active: ["watch", "Berjalan"], later: ["na", "Berikutnya"] };
   const addDays = (m) => { const d = new Date(); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
-  $("ladder").innerHTML = `<ol class="ladder">${l.steps.map((s, k) => { const [c, t] = st[s.status] || st.active;
-      const sub = s.kind === "goal"
-        ? `Proyeksi tercapai <b>${esc(ymLabel(s.projected_month))}</b> · target ${esc(ymLabel(s.target_date.slice(0, 7)))} ${s.on_time ? chipS("good", "tepat waktu") : chipS("watch", "lewat target")}`
-        : esc(s.action || "");
-      return `<li class="${esc(s.status)}"><span class="ln">${k + 1}</span><div class="lb">
-        <div class="lt"><b>${esc(s.name)}</b>${chipS(c, t)}${s.kind === "suggested" ? '<span class="badge">saran</span>' : ""}</div>
-        <div class="bar" style="margin:8px 0;height:8px"><i style="width:${Math.min(s.progress_pct, 100)}%;background:${s.status === "done" ? "var(--good)" : "var(--brand)"}"></i></div>
-        <div class="small"><b>${esc(idr(s.current_idr))}</b> <span class="mute">dari ${esc(idr(s.target_idr))} · ${esc(s.progress_pct.toFixed(0))}%</span></div>
-        <p class="small mute" style="margin:4px 0 0">${sub}</p>${s.why ? `<p class="small mute" style="margin:2px 0 0">${esc(s.why)}</p>` : ""}
-        ${s.kind === "suggested" && !s.exists ? `<button class="link small" data-lgoal="${esc(s.key)}">Jadikan goal</button>` : ""}</div></li>`; }).join("")}</ol>
-    <div class="tmpl"><span class="small mute">Tambah target lain:</span>${l.templates.map((t) => `<button class="pill2" data-ltpl="${esc(t.name)}" title="${esc(t.hint)}">+ ${esc(t.name)}</button>`).join("")}</div>
-    <p class="small mute" style="margin:8px 0 0">${esc(l.note)}</p>`;
+  const empty = !l.routine_expense_idr, steps = l.steps.filter((s) => !(empty && s.kind === "suggested"));
+  $("ladder").innerHTML = (empty ? `<div class="callout" style="margin:0 0 var(--s3)"><span>Isi pengeluaran di <button class="link small" style="padding:0;min-height:0" data-go="anggaran">Anggaran</button> dulu supaya kebutuhan dana darurat bisa dihitung.</span></div>` : "") + `<ol class="ladder2">${steps.map((s, k) => `<li class="${esc(s.status)}"><span class="ln">${s.status === "done" ? "✓" : k + 1}</span><b>${esc(s.name)}</b><span class="mute">${s.status === "done" ? "selesai" : s.progress_pct.toFixed(0) + "%"}</span>
+      <span class="bar"><i style="width:${Math.min(s.progress_pct, 100)}%;background:${s.status === "done" ? "var(--good)" : "var(--brand)"}"></i></span>
+      <small>${esc(short(s.current_idr))} dari Rp${esc(short(s.target_idr))}${s.kind === "goal" ? (s.projected_month && s.status !== "done" ? " · " + esc(ymLabel(s.projected_month)) : "") : s.key === "fi" && s.projected_year ? ` · sekitar ${esc(s.projected_year)}` : s.status !== "done" && s.action ? " · " + esc(s.action) : ""}${s.kind === "suggested" && !s.exists && s.status !== "done" ? ` · <button class="link" data-lgoal="${esc(s.key)}">Jadikan tujuan</button>` : ""}</small></li>`).join("")}</ol>
+    <details style="margin-top:8px"><summary>Kenapa urutannya begini</summary>${steps.filter((s) => s.why).map((s) => `<p class="small mute" style="margin:4px 0"><b>${esc(s.name)}.</b> ${esc(s.why)}</p>`).join("")}<p class="small mute">${esc(l.note)}</p></details>`;
+  renderGoals();
   $("ladder").onclick = (e) => {
     const g = e.target.closest("[data-lgoal]");
     if (g) { const s = l.steps.find((x) => x.key === g.dataset.lgoal);
       openGoal({ name: s.name, target_amount_idr: s.target_idr, target_date: s.key === "fi" && s.projected_year ? s.projected_year + "-12-31" : addDays(s.key === "emergency" ? 6 : 24), monthly_contribution_idr: 0 }); }
-    const t = e.target.closest("[data-ltpl]"); if (t) openGoal({ name: t.dataset.ltpl });
+    
   };
 }
 
@@ -2643,22 +2604,20 @@ async function loadFlows() {
 function renderPassive(d) {
   const all = [...d.received_months.map((m) => ({ m: m.month, a: m.net_idr, c: 0, f: 0 })), ...d.projected_months.map((m) => ({ m: m.month, a: 0, c: m.coupons_idr, f: m.fund_idr, p: true }))];
   const max = Math.max(1, ...all.map((x) => x.a + x.c + x.f));
-  const bars = `<div class="pibars" role="img" aria-label="Pendapatan pasif per bulan, 12 bulan lalu dan 12 bulan ke depan">${all.map((x, k) => `<div class="pb ${x.p ? "proj" : ""} ${k === 12 ? "split" : ""}" data-tip="${esc(`<b>${esc(ymLabel(x.m))}</b>` + (x.p ? tipRow("var(--bond)", "Kupon (perkiraan)", idr(x.c)) + tipRow("var(--fund)", "RDPU (perkiraan)", idr(x.f)) : tipRow("var(--brand)", "Diterima", idr(x.a))))}">
+  const bars = `<div class="pibars" role="img" aria-label="Pendapatan pasif per bulan, 12 bulan lalu dan 12 bulan ke depan">${all.map((x, k) => `<div class="pb ${x.p ? "proj" : ""} ${k === 12 ? "nowline" : ""}" data-tip="${esc(`<b>${esc(ymLabel(x.m))}</b>` + (x.p ? tipRow("var(--bond)", "Kupon (perkiraan)", idr(x.c)) + tipRow("var(--fund)", "RDPU (perkiraan)", idr(x.f)) : tipRow("var(--brand)", "Diterima", idr(x.a))))}">
       <div class="pbs">${x.p ? `<i class="f" style="height:${x.f / max * 100}%"></i><i class="c" style="height:${x.c / max * 100}%"></i>` : `<i class="a" style="height:${x.a / max * 100}%"></i>`}</div>
       <span>${k % 3 === 0 ? esc(MONS[Number(x.m.slice(5)) - 1]) : ""}</span></div>`).join("")}</div>
     <div class="legend small" style="margin-top:6px"><span><i style="background:var(--brand)"></i>Diterima (dicatat)</span><span><i style="background:var(--bond)"></i>Kupon perkiraan</span><span><i style="background:var(--fund)"></i>Imbal hasil RDPU perkiraan</span></div>`;
   const cov = d.coverage_pct;
-  $("pibody").innerHTML = `<div class="gstats" style="margin-bottom:12px">
-      <div><span class="small mute">Diterima 12 bulan terakhir</span><b>${esc(idr(d.received_12m_idr))}</b><span class="small mute">${d.events.length ? esc(d.events.length) + " catatan" : "belum ada catatan"}</span></div>
-      <div><span class="small mute">Perkiraan 12 bulan ke depan</span><b>${esc(idr(d.projected_12m_idr))}</b><span class="small mute">±${esc(idr(d.projected_12m_idr / 12))}/bln</span></div>
-      <div><span class="small mute">Menutup biaya hidup</span><b>${cov == null ? "-" : esc(cov.toFixed(1).replace(".", ",")) + "%"}</b><span class="small mute">dari ±${esc(idr(d.routine_expense_idr))}/bln</span></div></div>
+  const any = d.received_12m_idr || d.projected_12m_idr || d.events.length;
+  $("pibody").innerHTML = !any ? '<div class="empty"><b>Belum ada pendapatan pasif</b>Catat kupon, dividen, atau bunga yang masuk. Jadwal kupon obligasi muncul setelah "Harga otomatis" diaktifkan di asetnya.</div>' : `<p class="pacev">±${esc(idr(Math.round(d.projected_12m_idr / 12)))}/bln</p><p class="small mute" style="margin:2px 0 var(--s3)">Perkiraan 12 bulan ke depan${cov == null ? "" : `, menutup ${esc(cov.toFixed(1).replace(".", ","))}% biaya hidup`}. Sudah diterima setahun terakhir: ${esc(idr(d.received_12m_idr))}.</p>
     ${bars}
-    ${d.missing_coupons.length ? `<h3 class="sub3">Kupon yang sudah lewat, belum dicatat</h3>${d.missing_coupons.map((c) => `<div class="vrow"><span>${esc(c.symbol)} · ${esc(c.date)}</span><span class="small mute">bersih ±${esc(idr(c.net_idr))}</span><button class="link small" data-mcoupon='${esc(JSON.stringify({ date: c.date, asset_id: c.asset_id, gross_idr: Math.round(c.gross_idr), tax_idr: Math.round(c.tax_idr) }))}'>Catat</button></div>`).join("")}` : ""}
-    ${d.upcoming_coupons.length ? `<h3 class="sub3">Kupon berikutnya</h3>${d.upcoming_coupons.slice(0, 5).map((c) => `<div class="vrow"><span>${esc(c.symbol)}</span><span class="small mute">${esc(c.date)}</span><b>${esc(idr(c.net_idr))}</b></div>`).join("")}` : `<p class="small mute">Aktifkan harga otomatis untuk obligasi (tombol "Harga otomatis" di dialog aset) supaya jadwal kupon terhitung.</p>`}
-    ${d.funds.length ? d.funds.map((f) => `<p class="small mute" style="margin:8px 0 0">${esc(f.symbol)}: imbal hasil ±${esc((f.rate * 100).toFixed(2).replace(".", ","))}%/thn (${esc(f.rate_source)}) ≈ ${esc(idr(f.yearly_idr / 12))}/bln, tidak dibayar tunai tapi menambah nilai.</p>`).join("") : ""}
-    ${d.events.length ? `<details style="margin-top:10px"><summary>Riwayat yang dicatat (${esc(d.events.length)})</summary>${d.events.map((x) => `<div class="vrow"><span>${esc(x.date)} · ${esc(x.symbol || x.kind)}</span><span class="small mute">${esc(x.kind)}${x.tax_idr ? " · pajak " + esc(idr(x.tax_idr)) : ""}</span><span><b>${esc(idr(x.gross_idr - x.tax_idr))}</b> <button class="link small" data-incdel="${x.id}" aria-label="Hapus">Hapus</button></span></div>`).join("")}</details>` : ""}
-    <p class="small mute" style="margin:8px 0 0">${esc(d.note)}</p>`;
+    ${d.missing_coupons.length ? `<h3 class="sub3">Kupon yang sudah lewat, belum dicatat</h3>${d.missing_coupons.map((c) => `<div class="vrow"><span>${esc(c.symbol)} · ${esc(dShort(c.date))}</span><span class="small mute">bersih ±${esc(idr(c.net_idr))}</span><button class="link small" data-mcoupon='${esc(JSON.stringify({ date: c.date, asset_id: c.asset_id, gross_idr: Math.round(c.gross_idr), tax_idr: Math.round(c.tax_idr) }))}'>Catat</button></div>`).join("")}` : ""}
+    ${d.upcoming_coupons.length ? `<h3 class="sub3">Kupon berikutnya</h3>${d.upcoming_coupons.slice(0, 3).map((c) => `<div class="vrow"><span>${esc(c.symbol)}</span><span class="small mute">${esc(dShort(c.date))}</span><b>${esc(idr(c.net_idr))}</b></div>`).join("")}` : ""}
+    ${d.events.length ? `<details style="margin-top:10px"><summary>Riwayat yang dicatat (${esc(d.events.length)})</summary>${d.events.map((x) => `<div class="vrow"><span>${esc(dShort(x.date))} · ${esc(x.symbol || KINDPI[x.kind] || x.kind)}</span><span class="small mute">${esc(KINDPI[x.kind] || x.kind)}${x.tax_idr ? " · pajak " + esc(idr(x.tax_idr)) : ""}</span><span><b>${esc(idr(x.gross_idr - x.tax_idr))}</b> <button class="link small" data-incdel="${x.id}" aria-label="Hapus">Hapus</button></span></div>`).join("")}</details>` : ""}
+    <details style="margin-top:6px"><summary>Cara hitung</summary><p class="small mute">${esc(d.note)} ${d.funds.map((f) => `${esc(f.symbol)} memakai imbal hasil ±${esc((f.rate * 100).toFixed(2).replace(".", ","))}%/thn (${esc(f.rate_source)}).`).join(" ")}</p></details>`;
 }
+const KINDPI = { coupon: "kupon", dividend: "dividen", interest: "bunga", cashback: "cashback", other: "lainnya" };
 $("pibody").addEventListener("click", async (e) => {
   const m = e.target.closest("[data-mcoupon]"); if (m) return openIncome(JSON.parse(m.dataset.mcoupon));
   const d = e.target.closest("[data-incdel]");
@@ -2681,21 +2640,16 @@ $("incsave").onclick = async (e) => {
 };
 
 const SIDE = { buy: "Beli", sell: "Jual", topup: "Top up", withdraw: "Tarik" };
+let feeAll = false;
 function renderFees(d) {
-  const t = d.total;
-  $("feebody").innerHTML = (t.count ? `<div class="gstats" style="margin-bottom:12px">
-      <div><span class="small mute">Total biaya tercatat</span><b>${esc(idr(t.total_idr))}</b><span class="small mute">biaya ${esc(short(t.fee_idr))} · kurs ${esc(short(t.fx_spread_idr))} · pajak ${esc(short(t.tax_idr))}</span></div>
-      <div><span class="small mute">Dari uang yang disetor</span><b>${t.pct_of_invested == null ? "-" : esc(t.pct_of_invested.toFixed(2).replace(".", ",")) + "%"}</b><span class="small mute">${esc(idr(t.invested_idr))} disetor</span></div>
-      <div><span class="small mute">Rata-rata selisih kurs</span><b>${d.avg_fx_spread_pct == null ? "-" : esc(d.avg_fx_spread_pct.toFixed(2).replace(".", ",")) + "%"}</b><span class="small mute">per pembelian dolar</span></div>
-      <div><span class="small mute">Biaya ETF per tahun</span><b>${esc(idr(d.etf_expense_yearly_idr))}</b><span class="small mute">${esc(d.etf_expense.map((e) => e.symbol + " " + (e.ratio * 100).toFixed(2).replace(".", ",") + "%").join(" · ") || "-")}</span></div></div>
-    ${d.by_platform.length > 1 ? `<h3 class="sub3">Per platform</h3>${d.by_platform.map((p) => `<div class="vrow"><span>${esc(p.platform)}</span><span class="small mute">${esc(p.count)} transaksi · ${p.pct_of_invested == null ? "-" : esc(p.pct_of_invested.toFixed(2).replace(".", ",")) + "%"}</span><b>${esc(idr(p.total_idr))}</b></div>`).join("")}` : ""}
-    <h3 class="sub3">Transaksi terakhir</h3>${d.transactions.slice(0, 15).map((x) => `<div class="txr"><span class="small mute">${esc(x.date)}</span><span><b>${esc(x.symbol || "-")}</b> <span class="badge">${esc(SIDE[x.side])}</span><span class="small mute"> ${esc(x.platform || "")}</span></span>
-      <span class="tamt">${esc(idr(x.amount_idr))}${x.usd_amount ? `<span class="small mute"> · $${esc(num(x.usd_amount, 2))}</span>` : ""}</span>
-      <span class="small ${x.cost.total_idr ? "neg" : "mute"}">${x.cost.total_idr ? "biaya " + esc(idr(x.cost.total_idr)) + (x.cost.fx_spread_idr ? ` (kurs ${esc(short(x.cost.fx_spread_idr))})` : "") : "tanpa biaya"}</span>
-      <button class="link small" data-txdel="${x.id}">Hapus</button></div>`).join("")}`
-    : `<div class="empty" style="margin-bottom:12px"><b>Belum ada transaksi</b>Setiap kali membeli atau top up, catat total rupiah yang keluar dan biayanya. Untuk saham AS, isi juga dolar yang diterima supaya selisih kurs GoTrade terlihat.</div>
-       ${d.etf_expense.length ? `<p class="small mute">Biaya tahunan ETF yang kamu pegang (sudah terpotong dari harga): ${esc(d.etf_expense.map((e) => e.symbol + " " + (e.ratio * 100).toFixed(2).replace(".", ",") + "%").join(", "))} ≈ ${esc(idr(d.etf_expense_yearly_idr))}/tahun.</p>` : ""}`)
-    + `<p class="small mute" style="margin:8px 0 0">${esc(d.note)}</p>`;
+  const t = d.total, list = feeAll ? d.transactions : d.transactions.slice(0, 5);
+  $("feebody").innerHTML = t.count ? `<p class="pacev">${esc(idr(t.total_idr))}</p><p class="small mute" style="margin:2px 0 var(--s3)">Total biaya, ${t.pct_of_invested == null ? "-" : esc(t.pct_of_invested.toFixed(2).replace(".", ",")) + "%"} dari ${esc(idr(t.invested_idr))} yang disetor.</p>
+    <div class="facts3" style="margin:0 0 var(--s3)">${d.by_platform.slice(0, 2).map((p) => `<div><b>${esc(p.platform)} ${p.pct_of_invested == null ? "" : esc(p.pct_of_invested.toFixed(2).replace(".", ",")) + "%"}</b><span class="mute">${esc(idr(p.total_idr))} · ${esc(p.count)} transaksi</span></div>`).join("")}</div>
+    <h3 class="sub3">Transaksi terakhir</h3>${list.map((x) => `<div class="txl"><span class="d">${esc(dShort(x.date))}</span><span><b>${esc(x.symbol || "-")}</b> <span class="mute">${esc(SIDE[x.side])}</span><small>${esc(x.platform || "")}${x.cost.total_idr ? ` · biaya ${esc(idr(x.cost.total_idr))}` : ""}</small></span><span class="r"><b>${esc(idr(x.amount_idr))}</b><small>${x.usd_amount ? `$${esc(num(x.usd_amount, 2))} · ` : ""}<button class="link" data-txdel="${x.id}" aria-label="Hapus transaksi ${esc(x.symbol || "")}">Hapus</button></small></span></div>`).join("")}
+    ${d.transactions.length > 5 ? `<button type="button" class="more" id="feemore">${feeAll ? "Tampilkan lebih sedikit" : `Tampilkan ${d.transactions.length - 5} transaksi lagi`}</button>` : ""}
+    <details style="margin-top:10px"><summary>Cara hitung</summary><p class="small mute">${esc(d.note)}${d.etf_expense_yearly_idr ? ` Biaya ETF setahun ±${esc(idr(d.etf_expense_yearly_idr))} sudah terpotong dari harga.` : ""}</p></details>`
+    : '<div class="empty"><b>Belum ada transaksi</b>Catat pembelian atau top up supaya biaya dan selisih kursnya terlihat.</div>';
+  if ($("feemore")) $("feemore").onclick = () => { feeAll = !feeAll; renderFees(d); };
 }
 $("feebody").addEventListener("click", async (e) => {
   const d = e.target.closest("[data-txdel]");

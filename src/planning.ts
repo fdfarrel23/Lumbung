@@ -1,7 +1,8 @@
 // Perencanaan keuangan: target alokasi, goals, insight, dan forecasting skenario.
 // Semua hitungan berbasis asumsi yang bisa diubah pengguna. Ini alat bantu analisis,
 // bukan prediksi dan bukan saran beli/jual instrumen tertentu.
-import { addMonths, currentMonth, getActuals, incomeSchedule, investSchedule, listBudget, type BudgetItem } from "./budget.ts";
+import { addMonths, currentMonth, getActuals, incomeSchedule, investSchedule, listBudget, resolveMonth, type BudgetItem } from "./budget.ts";
+import { getPeriod } from "./period.ts";
 import { ASSET_TYPES, ValidationError, getPortfolio, type AssetType, type Env, type Portfolio } from "./service.ts";
 
 const TYPES: AssetType[] = ASSET_TYPES;
@@ -449,6 +450,26 @@ export function budgetContrib(items: BudgetItem[], start: string, months: number
   });
 }
 
+/**
+ * Setoran yang BELUM terjadi, disusun per bulan kalender mulai bulan ini.
+ * Setoran yang sudah dicentang dipindahkan tidak dihitung lagi, karena uangnya sudah ada di nilai aset.
+ * Gajian tanggal 16 ke atas: budget Februari dibayar di akhir Januari, jadi masuk ke bulan kalender Januari.
+ */
+export function upcomingContrib(items: BudgetItem[], calMonth: string, period: { month: string; payday: number }, done: Set<number>, months: number, a: Assumptions, correction = 0) {
+  const first = period.payday > 15 ? addMonths(calMonth, 1) : calMonth; // periode yang gajiannya jatuh di bulan kalender ini
+  const contrib = budgetContrib(items, first, months, a, correction);
+  const undone = resolveMonth(items, period.month).filter((i) => i.kind === "invest" && !done.has(i.id)).reduce((s, i) => s + i.amount_idr, 0);
+  const rest = undone > 0 ? Math.max(0, undone - correction) : 0;
+  contrib[0] = first > period.month ? contrib[0] + rest : rest;
+  const next = undone > 0 ? period.month : addMonths(period.month, 1);
+  return { contrib, next_month: next, next_idr: undone > 0 ? rest : budgetContrib(items, next, 1, a, correction)[0] };
+}
+export async function plannedContrib(env: Env, items: BudgetItem[], months: number, a: Assumptions, correction = 0) {
+  const period = await getPeriod(env);
+  const logs = (await env.DB.prepare("SELECT item_id, actual_idr, done, note FROM budget_log WHERE user_id = :uid AND month = ?1").bind(period.month).all<{ item_id: number; done: number }>()).results;
+  return upcomingContrib(items, currentMonth(), period, new Set(logs.filter((l) => l.done === 1).map((l) => l.item_id)), months, a, correction);
+}
+
 export async function getForecast(env: Env, opts: { years?: number; monthly?: number; source?: string; adjust?: string }) {
   const years = Math.min(Math.max(Math.floor(Number(opts.years) || 10), 1), 40);
   const fromBudget = opts.source === "budget";
@@ -460,7 +481,8 @@ export async function getForecast(env: Env, opts: { years?: number; monthly?: nu
   // Dari anggaran: setoran berubah per bulan sesuai pos Investasi yang berlaku (fase, THR, sampingan)
   const useActual = fromBudget && opts.adjust === "actual";
   const correction = useActual ? (await getActuals(env, 6)).contribution_correction_idr : 0;
-  const contrib: Contrib = fromBudget ? budgetContrib(budget, startMonth, years * 12, a, correction) : monthlyC;
+  const plan = fromBudget ? await plannedContrib(env, budget, years * 12, a, correction) : null;
+  const contrib: Contrib = plan ? plan.contrib : monthlyC;
   const at = (m: number | null) => (m === null ? null : addMonths(startMonth, m));
   const goal_hits = goals.map((g) => {
     const m = monthsToReach(values, contrib, g.target_amount_idr, years * 12, a, targets);
@@ -483,7 +505,8 @@ export async function getForecast(env: Env, opts: { years?: number; monthly?: nu
     correction_idr: correction,
     salary_growth: a.salary_growth,
     goal_hits,
-    monthly_contribution_idr: fromBudget ? (contrib as number[])[0] ?? 0 : monthlyC,
+    monthly_contribution_idr: plan ? plan.next_idr : monthlyC,
+    next_contribution_month: plan?.next_month ?? null,
     starting_value_idr: TYPES.reduce((s, t) => s + values[t], 0),
     contribution_split: weights(values, targets),
     assumptions: a,
