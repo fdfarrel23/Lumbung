@@ -925,7 +925,17 @@
   @container (max-width:520px) { .prow { grid-template-columns:minmax(0,1fr) max-content; grid-template-areas:"n v"; } .prow .pn { grid-area:n; min-width:0; } .prow .pv { grid-area:v; } .prow .pp, .prow .pc { display:none; } .prow .pn > div, .prow .pn > div > div { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pgh { flex-wrap:wrap; } }
   @media (max-width:720px) { .prow { grid-template-columns:minmax(0,1fr) max-content; grid-template-areas:"n v"; } .prow .pn { grid-area:n; min-width:0; } .prow .pv { grid-area:v; } .prow .pp, .prow .pc { display:none; } .prow .pn > div, .prow .pn > div > div { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pgh { flex-wrap:wrap; } }
   @media (min-width:961px) and (max-width:1300px) { .sphero .gran { width:120px; } .sphero .amt { font-size:30px; } }
-  @media (max-width:350px) { .kpi .v { font-size:16px; } .facts3 b span { white-space:normal !important; } }
+  @media (max-width:350px) { .prow .pn > div { white-space:normal !important; } .kpi .v { font-size:16px; } .facts3 b span { white-space:normal !important; } }
+  /* Kepala kartu di HP: judul di kiri, aksi di kanan atas. Tidak pernah turun ke bawah judul */
+  .h2c { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; } .h2c .chip { font-size:12px; }
+  .pgh { flex-wrap:nowrap !important; flex-direction:row !important; align-items:center !important; font-variant-numeric:tabular-nums; } .pgh .pl, .pgh .pr { display:flex; align-items:baseline; gap:8px; min-width:0; } .pgh .pr { flex:none; text-align:right; } .pgh b { font-size:14px; } .pgh b .dot { margin-right:8px; } .pgh small { font-size:12.5px; } .pgh small:not(.pos):not(.neg) { color:var(--mute); }
+  @media (max-width:720px) {
+    .card > .sec-head, #networth .sec-head { flex-wrap:nowrap; align-items:flex-start; gap:12px; } .card > .sec-head > :first-child { min-width:0; flex:1 1 auto; } .card > .sec-head > :not(:first-child) { flex:none; }
+    .card > .sec-head button:not(.link):not(.viewall):not(.seg button):not(.wi) { min-height:40px; padding:8px 12px; font-size:13.5px; border-radius:11px; }
+    .card > .sec-head:has(#hrange) { flex-direction:column; align-items:stretch !important; } .card > .sec-head:has(#hrange) .seg { width:100%; } .card > .sec-head:has(#hrange) .seg button { flex:1; min-height:38px; padding:6px 0; }
+    .card > .sec-head.aghead { flex-wrap:wrap; } .aghead > :last-child { display:contents !important; } .aghead > :first-child { flex:1 1 0 !important; } .aghead .seg { order:3; flex:1 1 100%; } .aghead .seg button { flex:1; } .aghead > div > button { order:2; flex:none; }
+    .pgh .pl, .pgh .pr { display:grid; gap:1px; }
+  }
   /* Catat cepat: ada di bilah atas, jadi selalu terlihat walau halaman digulir */
   .quick { display:none; gap:var(--s2); margin-right:var(--s2); } .quick button { height:42px; white-space:nowrap; }
   @media (min-width:1180px) { .quick { display:flex; } }
@@ -1035,7 +1045,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="sec-head"><div><h2>Daftar aset</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu baris untuk mengubah atau menghapus.</p></div><button class="primary" id="add" style="white-space:nowrap">+ Tambah aset</button></div>
+      <div class="sec-head"><div><h2>Daftar aset</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu aset untuk mengubahnya.</p></div><button class="primary" id="add" style="white-space:nowrap">+ Tambah aset</button></div>
       <div id="pos"></div>
       <p class="small mute" id="unpriced"></p>
     </div>
@@ -1047,7 +1057,7 @@
     <div>
       <div class="card"><div class="sec-head"><div><h2>Pendapatan pasif</h2><p class="small mute" style="margin:2px 0 0">Kupon, dividen, dan imbal hasil reksa dana.</p></div><button id="addinc" style="white-space:nowrap">+ Catat</button></div><div id="pibody"></div></div>
       <div class="card" id="networth">
-        <div class="sec-head"><div><h2>Aset tetap &amp; utang</h2><p class="small mute" style="margin:2px 0 0">Masuk kekayaan bersih, tidak dihitung untuk tujuan.</p></div><div style="display:flex;gap:8px"><button id="addfixed" style="white-space:nowrap">+ Aset</button><button id="addliab" style="white-space:nowrap">+ Utang</button></div></div>
+        <div class="sec-head"><div><h2>Aset tetap &amp; utang</h2><p class="small mute" style="margin:2px 0 0">Tidak dihitung untuk tujuan.</p></div><div style="display:flex;gap:8px"><button id="addfixed" style="white-space:nowrap">+ Aset</button><button id="addliab" style="white-space:nowrap">+ Utang</button></div></div>
         <div id="nwbody"></div>
       </div>
     </div>
@@ -1064,7 +1074,7 @@
     <p class="small mute pdnote" data-pdnote></p>
     <div id="budsum" class="grid g4"></div>
     <div class="card" id="budget">
-      <div class="sec-head"><div><h2>Checklist gajian</h2><p class="small mute" id="budsub" style="margin:2px 0 0"></p></div><div style="display:flex;gap:10px;align-items:center"><span id="budchip"></span><button id="addbud" style="white-space:nowrap">+ Tambah pos</button></div></div>
+      <div class="sec-head"><div><h2 class="h2c"><span>Checklist gajian</span><span id="budchip"></span></h2><p class="small mute" id="budsub" style="margin:2px 0 0"></p></div><div style="display:flex;gap:10px;align-items:center"><button id="addbud" style="white-space:nowrap">+ Tambah pos</button></div></div>
       <div id="budprog"></div>
       <div id="budgroups"></div>
     </div>
@@ -1111,7 +1121,7 @@
       <details style="margin-top:4px"><summary>Asumsi dan cara hitung</summary><div id="assump" style="margin-top:8px"></div><p class="small mute" id="fnote"></p></details>
     </div>
     <div class="card">
-      <div class="sec-head"><div><h2>Agenda keuangan</h2><p class="small mute" style="margin:2px 0 0">12 bulan ke depan</p></div>
+      <div class="sec-head aghead"><div><h2>Agenda keuangan</h2><p class="small mute" style="margin:2px 0 0">12 bulan ke depan</p></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" id="agseg" role="group" aria-label="Tampilkan"><button data-ag="key" aria-pressed="true">Penting</button><button data-ag="all" aria-pressed="false">Semua</button></div><button id="addevent">+ Agenda</button></div></div>
       <div id="agenda"></div>
       <p class="small mute" id="agnote"></p>
@@ -1982,8 +1992,9 @@ function renderPortfolio(pf) {
   $("pos").innerHTML = groups.length ? groups.map((g) => {
     const gv = gval(g), gc = g.items.reduce((a, p) => a + (p.pnl_idr != null ? p.cost_idr ?? 0 : 0), 0), gp = g.items.reduce((a, p) => a + (p.pnl_idr ?? 0), 0);
     const tiny = g.t === "stock" ? g.items.filter((p) => p.value_idr != null && p.value_idr < SMALL) : [], fold = tiny.length >= 3 ? tiny : [], main = g.items.filter((p) => !fold.includes(p));
-    return `<div class="pgrp"><div class="pgh"><span><i class="dot" style="background:${COLOR[g.t]}"></i><b>${GN[g.t]}</b> <span class="mute small">${g.items.length > 1 ? g.items.length + " posisi" : ""}</span></span>
-      <span class="small gp"><b>${esc(money(gv))}</b> <span class="mute">· ${pc1(gv / total * 100)}</span>${gc ? ` · <span class="${cls(gp)}">${esc(pct(gp / gc * 100))}</span>` : ""}</span></div>` +
+    const one = g.items.length === 1, shr = pc1(gv / total * 100);
+    return `<div class="pgrp"><div class="pgh"><span class="pl"><b><i class="dot" style="background:${COLOR[g.t]}"></i>${GN[g.t]}</b>${one ? "" : `<small>${g.items.length} posisi · ${shr} dari aset</small>`}</span>
+      ${one ? `<small>${shr} dari aset</small>` : `<span class="pr"><b>${esc(money(gv))}</b>${gc ? `<small class="${cls(gp)}">${esc(pct(gp / gc * 100))}</small>` : ""}</span>`}</div>` +
       main.map(row).join("") + (fold.length ? `<details class="psmall" ${openSmall ? "open" : ""}><summary>${fold.length} posisi kecil <span>· ${esc(money(fold.reduce((a, p) => a + p.value_idr, 0)))} · masing-masing di bawah Rp500 rb</span></summary>${fold.map(row).join("")}<p class="small mute" style="margin:0;padding:10px 16px">Posisi sekecil ini sulit dipantau dan hampir tidak memengaruhi portofolio. Setoran berikutnya lebih terasa kalau diarahkan ke ETF. Tidak perlu dijual.</p></details>` : "") + "</div>";
   }).join("") : `<div class="empty"><b>Belum ada aset</b>Mulai dari yang paling mudah: saldo tabungan atau emas.<br><button class="link" onclick="document.getElementById('add').click()">Tambah aset</button></div>`;
   $("unpriced").textContent = pf.unpriced.length ? "Belum ada harga untuk: " + pf.unpriced.join(", ") + ". Klik Refresh harga; bila tetap kosong, cek simbol atau sumber harga." : "";
@@ -2284,7 +2295,7 @@ async function loadBudget(month) {
   }
   groups.sort((x, y) => rankG(x) - rankG(y));
   const steps = b.items.filter((i) => i.kind !== "income" && !hiddenZero.includes(i)), sd = steps.filter((i) => i.done).length, allDone = steps.length > 0 && sd === steps.length;
-  $("budsub").textContent = !steps.length ? "" : allDone ? "Semua sudah dijalankan. Ketuk satu kelompok untuk melihat rinciannya." : "Kerjakan dari atas ke bawah. Centang setelah uangnya benar-benar dipindahkan.";
+  $("budsub").textContent = !steps.length ? "" : allDone ? "Ketuk satu kelompok untuk rinciannya." : "Kerjakan dari atas ke bawah. Centang setelah uangnya benar-benar dipindahkan.";
   $("budchip").innerHTML = steps.length ? `<span class="chip ${allDone ? "good" : "watch"}" style="white-space:nowrap">${allDone ? "✓ " : ""}${sd} dari ${steps.length} selesai</span>` : "";
   // Satu batang untuk pembagian gaji (jumlahnya 100%). Status selesai memakai kata dan ikon, bukan batang, supaya tidak tertukar
   let ex = 0; const EXC = ["var(--c3)", "var(--c5)", "color-mix(in srgb,var(--c3) 55%,var(--card))"];
