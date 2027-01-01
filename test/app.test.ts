@@ -294,3 +294,17 @@ test("cron tetap di bawah 50 query per eksekusi (batas paket gratis Cloudflare)"
     for (const g of GETS) { n = 0; const c = new Client({ ...s, env } as any, "10.1.0.0"); (c as any).jar = new Map(); await c.req("POST", "/auth/login", { username: "user0", password: PW, captcha: await c.captcha() }); n = 0; await c.req("GET", "/api" + g); assert.ok(n <= 45, `${g}: ${n} query`); s.raw.exec("DELETE FROM rate_limits"); }
   } finally { globalThis.fetch = real; }
 });
+
+test("API_TOKEN tetap hanya berlaku di server pribadi", async () => {
+  const API_TOKEN = "token-tetap-yang-panjang", auth = { authorization: "Bearer " + API_TOKEN };
+  const s = setup({ REGISTRATION: "first", API_TOKEN }), a = new Client(s), x = new Client(s);
+  assert.equal((await x.req("GET", "/api/me", undefined, auth)).status, 401, "belum ada pengguna");
+  await a.register("pemilik");
+  assert.equal((await x.req("GET", "/api/me", undefined, auth)).json.username, "pemilik");
+  assert.equal((await x.req("GET", "/api/account", undefined, auth)).status, 403);
+  assert.equal((await x.req("GET", "/api/me", undefined, { authorization: "Bearer salah" })).status, 401);
+  const p = setup({ API_TOKEN }), b = new Client(p), y = new Client(p); await b.register("publik");
+  assert.equal((await y.req("GET", "/api/me", undefined, auth)).status, 401, "server terbuka mengabaikan API_TOKEN");
+  const k = setup({ REGISTRATION: "first", API_TOKEN: "pendek" }), c = new Client(k), z = new Client(k); await c.register("kunci");
+  assert.equal((await z.req("GET", "/api/me", undefined, { authorization: "Bearer pendek" })).status, 401);
+});

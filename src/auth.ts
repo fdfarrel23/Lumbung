@@ -3,7 +3,7 @@ import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { captchaMode, newChallenge, requireCaptcha } from "./captcha.ts";
 import { TENANT_TABLES } from "./db.ts";
-import { hashPassword, normalizeRecovery, randomToken, recoveryCode, sha256, sha256b64u, verifyPassword } from "./crypto.ts";
+import { hashPassword, normalizeRecovery, randomToken, recoveryCode, safeEqual, sha256, sha256b64u, verifyPassword } from "./crypto.ts";
 import { ValidationError, userEnv, type RootEnv } from "./service.ts";
 import { seedCategories } from "./spending.ts";
 
@@ -88,7 +88,10 @@ export async function sessionUser(c: Ctx): Promise<User | null> {
 }
 
 export async function tokenUser(env: RootEnv, token: string | null | undefined): Promise<User | null> {
-  if (!token || !/^lmb_[\w-]{40,60}$/.test(token)) return null;
+  if (!token) return null;
+  if (env.REGISTRATION === "first" && env.API_TOKEN && env.API_TOKEN.length >= 16 && safeEqual(await sha256(token), await sha256(env.API_TOKEN)))
+    return env.DB.prepare("SELECT * FROM users ORDER BY id LIMIT 1").first<User>();
+  if (!/^lmb_[\w-]{40,60}$/.test(token)) return null;
   const h = await sha256(token);
   const u = await env.DB.prepare("SELECT u.* FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?1").bind(h).first<User>();
   if (u) await env.DB.prepare("UPDATE api_tokens SET last_used_at = datetime('now') WHERE token_hash = ?1 AND (last_used_at IS NULL OR last_used_at < datetime('now', '-10 minutes'))").bind(h).run();

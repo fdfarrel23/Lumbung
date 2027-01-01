@@ -27,6 +27,8 @@ export interface RootEnv extends HashHost {
   /** Alamat publik (mis. https://lumbung.rumahku.id) bila berjalan di belakang reverse proxy. */
   PUBLIC_URL?: string;
   TELEGRAM_BOT_TOKEN?: string;
+  /** Token API tetap milik pengguna pertama. Hanya berlaku di server pribadi (REGISTRATION=first), minimal 16 karakter. */
+  API_TOKEN?: string;
 }
 
 /** Lingkungan milik satu pengguna: DB sudah dibatasi ke datanya sendiri. */
