@@ -308,3 +308,22 @@ test("API_TOKEN tetap hanya berlaku di server pribadi", async () => {
   const k = setup({ REGISTRATION: "first", API_TOKEN: "pendek" }), c = new Client(k), z = new Client(k); await c.register("kunci");
   assert.equal((await z.req("GET", "/api/me", undefined, { authorization: "Bearer pendek" })).status, 401);
 });
+
+test("ingat saya: cookie 30 hari bila dicentang, cookie sesi dan kedaluwarsa 1 hari bila tidak", async () => {
+  const s = setup({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "x" }), a = new Client(s), real = globalThis.fetch; await a.register("ingat");
+  const days = () => Math.round(((s.raw.prepare("SELECT expires_at FROM sessions ORDER BY rowid DESC LIMIT 1").get() as any).expires_at - Date.now()) / 864e5);
+  const login = async (remember?: unknown) => (await a.req("POST", "/auth/login", { username: "ingat", password: PW, remember, captcha: await a.captcha() })).headers.getSetCookie().find((c) => c.includes("sesi"))!;
+  assert.match(await login(true), /Max-Age=2592000/); assert.equal(days(), 30);
+  for (const v of [false, undefined, "true"]) { assert.ok(!/Max-Age|Expires/i.test(await login(v))); assert.equal(days(), 1); }
+  await login(true); await a.req("PUT", "/api/account/password", { current_password: PW, password: "gabah-baru-melimpah-9" }); assert.equal(days(), 30);
+  globalThis.fetch = (async (u: any) => Response.json(String(u).includes("/token") ? { access_token: "t" } : { sub: "g", name: "G" })) as typeof fetch;
+  try {
+    for (const [q, d] of [["?remember=1", 30], ["", 1]] as const) {
+      const g = new Client(s), u = new URL((await g.req("GET", "/auth/google" + q)).headers.get("location")!);
+      await g.req("GET", "/auth/google/callback?code=a&state=" + u.searchParams.get("state")); assert.equal(days(), d);
+    }
+    const p = setup({ GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "x", REGISTRATION: "first" }), o = new Client(p); await o.register("pemilik");
+    const t = new Client(p), u = new URL((await t.req("GET", "/auth/google")).headers.get("location")!);
+    assert.match((await t.req("GET", "/auth/google/callback?code=a&state=" + u.searchParams.get("state"))).headers.get("location")!, /belum_sambung/);
+  } finally { globalThis.fetch = real; }
+});

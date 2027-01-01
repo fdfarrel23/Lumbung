@@ -36,7 +36,7 @@ a{color:var(--brand);font-weight:600}:focus-visible{outline:2px solid var(--bran
 .pow i{width:26px;height:26px;border:2px solid var(--mute);border-radius:7px;flex:none;display:grid;place-items:center;font-style:normal;color:var(--on);font-size:15px;font-weight:700}.pow[data-s=run] i{border-radius:50%;border-color:var(--line);border-top-color:var(--brand);animation:sp .8s linear infinite}.pow[data-s=ok] i{background:var(--brand);border-color:var(--brand)}@keyframes sp{to{transform:rotate(1turn)}}
 .links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;font-size:14px}.foot{margin-top:32px;color:var(--mute);font-size:13px}.foot a{font-weight:500}
 .code{font:700 20px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:var(--grainsoft);border-radius:12px;padding:18px;text-align:center;overflow-wrap:anywhere;user-select:all;margin:0 0 14px}
-.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--brand)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.rem small{margin-top:2px}.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--brand)}
 @media (max-width:860px){body{grid-template-columns:1fr;align-content:start}.art{padding:20px 20px 0}.pitch{margin:14px 0 0;max-width:none}.pitch h1{font-size:clamp(16px,5vw,26px);letter-spacing:-.02em;margin:0}.pitch p{display:none}.brand{font-size:19px}.brand svg{width:34px;height:34px}.scene{width:calc(100% + 40px);margin:-6px -20px 0}main{padding:28px 20px 40px}}
 </style>
 </head>
@@ -60,7 +60,7 @@ $("sawah").innerHTML = Array.from({ length: 19 }, (_, i) => { const x = 12 + i *
 
 let C = null, cap = { token: null, reset() {} };
 const MODE = { "/masuk": "login", "/daftar": "register", "/lupa": "reset" };
-const ERR = { google: "Login Google tidak berhasil. Coba lagi.", google_off: "Login Google belum diaktifkan di server ini.", tutup: "Pendaftaran ditutup oleh pengelola." };
+const ERR = { google: "Login Google tidak berhasil. Coba lagi.", google_off: "Login Google belum diaktifkan di server ini.", belum_sambung: "Akun Google ini belum tersambung ke server ini. Masuk dengan username dulu, lalu sambungkan Google lewat menu Akun." };
 async function call(path, body) {
   const r = await fetch("/auth/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Server tidak merespons. Coba lagi."); return j;
@@ -107,12 +107,13 @@ function draw() {
   const m = MODE[location.pathname] || "login", x = T[m]; document.title = x.t + " · Lumbung"; const e = new URLSearchParams(location.search).get("error");
   const closed = m === "register" && !C.registration;
   $("box").innerHTML = closed ? `<h2>Pendaftaran ditutup</h2><p class="sub">Server ini dipakai pribadi oleh pengelolanya. Kamu bisa menjalankan Lumbung sendiri, gratis.</p><a class="btn p" href="https://github.com/fdfarrel23/Lumbung">Lihat cara pasang</a><div class="links"><a href="/masuk" data-nav>Masuk</a></div>`
-  : `<h2>${x.t}</h2><p class="sub">${x.s}</p>${C.google && m !== "reset" ? `<a class="btn" href="/auth/google">${G}${m === "login" ? "Masuk" : "Daftar"} dengan Google</a><div class="or">atau</div>` : ""}
+  : `<h2>${x.t}</h2><p class="sub">${x.s}</p>${C.google && m !== "reset" ? `<a class="btn" href="/auth/google" data-google>${G}${m === "login" ? "Masuk" : "Daftar"} dengan Google</a><div class="or">atau</div>` : ""}
   <form id="f"><label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="30">${m === "register" ? "<small>3-30 huruf atau angka. Boleh titik, strip, garis bawah.</small>" : ""}</label>
     ${m === "reset" ? '<label>Kode pemulihan<input name="recovery_code" autocomplete="off" autocapitalize="characters" required placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></label>' : ""}
     ${m === "login" ? pw("password", "Kata sandi", "current-password") : pw("password", m === "reset" ? "Kata sandi baru" : "Kata sandi", "new-password", "Minimal 10 karakter. Rangkaian 3-4 kata acak lebih kuat dan mudah diingat.")}
+    <label class="chk rem"><input type="checkbox" name="remember"><span>Ingat saya di perangkat ini<small>Tetap masuk selama 30 hari. Jangan dicentang di komputer bersama.</small></span></label>
     <div class="cap" id="cap"></div><p class="err" id="err" role="alert">${esc(ERR[e] || "")}</p><button class="btn p" id="go">${x.b}</button></form>
-  <div class="links">${m === "login" ? '<a href="/daftar" data-nav>Buat akun</a><a href="/lupa" data-nav>Lupa kata sandi?</a>' : '<a href="/masuk" data-nav>Sudah punya akun? Masuk</a>'}</div>
+  <div class="links">${m === "login" ? (C.registration ? '<a href="/daftar" data-nav>Buat akun</a>' : "") + '<a href="/lupa" data-nav>Lupa kata sandi?</a>' : '<a href="/masuk" data-nav>Sudah punya akun? Masuk</a>'}</div>
   <p class="foot"><a href="/privasi">Privasi</a> · <a href="https://github.com/fdfarrel23/Lumbung">Open source, bisa dipasang di server sendiri</a></p>`;
   if (closed) return;
   mountCaptcha($("cap"), m).catch((er) => { $("err").textContent = er.message; });
@@ -120,7 +121,7 @@ function draw() {
     ev.preventDefault(); const go = $("go"), err = $("err"); err.textContent = "";
     if (!cap.token) { err.textContent = C.captcha === "pow" ? "Centang \"Saya bukan robot\" dulu." : "Selesaikan captcha dulu."; return; }
     go.disabled = true; go.textContent = x.run;
-    try { const r = await call(m, { ...Object.fromEntries(new FormData(ev.target)), captcha: cap.token }); if (r.recovery_code) return recovery(r.recovery_code); location.replace("/"); }
+    try { const r = await call(m, { ...Object.fromEntries(new FormData(ev.target)), remember: ev.target.elements.remember.checked, captcha: cap.token }); if (r.recovery_code) return recovery(r.recovery_code); location.replace("/"); }
     catch (er) { err.textContent = er.message; cap.reset(); go.disabled = false; go.textContent = x.b; }
   };
 }
@@ -131,6 +132,7 @@ function recovery(code) {
   $("ok").onchange = (e) => { $("in").disabled = !e.target.checked; }; $("in").onclick = () => location.replace("/");
 }
 document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-google]"); if (g) g.href = "/auth/google" + ($("f")?.elements.remember.checked ? "?remember=1" : "");
   const n = e.target.closest("[data-nav]"), y = e.target.closest("[data-eye]");
   if (n && !e.ctrlKey && !e.metaKey) { e.preventDefault(); history.pushState(null, "", n.getAttribute("href")); draw(); }
   if (y) { const i = y.previousElementSibling, s = i.type === "password"; i.type = s ? "text" : "password"; y.textContent = s ? "Tutup" : "Lihat"; }

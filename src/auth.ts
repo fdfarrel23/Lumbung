@@ -14,7 +14,8 @@ export interface User {
 export type AppEnv = { Bindings: RootEnv; Variables: { user: User; via: "session" | "token" } };
 type Ctx = Context<AppEnv>;
 
-const SESSION_DAYS = 30;
+/** "Ingat saya": 30 hari. Tanpa itu: cookie hilang saat browser ditutup, dan sesi di server paling lama 1 hari. */
+const SESSION_DAYS = 30, SHORT_DAYS = 1;
 const NEXT = "/#ringkasan";
 
 export class RateLimitError extends Error {}
@@ -26,7 +27,7 @@ export const originOf = (c: Ctx) => (c.env.PUBLIC_URL ? new URL(c.env.PUBLIC_URL
 const secure = (c: Ctx) => originOf(c).startsWith("https:");
 // Prefiks __Host- hanya boleh di HTTPS; di http://localhost atau jaringan rumah dipakai nama biasa
 const cookieName = (c: Ctx, n: string) => (secure(c) ? "__Host-" : "") + "lumbung_" + n;
-const cookieOpts = (c: Ctx, maxAge: number) => ({ path: "/", httpOnly: true, secure: secure(c), sameSite: "Lax" as const, maxAge });
+const cookieOpts = (c: Ctx, maxAge: number | null) => ({ path: "/", httpOnly: true, secure: secure(c), sameSite: "Lax" as const, ...(maxAge === null ? {} : { maxAge }) });
 /** IP klien: Cloudflare mengisi cf-connecting-ip; server Node mengisi header yang sama (src/server.ts). */
 export const ipOf = (c: Ctx) => c.req.header("cf-connecting-ip") ?? "";
 
@@ -71,13 +72,13 @@ const checkName = (v: unknown, fallback: string) => String(v ?? "").trim().repla
 
 // ---------- Sesi ----------
 
-async function startSession(c: Ctx, userId: number) {
+async function startSession(c: Ctx, userId: number, remember: boolean) {
   const token = randomToken();
   await c.env.DB.batch([
-    c.env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?1, ?2, ?3)").bind(await sha256(token), userId, Date.now() + SESSION_DAYS * 864e5),
+    c.env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?1, ?2, ?3)").bind(await sha256(token), userId, Date.now() + (remember ? SESSION_DAYS : SHORT_DAYS) * 864e5),
     c.env.DB.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?1").bind(userId),
   ]);
-  setCookie(c, cookieName(c, "sesi"), token, cookieOpts(c, SESSION_DAYS * 86400));
+  setCookie(c, cookieName(c, "sesi"), token, cookieOpts(c, remember ? SESSION_DAYS * 86400 : null));
 }
 
 export async function sessionUser(c: Ctx): Promise<User | null> {
@@ -148,7 +149,7 @@ auth.post("/register", async (c) => {
   if (!(await registrationOpen(c.env))) throw new ValidationError("Pendaftaran ditutup oleh pengelola");
   const code = recoveryCode();
   const u = await createUser(c.env, { username, display_name: checkName(b.display_name, username), pass_hash: await hashPassword(c.env, password), recovery_hash: await sha256(normalizeRecovery(code)) });
-  await startSession(c, u.id);
+  await startSession(c, u.id, b.remember === true);
   return c.json({ ok: true, recovery_code: code }, 201);
 });
 
@@ -161,7 +162,7 @@ auth.post("/login", async (c) => {
   const u = name ? await c.env.DB.prepare("SELECT * FROM users WHERE username = ?1").bind(name).first<User>() : null;
   if (!(await verifyPassword(c.env, pw, u?.pass_hash))) throw new AuthError("Username atau kata sandi salah");
   await clearHits(c.env, key);
-  await startSession(c, u!.id);
+  await startSession(c, u!.id, b.remember === true);
   return c.json({ ok: true });
 });
 
@@ -179,7 +180,7 @@ auth.post("/reset", async (c) => {
     .bind(name, old, hash, await sha256(normalizeRecovery(code))).first<User>();
   if (!u) throw new AuthError("Username atau kode pemulihan salah");
   await c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(u.id).run();
-  await startSession(c, u.id);
+  await startSession(c, u.id, b.remember === true);
   return c.json({ ok: true, recovery_code: code });
 });
 
@@ -201,7 +202,7 @@ auth.get("/google", async (c) => {
   // Menautkan akun hanya boleh dimulai dari halaman Lumbung sendiri
   if (link && c.req.header("sec-fetch-site") === "cross-site") return c.redirect("/masuk");
   const state = randomToken(18), verifier = randomToken(32);
-  setCookie(c, cookieName(c, "oauth"), `${state}.${verifier}.${link ? 1 : 0}`, cookieOpts(c, 600));
+  setCookie(c, cookieName(c, "oauth"), `${state}.${verifier}.${link ? 1 : 0}.${c.req.query("remember") === "1" ? 1 : 0}`, cookieOpts(c, 600));
   const q = new URLSearchParams({
     client_id: c.env.GOOGLE_CLIENT_ID!, redirect_uri: redirectUri(c), response_type: "code", scope: "openid email profile",
     state, code_challenge: await sha256b64u(verifier), code_challenge_method: "S256", prompt: "select_account",
@@ -210,7 +211,7 @@ auth.get("/google", async (c) => {
 });
 
 auth.get("/google/callback", async (c) => {
-  const [state, verifier, link] = (getCookie(c, cookieName(c, "oauth")) ?? "").split(".");
+  const [state, verifier, link, remember] = (getCookie(c, cookieName(c, "oauth")) ?? "").split(".");
   deleteCookie(c, cookieName(c, "oauth"), { path: "/", secure: secure(c) });
   const code = c.req.query("code");
   if (!googleReady(c.env) || !state || state !== c.req.query("state") || !code) return c.redirect("/masuk?error=google");
@@ -240,9 +241,9 @@ auth.get("/google/callback", async (c) => {
   let u = owner;
   if (!u) {
     try { u = await createUser(c.env, { display_name: checkName(p.name, "Teman Lumbung"), email, google_sub: p.sub }); }
-    catch (e) { if (e instanceof ValidationError) return c.redirect("/masuk?error=tutup"); throw e; }
+    catch (e) { if (e instanceof ValidationError) return c.redirect("/masuk?error=belum_sambung"); throw e; }
   }
-  await startSession(c, u.id);
+  await startSession(c, u.id, remember === "1");
   return c.redirect(NEXT);
 });
 
@@ -278,8 +279,9 @@ account.put("/password", async (c) => {
   try {
     await c.env.DB.prepare("UPDATE users SET username = ?2, pass_hash = ?3, recovery_hash = ?4 WHERE id = ?1").bind(u.id, username, await hashPassword(c.env, password), await sha256(normalizeRecovery(code))).run();
   } catch (e) { if (/UNIQUE/i.test(String(e))) throw new ValidationError("Username sudah dipakai. Pilih yang lain."); throw e; }
+  const cur = await c.env.DB.prepare("SELECT expires_at - ?2 > ?3 AS long FROM sessions WHERE token_hash = ?1").bind(await sha256(getCookie(c, cookieName(c, "sesi")) ?? ""), Date.now(), SHORT_DAYS * 864e5).first<{ long: number }>();
   await c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ?1").bind(u.id).run();
-  await startSession(c, u.id);
+  await startSession(c, u.id, !!cur?.long);
   return c.json({ ok: true, recovery_code: code });
 });
 account.delete("/google", async (c) => {
