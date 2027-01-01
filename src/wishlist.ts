@@ -108,6 +108,11 @@ export interface Option {
   goal_month: string | null;
   goal_delay_months: number | null;
   debt_ratio_pct: number | null;
+  /** Bulan mulai menyisihkan uang dan lamanya (hanya opsi menabung/tunai dari setoran). */
+  fund_start: string | null;
+  fund_months: number | null;
+  /** Aset likuid tepat setelah barang dibayar. */
+  liquid_after_idr: number | null;
   gates: Gate[];
   score: number;
 }
@@ -152,6 +157,9 @@ export function evaluateItem(ctx: PlanContext, item: WishItem, invest: number[],
   const price = item.price_idr;
   const wait = !!item.after_goal && ctx.goal != null && item.category !== "kebutuhan";
   const opts: Option[] = [];
+  // Aset likuid tepat sebelum membayar. Sama untuk semua cara beli di bulan yang sama: uang yang disisihkan pun masih aset.
+  const liquidAt = (m: number) => projectMonths(ctx.values, invest, m, ctx.a, ctx.targets).base;
+  const locked = Math.max(Object.values(ctx.values).reduce((x, v) => x + v, 0) - ctx.free_liquid_idr, 0);
 
   const gates = (buyIdx: number | null, contrib: number[], o: { debtRatio?: number | null; fromAssets?: boolean; interest?: number }): Gate[] => {
     const g: Gate[] = [];
@@ -164,16 +172,16 @@ export function evaluateItem(ctx: PlanContext, item: WishItem, invest: number[],
       g.push({ code: "delay", label: "Target tidak mundur", status: delay == null ? "risk" : delay <= 0 ? "good" : delay <= 2 ? "watch" : wait ? "risk" : "watch",
         detail: delay == null ? "Target tidak tercapai dalam 6 tahun dengan cara ini." : delay <= 0 ? "Target utama tetap di jadwal." : `Target utama mundur ${delay} bulan (${at(ctx.start, gm)}).` });
     }
-    const ef = ctx.emergency_months;
-    g.push({ code: "emergency", label: "Dana darurat utuh", status: o.fromAssets && price > ctx.free_liquid_idr ? "risk" : ef == null ? "watch" : ef >= 6 ? "good" : ef >= 3 ? "watch" : "risk",
-      detail: o.fromAssets && price > ctx.free_liquid_idr ? `Aset di luar dana darurat hanya ${rp(ctx.free_liquid_idr)}; harus menyentuh dana darurat.` :
+    const ef = ctx.emergency_months, free = buyIdx == null ? ctx.free_liquid_idr : Math.max(liquidAt(buyIdx) - locked, 0);
+    g.push({ code: "emergency", label: "Dana darurat utuh", status: o.fromAssets && price > free ? "risk" : ef == null ? "watch" : ef >= 6 ? "good" : ef >= 3 ? "watch" : "risk",
+      detail: o.fromAssets && price > free ? `Aset di luar dana darurat hanya ${rp(free)}; harus menyentuh dana darurat.` :
         ef == null ? "Isi pengeluaran rutin di Anggaran untuk menghitung." : ef >= 6 ? `Dana darurat ${ef.toFixed(1).replace(".", ",")} bulan.` :
         `Dana darurat baru ${ef.toFixed(1).replace(".", ",")} bulan; lengkapi ke 6 bulan (${rp(Math.max(6 * ctx.routine_expense_idr - ctx.emergency_idr, 0))} lagi) sebelum membeli.` });
     if (buyIdx != null) {
-      const liquid = projectMonths(ctx.values, contrib, buyIdx, ctx.a, ctx.targets).base + (o.fromAssets ? price : 0);
+      const liquid = liquidAt(buyIdx);
       const share = liquid > 0 ? (price / liquid) * 100 : 100, lim = LIMIT_SIZE[item.category];
-      g.push({ code: "size", label: "Ukuran wajar", status: share <= lim ? "good" : share <= lim * 1.5 ? "watch" : "risk",
-        detail: `Harga = ${share.toFixed(0)}% aset likuid saat beli (pedoman ${item.category}: maks ${lim}%).` });
+      g.push({ code: "size", label: "Ukuran wajar", status: Math.round(share) <= lim ? "good" : share <= lim * 1.5 ? "watch" : "risk",
+        detail: share > 100 ? "Harganya lebih besar dari seluruh aset likuidmu." : `Harga = ${share.toFixed(Math.abs(share - lim) < 1 ? 1 : 0).replace(".", ",")}% aset likuid saat beli (pedoman ${item.category}: maks ${lim}%).` });
     }
     if (o.debtRatio != null) g.push({ code: "debt", label: "Cicilan aman", status: o.debtRatio <= (item.category === "keinginan" ? 15 : 30) ? "good" : o.debtRatio <= 30 ? "watch" : "risk",
       detail: `Total cicilan ${o.debtRatio.toFixed(0)}% dari gaji (maks 30%; untuk barang keinginan idealnya ≤15%).` });
@@ -182,22 +190,28 @@ export function evaluateItem(ctx: PlanContext, item: WishItem, invest: number[],
     return g;
   };
   const score = (g: Gate[], buyIdx: number | null, extra = 0) => g.reduce((s, x) => s + (x.status === "risk" ? 100 : x.status === "watch" ? 8 : 0), 0) + (buyIdx ?? 999) * 0.5 + extra;
-  const mk = (code: Option["code"], label: string, buyIdx: number | null, contrib: number[], monthly: number, total: number, extra: Parameters<typeof gates>[2], bias = 0): Option => {
+  const mk = (code: Option["code"], label: string, buyIdx: number | null, contrib: number[], monthly: number, total: number, extra: Parameters<typeof gates>[2], bias = 0, fundFrom: number | null = null): Option => {
     const g = gates(buyIdx, contrib, extra), gm = goalMonth(ctx, contrib);
     return { code, label, buy_month: at(ctx.start, buyIdx), monthly_idr: Math.round(monthly), total_cost_idr: Math.round(total), interest_cost_idr: Math.round(total - price),
-      goal_month: at(ctx.start, gm), goal_delay_months: gm == null || base == null ? null : gm - base, debt_ratio_pct: extra.debtRatio ?? null, gates: g, score: score(g, buyIdx, bias) };
+      goal_month: at(ctx.start, gm), goal_delay_months: gm == null || base == null ? null : gm - base, debt_ratio_pct: extra.debtRatio ?? null,
+      fund_start: fundFrom == null || buyIdx == null ? null : at(ctx.start, fundFrom), fund_months: fundFrom == null || buyIdx == null ? null : buyIdx - fundFrom + 1,
+      liquid_after_idr: buyIdx == null ? null : Math.round(projectMonths(ctx.values, contrib, buyIdx + 1, ctx.a, ctx.targets).base), gates: g, score: score(g, buyIdx, bias) };
   };
 
   // A. Tunai setelah target: setoran investasi dialihkan ke kantong khusus mulai bulan target tercapai
   const startA = Math.max(notBefore, wait && base != null ? base : notBefore);
-  const cA = invest.slice(); let fund = 0, buyA: number | null = null, per = 0, n = 0;
-  for (let m = startA; m < H; m++) { fund += cA[m]; per += cA[m]; n++; cA[m] = 0; if (fund >= price && m >= tIdx) { cA[m] = fund - price; buyA = m; break; } }
-  const optA = mk("cash_after_goal", wait ? "Tunai, setelah target tercapai" : "Tunai, dengan mengalihkan setoran", buyA, cA, n ? per / n : 0, price, {}, -4);
+  const cA = invest.slice(); let fund = 0, buyA: number | null = null, n = 0;
+  // Sisihkan secukupnya saja; sisa setoran tetap diinvestasikan
+  for (let m = startA; m < H && buyA == null; m++) { const take = Math.min(Math.max(cA[m], 0), price - fund); fund += take; cA[m] -= take; if (take > 0) n++; if (fund >= price - 1) buyA = Math.max(m, tIdx); }
+  const optA = mk("cash_after_goal", wait ? "Tunai, setelah target tercapai" : "Tunai, dengan mengalihkan setoran", buyA, cA, n ? price / n : 0, price, {}, -4, startA);
+  if (optA.fund_months != null) optA.fund_months = n;
   opts.push(optA);
+  const plans: Partial<Record<Option["code"], number[]>> = { cash_after_goal: cA };
 
   // B. Tunai sekarang dari aset likuid
   const cB = invest.slice(); cB[earliest] = (cB[earliest] ?? 0) - price;
   opts.push(mk("cash_now", tIdx > notBefore ? "Tunai dari aset, di bulan pilihan" : earliest ? "Tunai dari aset, segera" : "Tunai sekarang dari aset", earliest, cB, 0, price, { fromAssets: true }));
+  plans.cash_now = cB;
 
   // C/D. Cicilan (0% dan berbunga flat)
   const N = item.tenor_months;
@@ -209,21 +223,29 @@ export function evaluateItem(ctx: PlanContext, item: WishItem, invest: number[],
   };
   const z = inst(0);
   opts.push(mk("installment_0", `Cicilan 0% ${N}×`, earliest, z.c, z.mon, z.total, { debtRatio: z.ratio, interest: item.admin_fee_idr }, 2));
+  plans.installment_0 = z.c;
   const rate = item.interest_pct > 0 ? item.interest_pct : 2;
   const d = inst(rate);
   opts.push(mk("installment_interest", `Cicilan berbunga ${String(rate).replace(".", ",")}%/bln ${N}×${item.interest_pct > 0 ? "" : " (contoh kartu kredit/paylater)"}`, earliest, d.c, d.mon, d.total, { debtRatio: d.ratio, interest: d.total - price }, 4));
 
+  plans.installment_interest = d.c;
+
   // E. Menabung paralel: sebagian setoran disisihkan mulai sekarang, tanpa menunggu target
-  const x = item.fund_monthly_idr && item.fund_monthly_idr > 0 ? item.fund_monthly_idr : Math.round(((invest[notBefore] || invest.find((v) => v > 0) || 0) * 0.3) / 50000) * 50000;
+  const x = item.fund_monthly_idr && item.fund_monthly_idr > 0 ? item.fund_monthly_idr : Math.round(((Math.min(...invest.slice(notBefore + 1, notBefore + 7).filter((v) => v > 0), 1e12) % 1e12) * 0.3) / 50000) * 50000;
   if (x > 0) {
     const cE = invest.slice(); let f = 0, buyE: number | null = null;
-    for (let m = notBefore; m < H; m++) { const take = Math.min(x, Math.max(cE[m], 0)); f += take; cE[m] -= take; if (f >= price && m >= tIdx) { cE[m] += f - price; buyE = m; break; } }
-    opts.push(mk("save_parallel", `Menabung ${jt(x)}/bln mulai sekarang`, buyE, cE, x, price, {}, 1));
+    for (let m = notBefore; m < H && buyE == null; m++) { const take = Math.min(x, Math.max(cE[m], 0), price - f); f += take; cE[m] -= take; if (f >= price - 1) buyE = Math.max(m, tIdx); }
+    opts.push(mk("save_parallel", `Menabung ${jt(x)}/bln mulai sekarang`, buyE, cE, x, price, {}, 1, notBefore));
+    plans.save_parallel = cE;
   }
 
   const ranked = opts.slice().sort((p, q) => p.score - q.score);
   const best = ranked[0];
-  return { base_goal_month: at(ctx.start, base), options: opts, recommended: best.code, plan_contrib: best.code === "cash_after_goal" ? cA : null, best, buyA };
+  // Seandainya dibayar hari ini dari aset: ongkosnya terhadap target utama dan dana darurat
+  const c0 = invest.slice(); c0[0] = (c0[0] ?? 0) - price;
+  const g0 = goalMonth(ctx, c0);
+  const today = { goal_month: at(ctx.start, g0), goal_delay_months: !ctx.goal || g0 == null || base == null ? null : g0 - base, touches_emergency: price > ctx.free_liquid_idr };
+  return { base_goal_month: at(ctx.start, base), options: opts, recommended: best.code, plan_contrib: plans[best.code] ?? null, best, today };
 }
 
 /** Rencanakan semua barang berurutan sesuai prioritas: barang berikutnya mulai setelah barang sebelumnya terbeli. */
@@ -233,18 +255,22 @@ export function planPurchases(ctx: PlanContext, items: WishItem[]) {
   const results = open.map((item) => {
     const r = evaluateItem(ctx, item, invest, cursor);
     const best = r.best;
-    if (best.code === "cash_after_goal" && r.plan_contrib && r.buyA != null) { invest = r.plan_contrib; cursor = r.buyA + 1; }
+    // Uang untuk barang ini sudah terpakai; barang berikutnya memakai sisanya mulai bulan yang sama
+    const safe = !best.gates.some((g) => g.status === "risk");
+    if (safe && r.plan_contrib && best.buy_month) { invest = r.plan_contrib; cursor = monthDiff(ctx.start, best.buy_month); }
     const win = priceWindow(item.shop_kind, best.buy_month);
-    return { item, base_goal_month: r.base_goal_month, recommended: r.recommended, options: r.options, verdict: verdict(ctx, item, best),
+    return { item, base_goal_month: r.base_goal_month, recommended: r.recommended, safe: safe && best.buy_month != null, today: r.today, options: r.options, verdict: verdict(ctx, item, best),
       model_guide: MODEL_GUIDE[item.shop_kind] ?? null,
       timing: { ready_month: best.buy_month, window: win, avoid: AVOID[item.shop_kind],
-        advice: !best.buy_month ? null : win ? (win.wait_months === 0 ? `Bulan siap beli (${monthLabel(best.buy_month)}) bertepatan dengan ${win.label.toLowerCase()}.` : `Siap beli ${monthLabel(best.buy_month)}; kalau bisa sabar ${win.wait_months} bulan, incar ${monthLabel(win.month)} (${win.label.toLowerCase()}). Simpan uangnya di RDPU sambil menunggu.`) : null } };
+        advice: !best.buy_month ? null : win ? (win.wait_months === 0 ? `Bulan siap beli (${monthLabel(best.buy_month)}) bertepatan dengan ${lower(win.label)}.` : `Siap beli ${monthLabel(best.buy_month)}; kalau bisa sabar ${win.wait_months} bulan, incar ${monthLabel(win.month)} (${lower(win.label)}). Simpan uangnya di RDPU sambil menunggu.`) : null } };
   });
   return { start: ctx.start, goal: ctx.goal, emergency_months: ctx.emergency_months, items: results, bought: items.filter((i) => i.status === "bought") };
 }
 
 function verdict(ctx: PlanContext, item: WishItem, o: Option): string {
   const when = o.buy_month ? monthLabel(o.buy_month) : "belum terjangkau dalam 6 tahun";
+  const danger = o.gates.filter((g) => g.status === "risk");
+  if (danger.length) return `Jangan beli ${item.name} dulu. ${danger[0].detail}`;
   const risks = o.gates.filter((g) => g.status !== "good").map((g) => g.label.toLowerCase());
   const how = o.code === "cash_after_goal" ? `bayar tunai dari kantong khusus yang diisi setoran investasi${item.after_goal && ctx.goal ? " setelah " + ctx.goal.name + " tercapai" : ""}`
     : o.code === "save_parallel" ? `sisihkan ${jt(o.monthly_idr)} per bulan ke kantong khusus mulai sekarang`
@@ -253,6 +279,7 @@ function verdict(ctx: PlanContext, item: WishItem, o: Option): string {
   return `Beli ${item.name} sekitar ${when}: ${how}.${risks.length ? " Perhatikan: " + risks.join(", ") + "." : " Semua aturan beli sehat terpenuhi."}`;
 }
 const MON = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const lower = (t: string) => (/^(AirPods|MacBook)/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
 export const monthLabel = (m: string) => MON[Number(m.slice(5)) - 1] + " " + m.slice(0, 4);
 
 // ---------- CRUD ----------

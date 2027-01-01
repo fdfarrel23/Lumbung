@@ -310,14 +310,6 @@
   .hero-card .art { position:absolute; right:-6px; bottom:-8px; width:46%; max-width:230px; pointer-events:none; }
   .hero-card .mini { display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; font-size:12px; color:rgba(255,255,255,.78); position:relative; z-index:1; }
   .hero-card .mini b { color:#fff; display:block; font-size:13px; }
-  .qa { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:16px; }
-  .qa button { display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:0; padding:4px 0; font-size:12px; font-weight:600; color:var(--ink); min-height:0; }
-  .qa .ic { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--card); box-shadow:var(--sh); color:var(--brand); transition:transform .2s var(--ease), box-shadow .2s; }
-  .qa .ic svg { width:22px; height:22px; }
-  .qa button:hover .ic { transform:translateY(-3px); box-shadow:var(--sh2); }
-  .qa button:nth-child(1) .ic { background:#e7f5ed; color:#1a8a55; } .qa button:nth-child(2) .ic { background:#eef2ff; color:#4f5bd5; }
-  .qa button:nth-child(3) .ic { background:#f3ecff; color:#7c4ddb; } .qa button:nth-child(4) .ic { background:#e6f4fb; color:#1c86b8; } .qa button:nth-child(5) .ic { background:#fff1e6; color:#d4661a; }
-  @media (prefers-color-scheme: dark) { .qa .ic { background:var(--card) !important; } }
   .mint { background:linear-gradient(165deg,var(--brandsoft) 0%,var(--card) 70%); }
   .legrow { display:grid; grid-template-columns:auto 1fr auto auto; gap:10px; align-items:center; padding:7px 0; font-size:13px; font-variant-numeric:tabular-nums; border-radius:8px; transition:background .15s; }
   .legrow .pc { color:var(--mute); min-width:42px; text-align:right; } .legrow b { min-width:78px; text-align:right; font-weight:600; }
@@ -364,8 +356,7 @@
     main { padding:4px 12px 100px; gap:14px; } .sect { gap:14px; }
     .dash { grid-template-columns:1fr; gap:14px; }
     .hero-card { padding:20px; min-height:0; } .hero-card .amt { font-size:32px; } .hero-card .sub { max-width:70%; } .hero-card .art { width:42%; opacity:.9; }
-    .qa { gap:6px; } .qa .ic { width:48px; height:48px; } .qa button { font-size:11px; }
-    .card { padding:16px; }
+      .card { padding:16px; }
     .pop { right:12px; top:62px; }
     #toast { bottom:96px; }
   }
@@ -795,16 +786,14 @@
   .flab { font-size:12px; color:var(--mute); } .takes { font-size:12.5px; color:var(--mute); margin:-4px 0 12px; } .takes.neg { color:var(--bad); }
   .chk { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--ink); } .chk input { width:20px; height:20px; min-height:0; margin:0; accent-color:var(--brand); flex:none; }
   #dspend { grid-area:spend; } .dsp { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:var(--s5); align-items:center; } .dsp .big2 { font-size:26px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .dsp .envs { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 28px; } .dsp .env { margin:0; width:100%; padding:6px 8px; }
-  .dash { grid-template-areas:"hero alloc goal" "spend spend spend" "flow budget bills" "health health movers"; }
   button.fab { display:none; }
   .setup { display:grid; gap:var(--s3); } .setup .st { display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px; border-radius:14px; background:var(--soft); } .setup .st.ok { opacity:.65; } .setup .n { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-weight:700; background:var(--grainsoft); color:var(--warn); } .setup .ok .n { background:var(--brandsoft); color:var(--good); } .setup b { display:block; }
   #dacc { width:min(560px,94vw); } #dacc h3 { font-size:14px; margin:22px 0 8px; } #dacc hr { border:0; border-top:1px solid var(--line); margin:18px 0 0; } .acr { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:8px 0; font-size:13.5px; } .acr > span:first-child { min-width:0; overflow-wrap:anywhere; }
   .secret { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--grainsoft); border-radius:10px; padding:12px; font-size:14px; overflow-wrap:anywhere; user-select:all; }
   .mlist { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
-  @media (max-width:1180px) { .dash { grid-template-areas:"hero hero" "spend spend" "alloc goal" "flow budget" "bills movers" "health health"; } .dsp { grid-template-columns:1fr auto; } .dsp .envs { grid-column:1 / -1; grid-row:2; } .spst { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:1180px) { .dsp { grid-template-columns:1fr auto; } .dsp .envs { grid-column:1 / -1; grid-row:2; } .spst { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:960px) { .spgrid { grid-template-columns:1fr; } .starter { grid-template-columns:1fr; } .sphero .gran { width:130px; } }
   @media (max-width:720px) {
-    .dash { grid-template-areas:"hero" "spend" "goal" "alloc" "budget" "flow" "bills" "health" "movers"; }
     .dsp .envs { grid-template-columns:1fr; } .dsp { gap:var(--s3); }
     .sphero { grid-template-columns:minmax(0,1fr) 92px; gap:12px; } .sphero .gran { width:104px; grid-column:2; grid-row:1; } .sphero > div { display:contents; } .sphero .hd { grid-column:1; grid-row:1; } .sphero .spst, .sphero .sptip { grid-column:1 / -1; } .sphero .amt { font-size:28px; } .spst { margin-top:0; gap:8px; } .spst b { font-size:15px; }
     .pagebar .pbr { display:none; } button.fab { display:inline-flex; position:fixed; right:16px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:3; border-radius:99px; padding:14px 20px; box-shadow:0 8px 24px rgba(20,50,30,.35); }
@@ -817,7 +806,7 @@
   @media (min-width:1181px) and (max-width:1700px) { .hero-card .art { bottom:auto; top:66px; right:6px; width:30%; opacity:.55; } }
   #spbody .sec-head { flex-wrap:nowrap; align-items:flex-start; }
   .dsp .env .hint { display:none; } .dsp .env .r1 b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; } .dsp .env .r2 span { white-space:nowrap; }
-  .dash.new { grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "spend"; } .dash.new > .card:not(#dspend) { display:none; }
+  .dash.new { grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "spend"; } .dash.new > .card:not(#dspend):not(#nwhero) { display:none; }
   @media (max-width:720px) { #dentry, #dacc { width:100vw; } }
   /* Budgeting: angka kunci, pembagian gaji, laju belanja, kategori */
   .sprow { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--s5); } .sprow > .card { min-width:0; }
@@ -886,6 +875,38 @@
   @media (max-width:960px) { .scen, .tiers { grid-template-columns:minmax(0,1fr); } } @media (max-width:1700px) { body.docked .scen, body.docked .tiers { grid-template-columns:minmax(0,1fr); } }
   @media (max-width:720px) { .rhero .v { font-size:32px; } .plist { grid-template-columns:minmax(0,1fr); } .toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .toolbar > div:first-child { grid-column:1 / -1; }
     details:not(.bgrp):not(.psmall) > summary::before { content:"▸"; margin-right:8px; } details:not(.bgrp):not(.psmall)[open] > summary::before { content:"▾"; } details.psmall > summary { display:block; } .scard.hcard { grid-template-columns:minmax(0,1fr) auto; } .scard.hcard > div { grid-column:1 / -1 !important; grid-row:auto !important; text-align:left !important; } }
+  /* Wishlist */
+  .wbar2 { display:flex; justify-content:space-between; align-items:center; gap:12px; } .wbar2 h2 { margin:0; font-size:17px; }
+  .wcards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s5); } .wcards .witem { display:flex; flex-direction:column; min-width:0; } .wcards .wbody { display:grid; gap:var(--s5); flex:1; align-content:start; } .wcards .wbody > div { min-width:0; } .wcards .witem:last-child:nth-child(odd) { grid-column:1 / -1; } .wcards .witem:last-child:nth-child(odd) .wbody { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #wlist > .card { margin-top:var(--s5); } #wlist > .card:first-child { margin-top:0; }
+  .wbig { font-size:20px !important; letter-spacing:-.01em; margin:2px 0 !important; font-variant-numeric:tabular-nums; }
+  .wchk { list-style:none; margin:var(--s4) 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; font-size:13px; } .wchk li { display:flex; gap:8px; align-items:flex-start; } .wchk i { font-style:normal; font-weight:700; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; flex:none; background:var(--brandsoft); color:var(--good); } .wchk .watch i { background:var(--warnbg); color:var(--warn); } .wchk .risk i { background:color-mix(in srgb,var(--bad) 14%,var(--card)); color:var(--bad); } .wchk .watch, .wchk .risk { grid-column:1 / -1; } .wchk small { display:block; color:var(--mute); line-height:1.5; }
+  .witem .callout { margin-top:var(--s4); } .wafter { margin:10px 0 0; }
+  .wtab { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; } .wtab th { text-align:right; font-weight:500; color:var(--mute); padding:6px 8px; font-size:12px; border-bottom:1px solid var(--line); } .wtab td { text-align:right; padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap; vertical-align:top; } .wtab th:first-child, .wtab td:first-child { text-align:left; white-space:normal; } .wtab tr:last-child td { border-bottom:0; } .wtab small { display:block; color:var(--mute); } .wtab small.pos { color:var(--good); } .wtab tr.rec td { background:var(--brandsoft); } .wtab tr.rec td:first-child { border-radius:10px 0 0 10px; } .wtab tr.rec td:last-child { border-radius:0 10px 10px 0; } .wtab td.pos { color:var(--good); } .wtab td.neg { color:var(--bad); }
+  .wtips { margin-top:10px; font-size:13px; } .wtips p { margin:6px 0; line-height:1.55; } .wtips ul { margin:4px 0 0; padding-left:18px; color:var(--mute); line-height:1.5; }
+  .rules li { background:var(--card); } .wbar2 button { flex:none; width:auto !important; } .wact { display:flex; gap:8px; justify-content:flex-end; margin-top:var(--s4); } .wact button { font-size:13px; }
+  .wsteps { list-style:none; margin:0; padding:0; } .wsteps li { display:grid; grid-template-columns:74px 14px minmax(0,1fr); gap:0 12px; font-size:13.5px; position:relative; padding-bottom:14px; } .wsteps li:last-child { padding-bottom:0; } .wsteps .wm { color:var(--mute); font-size:12.5px; line-height:20px; font-variant-numeric:tabular-nums; } .wsteps i { width:12px; height:12px; border-radius:50%; border:3px solid var(--mute); background:var(--card); margin-top:4px; position:relative; z-index:1; box-sizing:border-box; } .wsteps li:not(:last-child)::before { content:""; position:absolute; left:91px; top:12px; bottom:-6px; width:2px; background:var(--line); } .wsteps .gl i { border-color:var(--brand); } .wsteps .buy i { border-color:var(--gold); background:var(--gold); } .wsteps b { line-height:20px; } .wsteps small { display:block; color:var(--mute); line-height:1.5; }
+  @media (max-width:1100px) { .wcards, .wcards .witem:last-child:nth-child(odd) .wbody { grid-template-columns:minmax(0,1fr); } } @media (max-width:1700px) { body.docked .wcards, body.docked .wcards .witem:last-child:nth-child(odd) .wbody { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:720px) { .wcards { gap:var(--s4); } .wact button { flex:1; } .wtab th:nth-child(3), .wtab td:nth-child(3) { display:none; } .wtab td, .wtab th { padding-left:4px; padding-right:4px; } .wtab td:last-child { white-space:normal; } } @media (max-width:480px) { .wtab { table-layout:fixed; font-size:12px; } .wtab th:nth-child(2) { width:58px; } .wtab th:nth-child(4) { width:84px; } .wtab th:nth-child(5) { width:72px; } .wtab th, .wtab td { padding-left:2px; padding-right:2px; } .wtab tr.rec td:first-child { padding-left:6px; } .wtab tr.rec td:last-child { padding-right:6px; } }
+  /* Dashboard: uang yang bisa dipakai dan yang perlu dikerjakan lebih dulu, analisis belakangan */
+  .dash { grid-template-columns:repeat(12,minmax(0,1fr)); grid-template-areas:none; align-items:stretch; } .dash > * { grid-area:auto !important; grid-column:span 4 !important; min-width:0; } .dash > #nwhero { grid-column:span 5 !important; } .dash > #dspend { grid-column:span 7 !important; } .dash > #dhealth { grid-column:1 / -1 !important; }
+  @media (min-width:1181px) { body:not(.docked) .dash:not(.new):has(#dspend[hidden]) > #nwhero { grid-column:span 8 !important; } body:not(.docked) .dash:not(.new):has(#dspend[hidden]) > #dalloc, body:not(.docked) .dash:not(.new):has(#dspend[hidden]) > #dmovers { grid-column:span 6 !important; } }
+  .dash.new { grid-template-columns:minmax(0,1fr); } .dash.new > * { grid-column:auto !important; }
+  .dash .sec-head, .witem .sec-head { flex-wrap:nowrap; align-items:flex-start; } .dash .sec-head > div:first-child { min-width:0; } .dash .sec-head .viewall, .dash .sec-head .chip { flex:none; white-space:nowrap; }
+  .hero-card .sub:empty { display:none; } .hero-card .sub:empty + .lbl { margin-top:14px; }
+  .hminis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; font-size:12px; color:rgba(255,255,255,.8); } .hminis b { display:block; color:#fff; font-size:14px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .sph { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--s5); align-items:center; } .sph .big2 { font-size:32px; font-weight:700; letter-spacing:-.03em; line-height:1.15; font-variant-numeric:tabular-nums; } .pace2 { background:var(--soft); border-radius:14px; padding:12px 14px; font-size:13px; } .pace2 > div:first-child { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; } .pace2 .pb2 { position:relative; height:10px; border-radius:99px; background:var(--line); margin:10px 0 6px; } .pace2 .pb2 i { position:absolute; inset:0 auto 0 0; border-radius:99px; background:var(--brand2); } .pace2 .pb2 i.w { background:var(--gold); } .pace2 .pb2 i.r { background:var(--bad); } .pace2 .pb2 s { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); }
+  #dspend { justify-content:space-between; gap:var(--s4); } #dspend .sec-head { margin-bottom:0; } #dspend .envs { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; } #dspend .env { padding-left:0; padding-right:0; margin:0; width:100%; } #dspend .env .hint { display:none; } #dspend .env .r1 b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .nx { display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px; font-variant-numeric:tabular-nums; } .nx:last-child { border:0; } .nx .d { color:var(--mute); font-size:12px; } .nx .n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .nx .link { display:block; margin-left:auto; font-size:12px; padding:0; min-height:0; }
+  .alr { display:grid; grid-template-columns:minmax(0,1fr) auto 92px; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px; font-variant-numeric:tabular-nums; align-items:center; } .alr:last-child { border:0; } .alr .tg { text-align:right; font-size:12px; color:var(--mute); } .alr .tg.warnt { color:var(--warn); }
+  #health { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:var(--s3); } .hc2 { background:var(--soft); border-radius:14px; padding:12px 14px; font-size:12px; color:var(--mute); display:grid; gap:2px; align-content:start; } .hc2 b { font-size:18px; color:var(--ink); letter-spacing:-.01em; font-variant-numeric:tabular-nums; } .hc2 .l { display:flex; justify-content:space-between; gap:6px; } .hc2 .l i { font-style:normal; font-weight:700; color:var(--good); } .hc2.watch .l i { color:var(--warn); } .hc2.risk .l i { color:var(--bad); } .hc2 .meter { margin:6px 0 4px; }
+  .mvr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:8px 0; font-size:13px; cursor:pointer; font-variant-numeric:tabular-nums; align-items:center; } .mvr > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mvr .meter { margin:0; height:6px; } .mvr small { font-size:11.5px; text-align:right; min-width:52px; }
+  .todo.dn { border-top:1px solid var(--line); } .todo.dn > div { border:0; padding:7px 0; font-size:13px; } .todo.dn > div:first-child { padding-top:12px; }
+  #insights .todo > div { padding:9px 0; } .todo .ic.hot { background:color-mix(in srgb,var(--bad) 14%,var(--card)); color:var(--bad); }
+  @media (max-width:1180px) { .dash:not(.new) { grid-template-columns:repeat(2,minmax(0,1fr)); } .dash:not(.new) > * { grid-column:auto !important; } .dash:not(.new) > #nwhero, .dash:not(.new) > #dspend, .dash:not(.new) > #dhealth { grid-column:1 / -1 !important; } #health { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:1700px) { body.docked .dash:not(.new) { grid-template-columns:repeat(2,minmax(0,1fr)); } body.docked .dash:not(.new) > * { grid-column:auto !important; } body.docked .dash:not(.new) > #nwhero, body.docked .dash:not(.new) > #dspend, body.docked .dash:not(.new) > #dhealth { grid-column:1 / -1 !important; } body.docked #health { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:1400px) { body.docked .dash:not(.new) { grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:720px) { .dash:not(.new) { grid-template-columns:minmax(0,1fr); } #health { grid-template-columns:repeat(2,minmax(0,1fr)); } .sph { grid-template-columns:minmax(0,1fr); gap:var(--s3); } #dspend .envs { grid-template-columns:minmax(0,1fr); } .hminis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   /* Catat cepat: ada di bilah atas, jadi selalu terlihat walau halaman digulir */
   .quick { display:none; gap:var(--s2); margin-right:var(--s2); } .quick button { height:42px; white-space:nowrap; }
   @media (min-width:1180px) { .quick { display:flex; } }
@@ -899,10 +920,8 @@
   body.docked .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); } body.docked .split, body.docked .split2 { grid-template-columns:minmax(0,1fr); }
   @media (max-width:1700px) {
     body.docked .spgrid { grid-template-columns:minmax(0,1fr); } body.docked .spst { grid-template-columns:repeat(2,minmax(0,1fr)); } body.docked .sphero .gran { width:130px; }
-    body.docked .dash:not(.new) { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"hero hero" "spend spend" "alloc goal" "flow budget" "bills movers" "health health"; }
-    body.docked .dsp { grid-template-columns:1fr auto; } body.docked .dsp .envs { grid-column:1 / -1; grid-row:2; }
   }
-  @media (max-width:1400px) { body.docked .dash:not(.new) { grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "spend" "goal" "alloc" "budget" "flow" "bills" "health" "movers"; } }
+  @media (max-width:1400px) { }
   .newver { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 18px; border-radius:99px; background:var(--ink); color:var(--bg); font-size:13.5px; box-shadow:0 8px 28px rgba(0,0,0,.28); white-space:nowrap; } .newver[hidden] { display:none; }
   @media (max-width:720px) { .newver { bottom:calc(150px + env(safe-area-inset-bottom)); } }
 </style>
@@ -957,22 +976,15 @@
   <section id="ringkasan" class="sect" aria-label="Dashboard">
     <div class="card" id="setup" hidden></div>
     <div class="dash">
-      <div class="c-hero"><div class="card hero-card" id="nwhero"><div class="skeleton" style="opacity:.25"></div></div>
-        <div class="qa" id="qa">
-          <button data-newentry><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Catat</button>
-          <button data-qa="asset"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Aset baru</button>
-          <button data-qa="budget"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2M9 13l2 2 4-4"/></svg></span>Gajian</button>
-          <button data-qa="target"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span>Alokasi</button>
-          <button data-qa="goal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span>Goal</button>
-        </div></div>
+      <div class="card hero-card" id="nwhero"><div class="skeleton" style="opacity:.25"></div></div>
       <div class="card" id="dspend" hidden></div>
-      <div class="card lift" id="dalloc"><div class="skeleton"></div></div>
-      <div class="card mint lift" id="goalhero"><div class="skeleton"></div></div>
-      <div class="card lift" id="dflow"><div class="sec-head"><h2>Tabungan &amp; investasi per bulan</h2><button class="viewall" data-go="anggaran">Lihat anggaran</button></div><div class="kpis2" id="dflows"></div><div id="dflowc"></div></div>
-      <div class="card lift" id="dbudget"><div class="skeleton"></div></div>
-      <div class="card lift" id="dbills"><div class="skeleton"></div></div>
-      <div class="card" id="dhealth"><div class="sec-head"><h2>Kesehatan keuangan</h2><span id="hscore"></span></div><div id="health" class="hgrid"></div><p class="small mute" id="hnote"></p></div>
-      <div class="card lift" id="dmovers"><div class="skeleton"></div></div>
+      <div class="card" id="dtodo"><div class="skeleton"></div></div>
+      <div class="card" id="dbills"><div class="skeleton"></div></div>
+      <div class="card mint" id="goalhero"><div class="skeleton"></div></div>
+      <div class="card" id="dflow"><div class="sec-head"><div><h2>Tabungan &amp; investasi</h2><p class="small mute" id="dflows" style="margin:2px 0 0"></p></div><button class="viewall" data-go="anggaran">Anggaran</button></div><div id="dflowc"></div></div>
+      <div class="card" id="dalloc"><div class="skeleton"></div></div>
+      <div class="card" id="dmovers"><div class="skeleton"></div></div>
+      <div class="card" id="dhealth"><div class="sec-head"><h2>Kesehatan keuangan</h2><span id="hscore"></span></div><div id="health"></div></div>
     </div>
   </section>
 
@@ -1106,11 +1118,13 @@
     <p class="small mute" id="rnote"></p>
   </section>
   <section id="wishlist" class="sect" aria-label="Wishlist">
-    <div class="card wrules">
-      <div class="sec-head"><div><h2>Beli dengan sehat</h2><p class="small mute" style="margin:2px 0 0">Setiap barang dicek dengan 5 aturan, dibandingkan cara bayarnya, lalu dicocokkan dengan waktu harga biasanya turun.</p></div><button class="primary" id="addwish">+ Tambah barang</button></div>
-      <ol class="rules" id="wrules"></ol>
+    <div class="sprow" id="wtop" hidden>
+      <div class="card rhero" id="whero"></div>
+      <div class="card"><div class="sec-head"><div><h2>Urutan langkah</h2><p class="small mute" style="margin:2px 0 0">Digabung untuk semua barang.</p></div></div><ol class="wsteps" id="wsteps"></ol></div>
     </div>
+    <div class="wbar2" id="wbar2"><h2>Barang</h2><button class="primary" id="addwish">+ Tambah barang</button></div>
     <div id="wlist"></div>
+    <details id="wrulecard"><summary>5 aturan beli sehat yang dipakai di sini</summary><ol class="rules" id="wrules" style="margin-top:12px"></ol></details>
     <p class="small mute" id="wnote"></p>
   </section>
 </main>
@@ -1647,8 +1661,9 @@ function hmeter(c) {
 function drawFlow() {
   const plan = (window._dash || {}).plan;
   if (plan) {
-    { const v = plan.months.map((m) => m.saving + m.invest), inc12 = plan.months.reduce((x, m) => x + m.income, 0), sum = v.reduce((x, q) => x + q, 0);
-      $("dflows").innerHTML = `<div><span class="small mute">Total 12 bulan</span><b>${esc(hideMoney ? "••••" : short(sum))}</b></div><div><span class="small mute">Rata-rata/bln</span><b>${esc(hideMoney ? "••••" : short(sum / v.length))}</b></div><div><span class="small mute">Rasio menabung</span><b class="pos">${inc12 ? (sum / inc12 * 100).toFixed(0) + "%" : "-"}</b></div>`; }
+    { const v = plan.months.map((m) => m.saving + m.invest), inc12 = plan.months.reduce((x, m) => x + m.income, 0), sum = v.reduce((x, q) => x + q, 0), m0 = plan.months[0];
+      $("dflows").innerHTML = `${PD > 1 ? "Periode" : "Bulan"} ini <b style="color:var(--ink)">${m0.income ? ((m0.saving + m0.invest) / m0.income * 100).toFixed(0) + "%" : "-"}</b> dari pemasukan, rata-rata setahun <b style="color:var(--ink)">${inc12 ? (sum / inc12 * 100).toFixed(0) + "%" : "-"}</b>.`; }
+    if (!plan.months.some((m) => m.income || m.saving + m.invest)) { $("dflows").textContent = "Rencana 12 bulan dari Anggaran."; $("dflowc").innerHTML = '<div class="empty"><b>Belum ada rencana</b>Muncul setelah gaji dan pos tabungan diisi di Anggaran.</div>'; return; }
     const el = $("dflowc"); const avail = el.clientHeight; el.innerHTML = ""; const W = Math.max(el.clientWidth || 560, 280), H = Math.max(Math.min(avail || 230, 520), 210), P = { l: 40, r: 6, t: 30, b: 22 };
     const vals = plan.months.map((m) => m.saving + m.invest), tk = niceTicks(0, Math.max(...vals, 1), 3), mx = tk[tk.length - 1];
     const bw = (W - P.l - P.r) / vals.length, y = (v) => P.t + (1 - v / mx) * (H - P.t - P.b), cur = plan.months[0].month;
@@ -1685,10 +1700,10 @@ function renderDash() {
     const st = hl ? (hl.score >= 75 ? "Sehat" : hl.score >= 50 ? "Cukup" : "Perlu perhatian") : "";
     $("nwhero").innerHTML = `<div class="top"><p class="hi">${greet()}, <span class="nm">${esc((ME.display_name || "").split(" ")[0])}</span></p>
       ${known ? `<span class="pill" data-tip="${esc(`<b>Skor kesehatan ${hl.score}/100</b><div class="small mute">Dari 6 cek: dana darurat, rasio menabung, cicilan, konsentrasi, saham AS, likuiditas.</div>`)}">${hl.score >= 75 ? "✓" : "!"} ${st} · ${hl.score}</span>` : ""}</div>
-      <p class="sub">${!known ? "Isi beberapa data dulu, lalu ringkasannya muncul di sini." : hl.score >= 75 ? "Keuanganmu di jalur yang baik. Ini ringkasan hari ini." : "Ada beberapa hal yang perlu kamu cek hari ini."}</p>
+      <p class="sub">${!known ? "Isi beberapa data dulu, lalu ringkasannya muncul di sini." : ""}</p>
       <div class="lbl">Kekayaan bersih <button id="eye" aria-label="${hideMoney ? "Tampilkan" : "Sembunyikan"} nominal" title="${hideMoney ? "Tampilkan" : "Sembunyikan"} nominal">${hideMoney ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.3 3.8M6.5 7.6A17 17 0 0 0 2 12s4 6 10 6a9.8 9.8 0 0 0 4.2-.9"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button></div>
       <div class="amt" id="heroamt">${esc(money(nw.net_worth_idr))}</div>
-      ${chg != null && hist.length > 1 ? `<div class="chg"><b>${chg >= 0 ? "↑" : "↓"} ${pct(chg).replace("+", "")}</b> aset likuid vs ${esc(new Date(old.date).toLocaleDateString("id-ID", { day: "numeric", month: "short" }))}${spark(hist.map((h) => h.total_value_idr))}</div>` : `<div class="chg">Riwayat harian sedang dikumpulkan</div>`}
+      ${chg != null && hist.length > 1 ? `<div class="chg"><b>${chg >= 0 ? "↑" : "↓"} ${esc(hideMoney ? "••" : "Rp" + short(Math.abs(pf.total_value_idr - old.total_value_idr)))}</b> aset likuid sejak ${esc(new Date(old.date).toLocaleDateString("id-ID", { day: "numeric", month: "short" }))}, termasuk setoran${spark(hist.map((h) => h.total_value_idr))}</div>` : `<div class="chg">Riwayat harian sedang dikumpulkan</div>`}
       <div class="mini"><div>Aset likuid<b>${esc(money(nw.liquid_idr))}</b></div><div>Aset tetap<b>${esc(money(nw.fixed_assets_idr))}</b></div><div>Utang<b>${nw.liabilities_idr ? "−" + esc(money(nw.liabilities_idr)) : "Rp0"}</b></div></div>
       <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><path d="M0 150c60-16 150-18 220-6v26H0z" fill="#123421" opacity=".55"/><path d="M84 122v28M168 122v28" stroke="#d99a1c" stroke-width="8" stroke-linecap="round"/><path d="M66 74h120l-11 52H77z" fill="#fff8e6"/><path d="M116 126V98a10 10 0 0 1 20 0v28z" fill="#1f5135"/><path d="M76 92h28M148 92h28M79 108h25M148 108h25" stroke="#e6d9b4" stroke-width="3"/><path d="M36 74C66 62 98 40 126 8c28 32 60 54 90 66l-14 9H50z" fill="#f2c14e"/><path d="M50 83h152" stroke="#b97f12" stroke-width="3.5" stroke-linecap="round"/><path d="M126 8c-10 26-26 50-48 74M126 8c10 26 26 50 48 74M126 8v74" stroke="#d99a1c" stroke-width="2.6" fill="none"/><path d="M28 156c0-26 4-48 16-66" stroke="#9cc98f" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#f2c14e"><ellipse cx="47" cy="86" rx="8" ry="3.8" transform="rotate(-50 47 86)"/><ellipse cx="36" cy="94" rx="8" ry="3.8" transform="rotate(-78 36 94)"/><ellipse cx="47" cy="100" rx="8" ry="3.8" transform="rotate(-18 47 100)"/><ellipse cx="31" cy="108" rx="8" ry="3.8" transform="rotate(-84 31 108)"/><ellipse cx="42" cy="114" rx="8" ry="3.8" transform="rotate(-16 42 114)"/></g></svg>`;
     if (!hideMoney) countUp($("heroamt"), nw.net_worth_idr, idr, 1100);
@@ -1700,16 +1715,13 @@ function renderDash() {
     const tot = pf.total_value_idr || 1;
     const al = ins.allocation.filter((x) => x.value_idr > 0).sort((x, y) => y.value_idr - x.value_idr);
     const top = al[0], lim = (x) => x.target_pct ?? 40;
-    const over = top && top.value_idr / tot * 100 > lim(top);
-    $("dalloc").innerHTML = `<div class="sec-head"><h2>Alokasi aset</h2><button class="viewall" data-go="portofolio">Lihat semua</button></div>
-      <div class="atot"><div><span class="small mute">Total aset likuid</span><b>${esc(money(tot))}</b></div>
-        ${over ? `<span class="chip watch" data-tip="${esc(`<b>Konsentrasi tinggi</b><div class="small">${esc(TYPE[top.type])} ${pc1(top.value_idr / tot * 100)} dari aset likuid. Pedoman: satu kelas aset maksimal ${lim(top)}%.</div>`)}">! ${esc(TYPE[top.type])} di atas ${lim(top)}%</span>` : `<span class="chip good">✓ Tersebar</span>`}</div>
+    const over = top && top.value_idr / tot * 100 > lim(top) && !(top.type === "cash" && top.target_pct == null);
+    const hasT = al.some((x) => x.target_pct != null);
+    $("dalloc").innerHTML = `<div class="sec-head"><div><h2>Alokasi aset</h2><p class="small mute" style="margin:2px 0 0">${over ? `${esc(TYPE[top.type])} terlalu besar. Arahkan setoran baru ke yang lain.` : "Sebaran asetmu sehat."}</p></div><button class="viewall" data-go="portofolio">Portofolio</button></div>
       <div class="stack100" role="img" aria-label="Komposisi aset likuid">${al.map((x) => `<span data-k="${x.type}" style="flex:${x.value_idr};background:${COLOR[x.type]}" data-tip="${esc(`<b>${esc(TYPE[x.type])}</b>` + tipRow(COLOR[x.type], "Nilai", money(x.value_idr)) + tipRow(COLOR[x.type], "Porsi", pc1(x.value_idr / tot * 100)))}"></span>`).join("")}</div>
-      <div class="abars">${al.map((x) => { const pv = x.value_idr / tot * 100, n = pf.positions.filter((q) => q.type === x.type);
-        return `<div class="abar" data-k="${x.type}" data-tip="${esc(`<b>${esc(TYPE[x.type])}</b>` + tipRow(COLOR[x.type], "Nilai", money(x.value_idr)) + tipRow(COLOR[x.type], "Porsi", pc1(pv)) + `<div class="small mute">${esc(n.map((q) => q.symbol).slice(0, 6).join(", "))}${n.length > 6 ? " +" + (n.length - 6) : ""}</div>`)}">
-          <div class="abh"><span><i class="dot" style="background:${COLOR[x.type]}"></i>${esc(TYPE[x.type])} <span class="small mute">${n.length} posisi</span></span><span><b>${esc(hideMoney ? "••••" : short(x.value_idr))}</b><span class="pc ${pv > lim(x) ? "neg" : ""}">${pc1(pv)}</span></span></div>
-          <div class="meter"><i style="width:${pv}%;background:${COLOR[x.type]}"></i><s style="left:${lim(x)}%"></s></div></div>`; }).join("")}</div>
-      <p class="small mute afoot">Garis tipis = batas ${al.some((x) => x.target_pct != null) ? "target alokasi" : "40% per kelas aset"}. Arahkan setoran baru ke kelas yang masih di bawah batas.</p>`;
+      <div>${al.map((x) => { const pv = x.value_idr / tot * 100, dr = x.target_pct != null ? pv - x.target_pct : null;
+        return `<div class="alr" data-k="${x.type}"><span><i class="dot" style="background:${COLOR[x.type]}"></i> ${esc(TYPE[x.type])} <span class="mute small">${esc(hideMoney ? "" : short(x.value_idr))}</span></span><b>${pv.toFixed(0)}%</b><span class="tg ${dr != null && Math.abs(dr) >= 5 ? "warnt" : ""}">${dr == null ? (hasT ? "tanpa target" : "") : `target ${x.target_pct}%`}</span></div>`; }).join("")}</div>${(() => { const A = window._adv?.alloc, L = A && A.next_contribution_idr ? A.classes.filter((c) => c.next_suggested_idr > 0).sort((a, b) => b.next_suggested_idr - a.next_suggested_idr) : [];
+        return L.length ? `<div class="callout afoot" style="margin-top:auto"><span><b>Setoran ${esc(bLabel(A.month))}, ${esc(hideMoney ? "••" : "Rp" + short(A.next_contribution_idr))}:</b> ${L.map((c) => `${esc(TYPE[c.type])} ${esc(hideMoney ? "••" : short(c.next_suggested_idr))}`).join(", ")}.</span></div>` : ""; })()}`;
     const card = $("dalloc");
     card.onpointerover = (e) => { const r = e.target.closest("[data-k]"); card.querySelectorAll("[data-k]").forEach((el) => el.classList.toggle("dim", !!r && el.dataset.k !== r.dataset.k)); };
     card.onpointerleave = () => card.querySelectorAll("[data-k]").forEach((el) => el.classList.remove("dim"));
@@ -1723,8 +1735,8 @@ function renderDash() {
     $("goalhero").innerHTML = `<div class="sec-head"><h2>Target utama</h2><span class="chip ${stc}">${stc === "good" ? "✓ Sesuai jadwal" : stc === "watch" ? "! Sedikit terlambat" : "! Perlu dikejar"}</span></div>
       <div class="goalwrap">${ring(g.progress_pct, "var(--brand)", 100, 11, "terkumpul")}
         <div style="flex:1;min-width:0"><b style="display:block;margin-bottom:6px">${esc(g.name)}</b>
-          <div class="kv"><span class="mute">Terkumpul</span><span>${esc(money(g.current_total_idr))}</span></div>
-          <div class="kv"><span class="mute">Kurang</span><span><b>${esc(money(Math.max(g.target_amount_idr - g.current_total_idr, 0)))}</b></span></div>
+          <div class="kv"><span class="mute">Terkumpul</span><span>${esc(hideMoney ? "••••" : short(g.current_total_idr))}</span></div>
+          <div class="kv"><span class="mute">Kurang</span><span><b>${esc(hideMoney ? "••••" : short(Math.max(g.target_amount_idr - g.current_total_idr, 0)))}</b></span></div>
           <div class="kv"><span class="mute">Rencana</span><span>${esc(ymLabel(g.target_date.slice(0, 7)))}</span></div>
           <div class="kv"><span class="mute">Perkiraan</span><span><b>${esc(ymLabel(hit && hit.base))}</b></span></div></div></div>
       <div class="mile"><div class="meter"><i style="width:${Math.min(g.progress_pct, 100)}%;background:var(--brand)"></i>${[25, 50, 75].map((t) => `<s style="left:${t}%"></s>`).join("")}</div>
@@ -1732,57 +1744,87 @@ function renderDash() {
       ${g.required_monthly_idr != null ? `<div class="kpis2"><div><span class="small mute">Butuh per bulan</span><b>${esc(hideMoney ? "••••" : short(g.required_monthly_idr))}</b></div>
         <div><span class="small mute">Rencana setoran</span><b class="${g.monthly_contribution_idr >= g.required_monthly_idr ? "pos" : ""}">${esc(hideMoney ? "••••" : short(g.monthly_contribution_idr))}</b></div>
         <div><span class="small mute">Sisa waktu</span><b>${g.months_left > 0 ? esc(g.months_left) + " bln" : "-"}</b></div></div>` : ""}
-      <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Rentang perkiraan ${esc(ymLabel(hit && hit.optimistic))} – ${esc(ymLabel(hit && hit.pessimistic))}. Dihitung dari aset likuid saja.</span></div>`;
+`;
     $("promobar").style.width = Math.min(g.progress_pct, 100) + "%";
     $("promotxt").textContent = `${g.progress_pct.toFixed(0)}% menuju ${short(g.target_amount_idr)}.`;
   } else $("goalhero").innerHTML = `<h2>Target utama</h2><div class="empty"><b>Belum ada tujuan</b>Tentukan satu tujuan, misalnya dana darurat.<br><button class="link" data-go="rencana">Buat tujuan</button></div>`;
   drawFlow();
-  // Progres anggaran bulan ini
-  if (bud && !hasBud) for (const [id, t] of [["dbudget", "Progres anggaran"], ["dbills", "Tagihan " + perNow()]]) $(id).innerHTML = `<h2>${t}</h2><div class="empty"><b>Belum ada anggaran</b>Bagi pemasukanmu ke budget dulu.<br><button class="link" data-go="budgeting">Atur budget</button></div>`;
-  if (hasBud) {
-    const pr = bud.progress, p = pr.steps_total ? pr.steps_done / pr.steps_total * 100 : 0, inc = bud.income || 1;
-    const grp = []; for (const i of bud.items) { if (i.kind === "income") continue; const k = i.grp || KIND[i.kind]; let G = grp.find((x) => x.k === k); if (!G) grp.push(G = { k, kind: i.kind, v: 0 }); G.v += i.amount_idr; }
-    const GC = { "Kebutuhan": "#c9772f", "Keinginan": "#8f6bc4", "Kewajiban": "#ef6b5b", "Hidup bulanan": "#efa419", "Tabungan": "#f5c451", "Investasi": "var(--brand2)", "Dana pribadi": "#9aa8a0" };
-    $("dbudget").innerHTML = `<div class="sec-head"><h2>Progres anggaran</h2><button class="viewall" data-go="anggaran">Buka</button></div>
-      <div class="bphead">${ring(p, "var(--brand2)", 76, 12)}<div><b>${pr.steps_done} dari ${pr.steps_total} pos dijalankan</b><span class="small mute">${esc(money(pr.realized_idr))} sudah dipindahkan · sisa ${esc(money(pr.remaining_idr))}</span></div></div>
-      <div class="abars">${grp.map((G) => { const pv = G.v / inc * 100; return `<div class="abar" data-tip="${esc(`<b>${esc(G.k)}</b>` + tipRow(GC[G.k] || KCOL[G.kind], "Nominal", money(G.v)) + tipRow(GC[G.k] || KCOL[G.kind], "Dari pemasukan", pc1(pv)))}">
-        <div class="abh"><span><i class="dot" style="background:${GC[G.k] || KCOL[G.kind]}"></i>${esc(G.k)}</span><span><b>${esc(hideMoney ? "••••" : short(G.v))}</b><span class="pc">${pv.toFixed(0)}%</span></span></div>
-        <div class="meter"><i style="width:${Math.min(pv, 100)}%;background:${GC[G.k] || KCOL[G.kind]}"></i></div></div>`; }).join("")}</div>
-      <div class="note afoot2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
-        <span>${pr.steps_done === pr.steps_total && pr.steps_total ? `Semua pos ${perNow()} sudah dijalankan. Mantap!` : `Rasio menabung ${bud.savings_rate_pct == null ? "-" : bud.savings_rate_pct.toFixed(0) + "%"}${bud.savings_rate_pct >= 20 ? ", di atas pedoman 20%." : "."} Lanjutkan pos yang belum dicentang.`}</span></div>`;
-    // Tagihan saja (kos, cicilan, langganan). Belanja seperti makan ada di Budgeting
-    const exp = bud.items.filter((i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0), amt = (i) => i.amount_idr;
-    const isPaid = (i) => i.done || (i.recorded_idr ?? 0) >= i.amount_idr * .995;
-    const big = (a, b) => b.amount_idr - a.amount_idr, unpaid = exp.filter((i) => !isPaid(i)).sort(big), paid = exp.filter(isPaid).sort(big);
-    const tot = exp.reduce((x, i) => x + amt(i), 0), left = unpaid.reduce((x, i) => x + Math.max(0, amt(i) - (i.recorded_idr ?? 0)), 0);
-    const li = (i, side) => `<div class="li"><span class="lg" style="background:${logoC(i.name)}">${esc(initials(i.name))}</span><div class="t"><b>${esc(i.name)}</b><span>${esc(i.grp || "Tagihan")}</span></div><div class="a"><b>${esc(money(i.amount_idr))}</b>${side}</div></div>`;
-    const nx = window._nextBills, nb = nx && nx.month === bShift(bud.month, 1) ? nx : null;
-    if (exp.length && !unpaid.length && !nb) api("/budget?month=" + bShift(bud.month, 1)).then((b) => { window._nextBills = { month: b.month, start: b.period.start, items: b.items.filter((i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0).sort(big) }; renderDash(); }).catch(() => {});
-    const rows = unpaid.length ? [...unpaid, ...paid] : nb ? nb.items : [];
-    $("dbills").innerHTML = `<div class="sec-head"><h2>Tagihan ${perNow()}</h2><button class="viewall" data-go="budgeting">Lihat semua</button></div>` + (!exp.length ? `<div class="empty"><b>Tidak ada tagihan</b>Cicilan, kos, atau langganan muncul di sini.</div>` : `
-      <div class="atot"><div><span class="small mute">${unpaid.length ? "Belum dibayar" : "Sudah dibayar"}</span><b>${esc(money(unpaid.length ? left : tot))}</b></div><span class="chip ${unpaid.length ? "watch" : "good"}" style="white-space:nowrap">${unpaid.length ? `${paid.length} dari ${exp.length} lunas` : "✓ Semua lunas"}</span></div>
-      <div class="meter" style="margin:0 0 var(--s3)"><i style="width:${tot ? (tot - left) / tot * 100 : 0}%;background:var(--brand2)"></i></div>
-      ${!unpaid.length && nb ? `<div class="bnext"><b>Berikutnya, mulai ${esc(dShort(nb.start))}</b><span>${nb.items.length ? esc(money(nb.items.reduce((x, i) => x + i.amount_idr, 0))) : "belum ada"}</span></div>` : ""}
-      <div class="lst">${rows.slice(0, 5).map((i) => li(i, unpaid.length ? isPaid(i) ? '<span class="pos">✓ lunas</span>' : `<button type="button" class="link" data-billdone="${i.id}" style="font-size:12px;padding:0;min-height:0">Tandai dibayar</button>` : "")).join("")}</div>
-      ${rows.length > 5 ? `<button class="viewall afoot" data-go="${unpaid.length ? "budgeting" : "anggaran"}">+${rows.length - 5} tagihan lainnya</button>` : ""}`);
-  }
-  // Pergerakan aset
-  const mv = pf.positions.filter((p) => p.pnl_pct != null && p.type !== "cash").sort((a, b) => Math.abs(b.pnl_pct) - Math.abs(a.pnl_pct)).slice(0, 7);
-  $("dmovers").innerHTML = `<div class="sec-head"><h2>Pergerakan aset</h2><button class="viewall" data-go="portofolio">Lihat semua</button></div>
-    <div class="lst">${!mv.length ? `<div class="empty">Muncul setelah kamu punya investasi dengan harga beli.</div>` : ""}${mv.map((p) => `<div class="li" role="button" tabindex="0" data-edit="${p.id}" style="cursor:pointer"><span class="lg" style="background:${COLOR[p.type]}">${esc(p.symbol.slice(0, 4))}</span>
-      <div class="t"><b>${esc(p.name || p.symbol)}</b><span>${esc(TYPE[p.type])}${p.platform ? " · " + esc(p.platform) : ""}</span></div>
-      <div class="a"><b class="${cls(p.pnl_idr)}">${hideMoney ? "••••" : esc(sidr(p.pnl_idr))}</b><span class="${cls(p.pnl_pct)}">${p.pnl_pct >= 0 ? "▲" : "▼"} ${esc(pct(p.pnl_pct).replace(/^[+-]/, ""))}</span></div></div>`).join("")}</div>`;
+  dashNext(); dashTodo();
+  // Yang paling berpengaruh dalam rupiah, bukan persen: saham Rp17 ribu yang turun 48% tidak penting
+  const mv = pf.positions.filter((p) => p.pnl_idr != null && Math.abs(p.pnl_idr) >= 1 && p.type !== "cash").sort((a, b) => Math.abs(b.pnl_idr) - Math.abs(a.pnl_idr)), mtop = mv.slice(0, 5), mmax = Math.max(1, ...mtop.map((p) => Math.abs(p.pnl_idr)));
+  $("dmovers").innerHTML = `<div class="sec-head"><div><h2>Paling berpengaruh</h2><p class="small mute" style="margin:2px 0 0">${mv.length ? `Untung/rugi total <b class="${cls(pf.pnl_idr)}">${esc(hideMoney ? "••••" : sidr(pf.pnl_idr))}</b>` : "Untung/rugi terbesar dalam rupiah."}</p></div><button class="viewall" data-go="portofolio">Portofolio</button></div>
+    ${!mv.length ? `<div class="empty">Muncul setelah kamu punya investasi dengan harga beli.</div>` : mtop.map((p) => `<div class="mvr" role="button" tabindex="0" data-edit="${p.id}"><span><i class="dot" style="background:${COLOR[p.type]}"></i> ${esc(p.name || p.symbol)}</span><b class="${cls(p.pnl_idr)}">${hideMoney ? "••••" : esc(sidr(p.pnl_idr))}</b><span class="meter"><i style="width:${Math.max(Math.abs(p.pnl_idr) / mmax * 100, 1.5)}%;background:${p.pnl_idr >= 0 ? "var(--brand2)" : "var(--bad)"}"></i></span><small class="${cls(p.pnl_pct)}">${esc(pct(p.pnl_pct))}</small></div>`).join("")}`;
   $("dmovers").onclick = (e) => { const r = e.target.closest("[data-edit]"); if (r) openAsset(lastAssets.find((p) => p.id == r.dataset.edit)); };
-  // Kesehatan
+  // Kesehatan: angka dan batasnya saja, sarannya ada di "Yang perlu dikerjakan"
   if (hl) {
     $("hscore").innerHTML = `${known ? `<span class="chip ${hl.score >= 75 ? "good" : hl.score >= 50 ? "watch" : "risk"}">Skor ${hl.score}/100</span>` : ""}`;
-    $("health").innerHTML = hl.checks.map((c) => `<div class="hcard"><div class="ht"><span>${esc(c.label)}</span><span class="chip ${c.status}">${c.status === "good" ? "✓ " : c.status === "na" ? "" : "! "}${STAT[c.status]}</span></div>
-      <div class="hv">${esc(c.display)}</div>${hmeter(c)}<div class="small mute">Target: ${esc(c.target)}</div><div class="small">${esc(c.status === "na" && c.code !== "emergency_fund" ? "Muncul setelah data anggaran dan asetmu terisi." : c.advice)}</div></div>`).join("");
-    $("hnote").textContent = hl.note;
+    $("health").innerHTML = hl.checks.map((c) => `<div class="hc2 ${c.status}" data-tip="${esc(`<b>${esc(c.label)}</b><div class="small">${esc(c.advice)}</div>`)}"><span class="l"><span>${esc(c.label)}</span><i>${c.status === "good" ? "✓" : c.status === "na" ? "" : "!"}</i></span><b>${esc(c.display)}</b>${hmeter(c)}<span>${esc(c.target)}</span></div>`).join("");
   }
-  const warn = (ins.insights || []).filter((i) => i.code !== "concentration" && i.level === "warning").length + (hl ? hl.checks.filter((c) => c.status === "risk").length : 0);
-  const nb = warn + (window._soon || 0);
-  $("belln").hidden = !nb; $("belln").textContent = nb;
+}
+
+/** Daftar tindakan dari semua halaman, yang paling mendesak dulu. Dipakai Dashboard dan lonceng. */
+function todoList() {
+  const { ins, hl, fc, bud } = window._dash || {}, out = []; if (!ins) return out;
+  const add = (hot, t, d, b) => out.push({ hot, t, d, b }), goB = (v, l) => `<button data-go="${v}">${l}</button>`;
+  const bills = bud ? bud.items.filter((i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0 && !(i.done || (i.recorded_idr ?? 0) >= i.amount_idr * .995)) : [];
+  if (sp && sp.has_budget) {
+    for (const b of sp.budgets.filter((x) => x.kind === "expense" && x.status === "over").slice(0, 2)) add(1, `${b.name} lewat batas`, `Lebih ${nom(-b.remaining_idr)}. Ambil dari pos lain atau tahan dulu.`, goB("budgeting", "Lihat"));
+    const P = paceOf(sp); if (P && P.fast) add(P.left <= 0, "Rem belanja harian", P.left <= 0 ? "Uang bebas periode ini sudah habis." : `${P.used.toFixed(0)}% terpakai, waktunya baru ${P.time.toFixed(0)}%. Jaga di ${nom(sp.free_per_day_idr)}/hari.`, goB("budgeting", "Lihat"));
+  }
+  if (bud && !bud.items.length) add(0, "Isi anggaran dari gajimu", "Supaya tahu berapa yang aman dipakai.", goB("budgeting", "Isi"));
+  if (bills.length) add(0, `Bayar ${bills.length} tagihan`, `${bills.slice(0, 2).map((i) => i.name).join(", ")}${bills.length > 2 ? ` dan ${bills.length - 2} lainnya` : ""}.`, goB("budgeting", "Lihat"));
+  if (bud && bud.progress && bud.progress.steps_total - bud.progress.steps_done > bills.length) add(0, "Selesaikan checklist gajian", `${bud.progress.steps_total - bud.progress.steps_done} pos belum dicentang.`, goB("anggaran", "Buka"));
+  const H = (hl ? hl.checks : []).filter((c) => (c.status === "risk" || c.status === "watch") && !(c.code === "concentration" && c.display.startsWith("Kas"))), hv = { emergency_fund: ["Lengkapi dana darurat", "ketahanan"], savings_rate: ["Naikkan porsi tabungan", "anggaran"], debt_ratio: ["Kurangi cicilan", "anggaran"], concentration: ["Ratakan alokasi aset", "portofolio"], us_equity: ["Batasi saham AS", "portofolio"], liquidity: ["Tambah aset yang cepat cair", "portofolio"] };
+  for (const c of H) add(c.status === "risk", (hv[c.code] || [c.label])[0], c.code === "concentration" ? `${c.display} dari aset. Arahkan setoran berikutnya ke kelas lain.` : c.advice, goB((hv[c.code] || [0, "ketahanan"])[1], "Lihat"));
+  const g = (ins.goals || [])[0], hit = g && fc && (fc.goal_hits || []).find((h) => h.goal_id === g.id);
+  if (g && g.progress_pct < 100 && hit && hit.base !== "now" && (!hit.base || hit.base > g.target_date.slice(0, 7))) add(0, "Target utama terlambat", `Perkiraan ${hit.base ? ymLabel(hit.base) : "belum tercapai"}, rencanamu ${ymLabel(g.target_date.slice(0, 7))}.`, goB("rencana", "Lihat"));
+  const pr = (window._adv?.res?.protection_checklist || []).filter((c) => c.need === "wajib" && !c.have);
+  if (pr.length && bud && bud.items.length) add(0, `Catat ${pr.map((c) => c.key === "health" ? "jaminan kesehatan" : c.key === "jht" ? "JHT" : c.label).join(" dan ")}`, "Kalau sudah punya, tinggal dicatat.", goB("ketahanan", "Catat"));
+  for (const e of (window._adv?.cal?.upcoming || []).filter((x) => !["income", "coupon", "bill"].includes(x.kind))) add(e.days <= 3, e.title, e.days === 0 ? "Hari ini." : `${e.days} hari lagi.`, goB("rencana", "Lihat"));
+  const mc = (window._pi?.missing_coupons || []).length; if (mc) add(0, `Catat ${mc} kupon yang sudah masuk`, "Supaya pendapatan pasifmu akurat.", goB("portofolio", "Catat"));
+  return out.sort((a, b) => b.hot - a.hot);
+}
+const todoHtml = (L) => `<div class="todo">${L.map((x, k) => `<div><span class="ic ${x.hot ? "hot" : ""}">${x.hot ? "!" : k + 1}</span><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.b}</div>`).join("")}</div>`;
+const doneList = () => { const { bud, hl } = window._dash || {}, D = []; if (!bud) return D;
+  const p = bud.progress, bl = bud.items.filter((i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0);
+  if (p.steps_total && p.steps_done === p.steps_total) D.push(`Checklist gajian selesai, ${p.steps_total} pos`);
+  if (bl.length && bl.every((i) => i.done || (i.recorded_idr ?? 0) >= i.amount_idr * .995)) D.push(`${bl.length} tagihan ${perNow()} lunas`);
+  for (const c of hl ? hl.checks : []) if (c.status === "good" && c.code === "emergency_fund") D.push(`Dana darurat ${c.display.replace("bln", "bulan")}`);
+  return D; };
+let todoAll = false;
+function dashTodo() {
+  const L = todoList(), D = doneList(), ok = '<div class="todo"><div><span class="ic ok">✓</span><span><b>Semua beres</b><small>Tidak ada yang perlu dikerjakan sekarang.</small></span></div></div>';
+  $("dtodo").innerHTML = `<div class="sec-head"><h2>Yang perlu dikerjakan</h2>${L.length ? `<span class="chip watch">${L.length} hal</span>` : ""}</div>${L.length ? todoHtml(todoAll ? L : L.slice(0, 5)) : ok}${L.length && L.length < 5 && D.length ? `<div class="todo dn">${D.slice(0, 5 - L.length).map((t) => `<div><span class="ic ok">✓</span><span class="mute">${esc(t)}</span></div>`).join("")}</div>` : ""}${L.length > 5 ? `<button type="button" class="more" id="todomore">${todoAll ? "Tampilkan lebih sedikit" : `Tampilkan ${L.length - 5} lagi`}</button>` : ""}`;
+  if ($("todomore")) $("todomore").onclick = () => { todoAll = !todoAll; dashTodo(); };
+  $("insights").innerHTML = L.length ? todoHtml(L) : ok;
+  $("belln").hidden = !L.length; $("belln").textContent = L.length;
+}
+/** Tagihan periode ini, lalu kupon, gajian, dan tagihan periode berikutnya menurut tanggal. */
+function dashNext() {
+  const { bud } = window._dash || {}; if (!bud) return;
+  const el = $("dbills"), head = (sub, chip) => `<div class="sec-head"><div><h2>Tagihan &amp; jadwal</h2><p class="small mute" style="margin:2px 0 0">${sub}</p></div>${chip || ""}</div>`;
+  if (!bud.items.length) { el.innerHTML = head("Yang harus dibayar dan yang akan masuk.") + `<div class="empty"><b>Belum ada anggaran</b>Bagi pemasukanmu ke budget dulu.<br><button class="link" data-go="budgeting">Atur budget</button></div>`; return; }
+  const big = (a, b) => b.amount_idr - a.amount_idr, isB = (i) => i.kind === "expense" && i.is_bill && i.amount_idr > 0, paidF = (i) => i.done || (i.recorded_idr ?? 0) >= i.amount_idr * .995;
+  const exp = bud.items.filter(isB), unpaid = exp.filter((i) => !paidF(i)).sort(big), tot = exp.reduce((x, i) => x + i.amount_idr, 0), left = unpaid.reduce((x, i) => x + Math.max(0, i.amount_idr - (i.recorded_idr ?? 0)), 0);
+  const nm = bShift(bud.month, 1), nx = window._nextBills && window._nextBills.month === nm ? window._nextBills : null;
+  if (!nx && window._nextLoad !== nm) { window._nextLoad = nm; api("/budget?month=" + nm).then((b) => { window._nextBills = { month: b.month, start: b.period.start, income: b.income, items: b.items.filter(isB).sort(big) }; dashNext(); }).catch(() => { window._nextLoad = null; }); }
+  const row = (d, n, a, c = "", x = "") => `<div class="nx"><span class="d">${esc(d)}</span><span class="n" title="${esc(n)}">${esc(n)}</span><span><b class="${c}">${esc(a)}</b>${x}</span></div>`;
+  const now = unpaid.map((i) => row("Sekarang", i.name, nom(i.amount_idr), "", ` <button type="button" class="link" data-billdone="${i.id}">Tandai dibayar</button>`));
+  const until = nx ? nx.start : addDaysISO(todayJ(), 31), mid = [];
+  for (const c of window._pi?.upcoming_coupons || []) if (c.date >= todayJ() && c.date <= until) mid.push([c.date, `Kupon ${c.symbol}`, "+" + nom(Math.round(c.net_idr)), "pos"]);
+  for (const e of window._adv?.cal?.events || []) if (!["income", "coupon", "bill"].includes(e.kind) && e.date >= todayJ() && e.date <= until) mid.push([e.date, e.title, e.amount_idr != null ? nom(e.amount_idr) : "", ""]);
+  if (nx && nx.income) mid.push([nx.start, PD > 1 ? "Gajian" : "Pemasukan bulan depan", "+" + nom(nx.income), "pos"]);
+  mid.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const rest = nx ? nx.items : [], room = Math.max(3, 8 - now.length - mid.length), shown = rest.slice(0, room), more = rest.length - shown.length;
+  el.innerHTML = head(unpaid.length ? `Belum dibayar <b style="color:var(--ink)">${esc(nom(left))}</b>` : exp.length ? `${esc(nom(tot))} ${perNow()} sudah dibayar.` : `Tidak ada tagihan ${perNow()}.`, exp.length ? `<span class="chip ${unpaid.length ? "watch" : "good"}" style="white-space:nowrap">${unpaid.length ? `${exp.length - unpaid.length} dari ${exp.length} lunas` : "✓ Lunas"}</span>` : "") +
+    `<div>${now.join("")}${mid.map((m) => row(dShort(m[0]), m[1], m[2], m[3])).join("")}${shown.map((i) => row(dShort(nx.start), i.name, nom(i.amount_idr))).join("")}</div>${!now.length && !mid.length && !rest.length ? '<div class="empty">Belum ada jadwal berikutnya.</div>' : ""}${more > 0 ? `<button class="viewall afoot" data-go="anggaran">+${more} tagihan lainnya</button>` : rest.length ? `<p class="small mute" style="margin:10px 0 0">Tagihan mulai ${esc(dShort(nx.start))}: ${esc(nom(rest.reduce((x, i) => x + i.amount_idr, 0)))}</p>` : ""}`;
+}
+const addDaysISO = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+/** Laju belanja harian dibanding waktu yang sudah lewat. */
+function paceOf(d) {
+  if (!d.period?.current || !(d.flex_planned_idr > 0)) return null;
+  const used = d.flex_spent_idr / d.flex_planned_idr * 100, time = d.elapsed_pct;
+  return { used, time, left: d.free_idr, fast: d.free_idr <= 0 || (used > time + 10 && used > 25) };
 }
 
 // ---- Navigasi antar halaman ----
@@ -1810,12 +1852,6 @@ document.querySelector(".tabs").addEventListener("click", (e) => { const a = e.t
 addEventListener("popstate", () => go(location.hash.slice(1), false));
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 $("promobtn").onclick = () => go("rencana");
-$("qa").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-qa]"); if (!b) return;
-  const a = b.dataset.qa;
-  if (a === "asset") $("add").click(); else if (a === "budget") go("anggaran"); else if (a === "refresh") $("refresh").click();
-  else if (a === "target") $("edtargets").click(); else if (a === "goal") $("addgoal").click();
-});
 $("bell").onclick = (e) => { e.stopPropagation(); togglePop($("bell"), $("bellpop")); };
 $("moretab").onclick = (e) => { e.stopPropagation(); togglePop($("moretab"), $("morepop")); };
 $("morepop").addEventListener("click", (e) => { const a = e.target.closest("a[data-tab]"); if (a) { e.preventDefault(); go(a.dataset.tab); } });
@@ -2597,7 +2633,7 @@ $("fdsave").onclick = async (e) => {
 async function loadFlows() {
   const [feeds, pi, fees] = await Promise.all(["/feeds", "/passive-income", "/fees"].map((u) => api(u).catch(() => null)));
   window._feeds = feeds || [];
-  if (pi) renderPassive(pi);
+  if (pi) { window._pi = pi; renderPassive(pi); if (window._dash) { dashNext(); dashTodo(); } }
   if (fees) renderFees(fees);
 }
 
@@ -2713,45 +2749,76 @@ async function loadWishlist() {
   const d = await api("/wishlist").catch(() => null); if (!d) return;
   lastWish = d;
   $("wrules").innerHTML = d.rules.map((r) => { const [h, ...t] = r.split(":"); return `<li><b>${esc(h)}</b><span class="small mute">${esc(t.join(":").trim())}</span></li>`; }).join("");
-  $("wnote").textContent = d.note;
-  if (!d.items.length) { $("wlist").innerHTML = `<div class="card"><div class="empty"><b>Belum ada barang impian</b>Tambahkan barang (mis. laptop, HP) untuk tahu kapan aman membeli dan cara bayarnya.</div></div>`; return; }
-  $("wlist").innerHTML = d.items.map((r) => wishCard(d, r)).join("") + (d.bought.length ? `<div class="card"><h2>Sudah dibeli</h2>${d.bought.map((b) => `<div class="kv"><span>${esc(b.name)}</span><span>${esc(money(b.price_idr))} <button class="link small" data-wedit="${b.id}">Ubah</button></span></div>`).join("")}</div>` : "");
+  $("wnote").textContent = d.note; $("wtop").hidden = !d.items.length;
+  const bought = d.bought.length ? `<div class="card"><h2>Sudah dibeli</h2>${d.bought.map((b) => `<div class="setr"><span>${esc(b.name)}</span><span class="r"><b>${esc(money(b.price_idr))}</b><small><button class="link" style="font-size:12px;padding:0;min-height:0" data-wedit="${b.id}">Ubah</button></small></span></div>`).join("")}</div>` : "";
+  if (!d.items.length) { $("wlist").innerHTML = `<div class="card"><div class="empty"><b>Belum ada barang</b>Tambahkan barang yang ingin dibeli, misalnya laptop atau HP.<br>Lumbung menghitung kapan aman membelinya dan cara bayar yang paling hemat.<br><button class="link" onclick="document.getElementById('addwish').click()">Tambah barang</button></div></div>${bought}`; return; }
+  const P = d.items.map((r) => { const o = r.options.find((x) => x.code === r.recommended), w = r.timing.window; const sf = r.safe; return { r, it: r.item, o, safe: sf, ready: sf ? o.buy_month : null, best: !sf ? null : w ? w.month : o.buy_month, w: sf ? w : null }; });
+  renderWishTop(d, P);
+  $("wlist").innerHTML = `<div class="wcards">${P.map((p) => wishCard(d, p)).join("")}</div>${bought}`;
 }
-function wishCard(d, r) {
-  const it = r.item, best = r.options.find((o) => o.code === r.recommended), t = r.timing;
-  const worst = best.gates.some((g) => g.status === "risk") ? "risk" : best.gates.some((g) => g.status === "watch") ? "watch" : "good";
-  // linimasa
-  const pts = [["Sekarang", d.start, "now"], [d.goal ? "Target utama" : null, r.base_goal_month, "goal"], ["Siap beli", t.ready_month, "ready"], [t.window && t.window.wait_months ? "Harga turun" : null, t.window && t.window.wait_months ? t.window.month : null, "win"]].filter((p) => p[0] && p[1]);
-  const end = pts.reduce((m, p) => (p[1] > m ? p[1] : m), d.start), span = Math.max(mIdx(d.start, end), 1);
-  let prevX = -99, low = false;
-  const marks = pts.map(([l, m, k], i) => { const x = mIdx(d.start, m) / span * 100; low = i > 0 && x - prevX < 22 ? !low : false; prevX = x;
-    const al = x < 8 ? "start" : x > 92 ? "end" : "mid";
-    return `<span class="tdot t-${k}" style="left:${x}%"></span><span class="tlab ${al} ${low ? "low" : ""}" style="left:${x}%"><b>${esc(l)}</b>${esc(ymLabel(m))}</span>`; }).join("");
-  const tl = `<div class="tline ${pts.length > 2 ? "tall" : ""}"><div class="tbar"><i style="width:${t.ready_month ? mIdx(d.start, t.ready_month) / span * 100 : 0}%"></i></div>${marks}</div>`;
-  const rows = r.options.map((o) => {
-    const c = { good: 0, watch: 0, risk: 0 }; o.gates.forEach((g) => c[g.status]++);
-    return `<details class="wopt ${o.code === r.recommended ? "rec" : ""}"><summary>
-      <span class="wl">${o.code === r.recommended ? '<span class="chip good">Rekomendasi</span> ' : ""}<b>${esc(o.label)}</b></span>
-      <span class="wc"><span class="small mute">Beli</span>${esc(o.buy_month ? ymLabel(o.buy_month) : "belum terjangkau")}</span>
-      <span class="wc"><span class="small mute">Per bulan</span>${o.monthly_idr ? esc(money(o.monthly_idr)) : "-"}</span>
-      <span class="wc"><span class="small mute">Total biaya</span>${esc(money(o.total_cost_idr))}${o.interest_cost_idr > 0 ? `<span class="small neg"> +${esc(short(o.interest_cost_idr))} bunga</span>` : ""}</span>
-      <span class="wc"><span class="small mute">Target utama</span>${o.goal_month ? esc(ymLabel(o.goal_month)) : "-"}${o.goal_delay_months > 0 ? `<span class="small neg"> mundur ${o.goal_delay_months} bln</span>` : o.goal_delay_months === 0 ? '<span class="small pos"> tetap</span>' : ""}</span>
-      <span class="wg">${c.good ? `<span class="chip good">✓ ${c.good}</span>` : ""}${c.watch ? `<span class="chip watch">! ${c.watch}</span>` : ""}${c.risk ? `<span class="chip risk">✕ ${c.risk}</span>` : ""}</span></summary>
-      <ul class="gates">${o.gates.map((g) => `<li class="${g.status}"><i>${GI[g.status]}</i><div><b>${esc(g.label)}</b><span class="small">${esc(g.detail)}</span></div></li>`).join("")}</ul></details>`;
-  }).join("");
-  const mg = r.model_guide;
+const wHow = (o) => o.code === "cash_after_goal" || o.code === "save_parallel" ? "tunai dari tabungan khusus" : o.code === "cash_now" ? "tunai dari aset" : o.code === "installment_0" ? "cicilan 0%" : "cicilan berbunga";
+const wFund = (o) => !o.fund_start ? "" : o.fund_months > 1 ? `${nom(o.monthly_idr)}/bln selama ${o.fund_months} bulan` : nom(o.total_cost_idr);
+function renderWishTop(d, P) {
+  const tot = P.reduce((x, p) => x + p.it.price_idr, 0), ok = P.filter((p) => p.best), next = ok.slice().sort((a, b) => a.best < b.best ? -1 : 1)[0], n = next ? mIdx(d.start, next.best) : null;
+  const delay = Math.max(0, ...ok.map((p) => p.o.goal_delay_months ?? 0)), names = next ? ok.filter((p) => p.best === next.best).map((p) => p.it.name).join(", ").replace(/, ([^,]*)$/, " dan $1") : "";
+  const gp = d.goal && window._dash ? ((window._dash.ins.goals || []).find((g) => g.id === d.goal.id) || {}).progress_pct ?? null : null;
+  const fs = ok.map((p) => p.o.fund_start).filter(Boolean).sort()[0], la = ok.slice().sort((a, b) => a.ready < b.ready ? 1 : -1)[0]?.o.liquid_after_idr;
+  $("whero").innerHTML = next ? `<h2>${n <= 0 ? "Boleh dibeli bulan ini" : "Belum waktunya beli. Paling pas"}</h2><div class="v">${esc(n <= 0 ? names : ymLabel(next.best))}</div>
+      <p>${n <= 0 ? "" : `${esc(names)}, ${esc(n)} bulan lagi.`}${P.length > ok.length ? ` ${P.length - ok.length} barang lain belum aman dibeli.` : ""}</p>
+      <p>${!d.goal ? "Belum ada target utama, jadi dampaknya ke tujuanmu belum bisa dihitung." : delay ? `Dengan rencana ini ${esc(d.goal.name)} mundur ${esc(delay)} bulan.` : `Dengan rencana ini ${esc(d.goal.name)} tetap sesuai jadwal.`}</p>
+      ${gp != null && gp < 100 && P.some((p) => p.it.after_goal) ? `<div class="rb" style="margin-bottom:8px" role="img" aria-label="Target utama ${gp.toFixed(0)} persen"><i style="width:${gp}%"></i></div><p>Yang ditunggu: target utama, sekarang ${gp.toFixed(0)}%.</p>` : ""}
+      <div class="hminis"><div>Total harga<b>${esc(nom(tot))}</b></div><div>Mulai menyisihkan<b>${esc(fs ? ymLabel(fs) : "-")}</b></div><div>Aset setelah semua dibeli<b>${esc(la ? "±" + (hideMoney ? "••" : "Rp" + short(la)) : "-")}</b></div></div>`
+    : `<h2>Wishlist ${esc(nom(tot))}</h2><div class="v" style="font-size:28px">Belum aman dibeli</div><p>${d.emergency_months == null ? "Isi pengeluaran dan pos investasi di Anggaran, supaya Lumbung bisa menghitung kapan uangnya siap." : "Uangnya belum cukup tanpa mengganggu dana darurat atau target. Tambah pos investasi di Anggaran atau pilih barang yang lebih murah."}</p><div><button data-go="anggaran" style="margin-top:10px;background:#fff;color:#1d4d33;border-color:transparent;font-weight:600">Buka Anggaran</button></div>`;
+  // Langkah gabungan, berurutan waktu
+  const S = [], add = (m, t, sub, c) => { if (m) S.push({ m, t, sub, c, k: S.length }); };
+  const gm = P[0].r.base_goal_month, waits = P.some((p) => p.it.after_goal) && d.goal && gm > d.start;
+  if (waits) { add(d.start, "Setoran tetap ke target", `Sampai ${d.goal.name} tercapai.`, "now"); add(gm, "Target utama tercapai", "", "gl"); }
+  for (const p of ok) if (p.o.fund_start) add(p.o.fund_start, `Sisihkan untuk ${p.it.name}`, `${wFund(p.o)}, simpan di RDPU.`, "");
+  for (const p of ok) add(p.best, `Beli ${p.it.name}`, `${nom(p.it.price_idr)}, ${wHow(p.o)}${p.w ? `. ${p.w.label}.` : "."}`, "buy");
+  const no = P.filter((p) => !p.best); if (no.length) S.push({ m: "9999-12", t: `Tahan dulu: ${no.map((p) => p.it.name).join(", ")}`, sub: (no[0].o.gates.find((g) => g.status === "risk") || {}).detail || "Uangnya belum terkumpul dalam 6 tahun.", c: "", k: 99 });
+  S.sort((a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : a.k - b.k);
+  $("wsteps").innerHTML = S.map((x, i) => `<li class="${x.c}"><span class="wm">${i && S[i - 1].m === x.m ? "" : esc(x.m === d.start ? "Sekarang" : x.m === "9999-12" ? "Nanti" : ymLabel(x.m))}</span><i></i><span><b>${esc(x.t)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span></li>`).join("");
+}
+/** Satu alasan terpenting kenapa sebuah cara beli kurang baik. */
+function wImpact(o) {
+  if (o.interest_cost_idr > 0) return ["neg", `bunga ${short(o.interest_cost_idr)}`];
+  if (!o.buy_month) return ["neg", "belum terjangkau"];
+  const bad = o.gates.find((g) => g.status === "risk") || (o.goal_delay_months > 0 && { code: "delay" }) || o.gates.find((g) => g.status === "watch");
+  if (!bad) return ["pos", "✓ aman"];
+  if (bad.code === "delay") return [o.goal_delay_months > 2 ? "neg" : "warnt", o.goal_delay_months ? `target mundur ${o.goal_delay_months} bln` : "target tidak tercapai"];
+  if (bad.code === "debt") return [bad.status === "risk" ? "neg" : "warnt", `cicilan ${Math.round(o.debt_ratio_pct)}% gaji`];
+  return [bad.status === "risk" ? "neg" : "warnt", { emergency: "dana darurat belum penuh", size: "harganya besar", priority: "sebelum target" }[bad.code] || bad.label.toLowerCase()];
+}
+const WN = { cash_after_goal: "Tabungan khusus", cash_now: "Ambil dari aset", installment_0: "Cicilan 0%", installment_interest: "Cicilan berbunga", save_parallel: "Menabung pelan-pelan" };
+function wishCard(d, p) {
+  const { it, o, w } = p, r = p.r, t = r.timing, mg = r.model_guide, risk = o.gates.filter((g) => g.status === "risk").length, watch = o.gates.filter((g) => g.status === "watch").length, td = r.today;
+  const chip = !o.buy_month ? chipS("risk", "Belum terjangkau") : !p.safe ? chipS("risk", "Jangan dulu") : mIdx(d.start, p.best) <= 0 && !risk ? chipS("good", "Boleh beli sekarang") : risk ? chipS("risk", "Jangan dulu") : chipS("watch", `${mIdx(d.start, p.best)} bulan lagi`);
+  const now = td.touches_emergency ? "dana darurat ikut terpakai" + (td.goal_delay_months > 0 ? ` dan target mundur ${td.goal_delay_months} bulan` : "") : td.goal_delay_months > 0 ? `target utama mundur ${td.goal_delay_months} bulan ke ${ymLabel(td.goal_month)}` : d.goal ? "target utama tidak mundur, tapi uangnya keluar sebelum target tercapai" : "";
+  const rows = r.options.map((q) => { const [c, x] = wImpact(q), rec = q.code === r.recommended;
+    const tip = `<b>${esc(q.label)}</b>` + q.gates.map((g) => `<div class="small">${GI[g.status]} ${esc(g.label)}: ${esc(g.detail)}</div>`).join("");
+    return `<tr class="${rec && p.safe ? "rec" : ""}" tabindex="0" data-tip="${esc(tip)}"><td><b>${esc(WN[q.code])}${q.code.startsWith("installment") ? ` ${it.tenor_months}×` : ""}</b>${rec ? '<small class="pos">' + (p.safe ? "disarankan" : "paling ringan") + "</small>" : q.code === "installment_interest" && !(it.interest_pct > 0) ? "<small>contoh 2%/bln</small>" : ""}</td><td>${esc(q.buy_month ? ymLabel(q.buy_month) : "-")}</td><td>${q.monthly_idr ? esc(nom(q.monthly_idr)) : "-"}</td><td>${esc(nom(q.total_cost_idr))}</td><td class="${c}">${esc(x)}</td></tr>`; }).join("");
   return `<div class="card witem">
-    <div class="sec-head"><div><h2 style="font-size:18px">${esc(it.name)}</h2><span class="small mute">${esc(money(it.price_idr))} · ${esc(CAT[it.category])} · Prioritas ${it.priority}${it.after_goal ? " · menunggu target utama" : ""}</span></div><button class="link" data-wedit="${it.id}">Ubah</button></div>
-    <div class="wverdict ${worst}"><div class="wvh"><span class="small">Rekomendasi</span><b>${esc(best.label)}</b><span class="wvm">${esc(best.buy_month ? ymLabel(best.buy_month) : "Belum terjangkau")}${t.window && t.window.wait_months ? ` → incar ${esc(ymLabel(t.window.month))}` : ""}</span></div><p>${esc(r.verdict)}</p></div>
-    ${tl}
-    <div class="wgrid">
-      <div class="wbox"><h3>Kapan harga turun?</h3>${t.advice ? `<p>${esc(t.advice)}</p>` : '<p class="mute">Belum ada kalender harga untuk kategori ini.</p>'}${t.avoid ? `<p class="small mute">${esc(t.avoid)}</p>` : ""}</div>
-      ${mg ? `<div class="wbox"><h3>Pilih model yang mana?</h3><p><b>${esc(mg.pick)}</b></p><p>${esc(mg.rule)}</p><details><summary class="small">Dasar riset (${esc(mg.as_of)})</summary><ul class="small">${mg.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></details></div>` : ""}
-    </div>
-    <h3 class="wopth">Bandingkan cara membeli</h3>
-    <div class="wopts">${rows}</div>
+    <div class="sec-head"><div><h2 style="font-size:17px">${esc(it.name)}</h2><span class="small mute">${esc(nom(it.price_idr))} · ${esc(CAT[it.category])}</span></div>${chip}</div>
+    <div class="wbody"><div>
+      <div class="facts3" style="margin-top:0"><div><span class="mute">Uang siap</span><b class="wbig">${esc(p.ready ? ymLabel(p.ready) : "Belum")}</b><span class="mute">${esc(!p.ready ? "belum bisa tanpa risiko" : o.fund_start ? wFund(o) : o.monthly_idr ? nom(o.monthly_idr) + "/bln" : wHow(o))}</span></div>
+        <div><span class="mute">Waktu beli terbaik</span><b class="wbig">${esc(p.best ? ymLabel(p.best) : "Tunggu")}</b><span class="mute">${esc(!p.best ? "sampai semua cek hijau" : w ? w.label : "begitu uangnya siap")}</span></div></div>
+      <ul class="wchk">${o.gates.map((g) => `<li class="${g.status}"><i>${GI[g.status]}</i><span>${esc(g.label)}${g.status !== "good" ? `<small>${esc(g.detail)}</small>` : ""}</span></li>`).join("")}</ul>
+      ${now && !(p.best && mIdx(d.start, p.best) <= 0) ? `<div class="callout"><span><b>Kalau dibeli hari ini:</b> ${esc(now)}.</span></div>` : ""}
+      ${p.safe && o.liquid_after_idr > 0 ? `<p class="small mute wafter">Setelah dibeli, aset likuidmu sekitar ${esc(nom(Math.round(o.liquid_after_idr / 1e5) * 1e5))}${d.goal ? o.liquid_after_idr >= d.goal.target_idr ? ", tetap di atas target" : ", turun lagi di bawah target" : ""}.</p>` : ""}
+    </div><div>
+      <h3>Bandingkan cara bayar</h3>
+      <div class="scroll"><table class="wtab"><thead><tr><th>Cara</th><th>Beli</th><th>Per bulan</th><th>Total</th><th>Dampak</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${mg || t.avoid ? `<details class="wtips"><summary>Tips model dan waktu beli</summary>${mg ? `<p>${esc(mg.pick)}</p><p>${esc(mg.rule)}</p>` : ""}${t.avoid ? `<p>${esc(t.avoid)}</p>` : ""}${mg ? `<p class="mute">Dasar riset per ${esc(mg.as_of)}:</p><ul>${mg.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</details>` : ""}
+    </div></div>
+    <div class="wact"><button data-wedit="${it.id}">Ubah</button><button data-wbought="${it.id}">✓ Sudah dibeli</button></div>
   </div>`;
 }
+$("wlist").addEventListener("click", async (e) => {
+  const k = e.target.closest("[data-wbought]"); if (!k) return;
+  const it = lastWish.items.map((r) => r.item).find((x) => x.id == k.dataset.wbought);
+  if (!(await ask(`Tandai ${it.name} sudah dibeli? Catat juga pengeluarannya di Budgeting kalau belum.`, "Ya, sudah dibeli"))) return;
+  try { await api("/wishlist/" + it.id, { method: "PATCH", body: JSON.stringify({ status: "bought" }) }); toast("Ditandai sudah dibeli"); loadWishlist(); } catch (er) { toast(er.message, "err"); }
+});
 $("wlist").addEventListener("click", (e) => { const b = e.target.closest("[data-wedit]"); if (!b) return; e.preventDefault(); const all = [...(lastWish.items || []).map((r) => r.item), ...(lastWish.bought || [])]; openWish(all.find((x) => x.id == b.dataset.wedit)); });
 function openWish(w) {
   editingWish = w ? w.id : null; const f = $("fwish"); f.reset();
@@ -2930,15 +2997,17 @@ $("sprev").onclick = () => { spFilter.bud = spFilter.cat = null; spFilter.all = 
 $("snow").onclick = () => { spMonth = null; spFilter.bud = spFilter.cat = null; spFilter.all = false; loadSpending(); };
 
 function renderDashSpend(d) {
-  const el = $("dspend");
+  const el = $("dspend"); dashTodo();
   if (!d.has_budget) { el.hidden = true; return; } el.hidden = false;
-  const rank = { over: 0, watch: 1, ok: 2, full: 3 }, top = d.budgets.filter((b) => b.kind === "expense" && !b.bill).sort((a, b) => rank[a.status] - rank[b.status] || b.used_pct - a.used_pct).slice(0, 3);
-  el.innerHTML = `<div class="dsp"><div><span class="small mute">${d.safe_today_idr == null ? (PD > 1 ? "Bebas dipakai sampai gajian" : "Bebas dipakai bulan ini") : "Jatah aman hari ini"}</span><div class="big2">${esc((d.safe_today_idr == null && d.free_idr < 0 ? "−" : "") + nom(Math.abs(d.safe_today_idr ?? d.free_idr)))}</div><button class="viewall" data-go="budgeting" style="padding:0">${d.safe_today_idr == null ? "≈ " + esc(nom(d.free_per_day_idr)) + " per hari" : "Lihat budget"}</button></div>
-    <div class="envs">${top.map(envRow).join("")}</div><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div>`;
+  const rank = { over: 0, watch: 1, ok: 2, full: 3 }, top = d.budgets.filter((b) => b.kind === "expense" && !b.bill && b.planned_idr > 0).sort((a, b) => rank[a.status] - rank[b.status] || b.used_pct - a.used_pct).slice(0, 3), P = paceOf(d), day = d.safe_today_idr != null;
+  el.innerHTML = `<div class="sec-head"><div><h2>${PD > 1 ? "Uang sampai gajian" : "Uang bulan ini"}</h2><p class="small mute" style="margin:2px 0 0">${d.days_left} hari lagi${PD > 1 ? `, sampai ${esc(dShort(d.period.end))}` : ""}</p></div><div style="display:flex;gap:8px;align-items:center"><button class="viewall" data-go="budgeting">Budgeting</button><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div></div>
+    <div class="sph"><div><span class="small mute">${day ? "Jatah aman hari ini" : "Bebas dipakai"}</span><div class="big2 ${(day ? d.safe_today_idr : d.free_idr) < 0 ? "neg" : ""}">${esc((!day && d.free_idr < 0 ? "−" : "") + nom(Math.abs(day ? d.safe_today_idr : d.free_idr)))}</div><span class="small mute">${d.free_idr > 0 ? `≈ <b style="color:var(--ink)">${esc(nom(d.free_per_day_idr))}</b> per hari` : "sudah habis"}</span></div>
+      ${P ? `<div class="pace2"><div><b>Belanja harian ${P.used.toFixed(0)}% terpakai</b>${P.fast ? chipS(P.left <= 0 ? "risk" : "watch", P.left <= 0 ? "Habis" : "Terlalu cepat") : chipS("good", "✓ Terkendali")}</div><div class="pb2" role="img" aria-label="Terpakai ${P.used.toFixed(0)} persen, waktu berjalan ${P.time.toFixed(0)} persen"><i class="${P.left <= 0 ? "r" : P.fast ? "w" : ""}" style="width:${Math.min(P.used, 100)}%"></i><s style="left:${Math.min(P.time, 99.5)}%"></s></div><span class="small mute">Garis tegak = hari ini, ${P.time.toFixed(0)}% waktu sudah lewat.</span></div>` : ""}</div>
+    ${top.length ? `<div class="envs">${top.map(envRow).join("")}</div>` : ""}`;
 }
 $("dbills").addEventListener("click", async (e) => {
   const t = e.target.closest("[data-billdone]"); if (!t) return; t.disabled = true;
-  try { await api("/budget/log", { method: "PUT", body: JSON.stringify({ month: window._dash.bud.month, item_id: Number(t.dataset.billdone), done: true }) }); toast("Tagihan ditandai dibayar"); await loadAll(); loadSpending(); loadBudget(); } catch (er) { t.disabled = false; toast(er.message, "err"); }
+  try { await api("/budget/log", { method: "PUT", body: JSON.stringify({ month: window._dash.bud.month, item_id: Number(t.dataset.billdone), done: true }) }); toast("Tagihan ditandai dibayar"); window._nextLoad = null; await loadAll(); loadSpending(); loadBudget(); } catch (er) { t.disabled = false; toast(er.message, "err"); }
 });
 $("dspend").addEventListener("click", (e) => { const b = e.target.closest("[data-env]"); if (b) { spFilter.bud = Number(b.dataset.env); spMonth = null; go("budgeting"); } });
 

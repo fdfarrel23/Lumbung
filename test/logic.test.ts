@@ -390,6 +390,38 @@ test("bulan beli pilihan sendiri dipatuhi", async () => {
   for (const o of r.options) assert.ok(o.buy_month === null || o.buy_month >= "2027-10", o.code + " " + o.buy_month);
 });
 
+test("wishlist: ukuran dinilai dari aset sebelum bayar, dan barang kedua memakai sisa uang barang pertama", async () => {
+  const { planPurchases } = await import("../src/wishlist.ts");
+  const { DEFAULT_ASSUMPTIONS } = await import("../src/planning.ts");
+  const zero = JSON.parse(JSON.stringify(DEFAULT_ASSUMPTIONS)); for (const k of Object.keys(zero.returns)) zero.returns[k].mean = 0;
+  const ctx = { start: "2027-01", values: { stock: 0, gold: 0, cash: 60e6, bond: 0, fund: 0 }, a: zero, targets: null,
+    invest: Array(72).fill(10e6), income: Array(72).fill(20e6), debt: Array(72).fill(0), goal: { id: 1, name: "Rp100 jt", target_idr: 100e6 },
+    emergency_months: 6, emergency_idr: 20e6, routine_expense_idr: 3e6, free_liquid_idr: 40e6 };
+  const b = { shop_kind: "lainnya", category: "keinginan", after_goal: 1, tenor_months: 12, interest_pct: 0, admin_fee_idr: 0, fund_monthly_idr: null, status: "planned", notes: null, target_month: null };
+  const r = planPurchases(ctx as any, [{ ...b, id: 1, name: "A", price_idr: 25e6, priority: 1 }, { ...b, id: 2, name: "B", price_idr: 10e6, priority: 2 }] as any);
+  const A = r.items[0], a = A.options.find((o) => o.code === "cash_after_goal")!;
+  // Target tercapai Mei (60 + 4x10), menabung Mei-Jul: 10 + 10 + 5
+  assert.equal(A.base_goal_month, "2027-05"); assert.equal(a.buy_month, "2027-07"); assert.equal(a.fund_months, 3);
+  // Juli: aset 120 jt sebelum bayar -> 25/120 = 20,8% (sedikit di atas 20%), setelah bayar 105 jt
+  const size = a.gates.find((g) => g.code === "size")!; assert.equal(size.status, "watch"); assert.match(size.detail, /20,8%/);
+  assert.equal(a.liquid_after_idr, 105e6);
+  // B memakai sisa 5 jt di Juli lalu 5 jt di Agustus
+  assert.equal(r.items[1].options.find((o) => o.code === "cash_after_goal")!.buy_month, "2027-08");
+  // Dibayar hari ini: target mundur 3 bulan, belum menyentuh dana darurat
+  assert.equal(A.today.goal_delay_months, 3); assert.equal(A.today.touches_emergency, false);
+});
+
+test("wishlist: barang yang melanggar aturan tidak dianggap aman dan tidak memakan jatah barang lain", async () => {
+  const { planPurchases } = await import("../src/wishlist.ts");
+  const { DEFAULT_ASSUMPTIONS } = await import("../src/planning.ts");
+  const ctx = { start: "2027-01", values: { stock: 0, gold: 0, cash: 8e6, bond: 0, fund: 0 }, a: DEFAULT_ASSUMPTIONS, targets: null,
+    invest: Array(72).fill(0), income: Array(72).fill(0), debt: Array(72).fill(0), goal: null, emergency_months: null, emergency_idr: 0, routine_expense_idr: 0, free_liquid_idr: 8e6 };
+  const b = { shop_kind: "lainnya", category: "keinginan", after_goal: 1, tenor_months: 12, interest_pct: 0, admin_fee_idr: 0, fund_monthly_idr: null, status: "planned", notes: null, target_month: null };
+  const r = planPurchases(ctx as any, [{ ...b, id: 1, name: "Mobil", price_idr: 300e6, priority: 1 }, { ...b, id: 2, name: "Buku", price_idr: 2e5, priority: 2 }] as any);
+  assert.equal(r.items[0].safe, false); assert.match(r.items[0].verdict, /^Jangan beli/);
+  assert.equal(r.items[1].safe, true); assert.equal(r.items[1].options.find((o) => o.code === "cash_now")!.liquid_after_idr! > 7e6, true);
+});
+
 test("pindahan kas ke investasi bukan setoran baru; snapshot tanpa kas dilewati", async () => {
   const { splitChange } = await import("../src/service.ts");
   const old = { date: "2026-12-17", total_value_idr: 52e6, total_cost_idr: 40e6, cash_idr: null };
