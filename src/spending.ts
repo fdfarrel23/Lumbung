@@ -119,8 +119,10 @@ export function budgetStatus(planned: number, spent: number, daily: boolean, ela
   return used >= 0.85 || (daily && used >= 0.3 && used > elapsed + 0.15) ? "watch" : "ok";
 }
 
-/** Kewajiban (cicilan, tagihan) yang dicentang "dibayar" di Anggaran berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
-const isObligation = (i: BudgetItem) => i.kind === "expense" && i.grp?.trim().toLowerCase() === "kewajiban";
+/** Tabungan dan investasi = uang yang disimpan, bukan dibelanjakan. Tidak dihitung di sisa budget maupun pengeluaran. */
+const isSaved = (kind: string) => kind === "saving" || kind === "invest";
+/** Kewajiban (cicilan, tagihan) dan setoran tabungan/investasi yang dicentang di Anggaran berarti uangnya sudah keluar, walau tidak dicatat satu per satu. */
+const settledByTick = (i: BudgetItem) => isSaved(i.kind) || (i.kind === "expense" && i.grp?.trim().toLowerCase() === "kewajiban");
 
 export function summarizeSpending(items: BudgetItem[], entries: Entry[], categories: Category[], period: Period, today: string, logs: BudgetLog[] = []) {
   const { month, start, end } = period, span = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
@@ -136,33 +138,43 @@ export function summarizeSpending(items: BudgetItem[], entries: Entry[], categor
   const spentToday = new Map<number, number>();
   for (const e of entries) if (e.budget_item_id && e.date === today) spentToday.set(e.budget_item_id, (spentToday.get(e.budget_item_id) ?? 0) + e.amount_idr);
   const budgets = [...active, ...extra].filter((i) => i.kind !== "income").map((i) => {
-    const isPaid = isObligation(i) && paid.has(i.id), noted = sum((e) => e.budget_item_id === i.id);
+    const isPaid = settledByTick(i) && paid.has(i.id), noted = sum((e) => e.budget_item_id === i.id);
     // Yang terbesar, supaya tagihan yang dicentang sekaligus dicatat tidak terhitung dua kali
     const spent = isPaid ? Math.max(noted, paid.get(i.id) ?? i.amount_idr) : noted, remaining = i.amount_idr - spent, daily = i.daily === 1;
     // Jatah per hari dihitung dari sisa pagi ini, lalu dikurangi belanja hari ini
     const perDay = daily && left > 0 ? Math.max(0, remaining + (spentToday.get(i.id) ?? 0)) / left : null;
     return {
       id: i.id, name: i.name, grp: i.grp, kind: i.kind, daily, paid: isPaid, planned_idr: i.amount_idr, spent_idr: spent, remaining_idr: remaining,
-      used_pct: i.amount_idr > 0 ? (spent / i.amount_idr) * 100 : spent > 0 ? 100 : 0, status: budgetStatus(i.amount_idr, spent, daily, elapsed),
+      used_pct: i.amount_idr > 0 ? (spent / i.amount_idr) * 100 : spent > 0 ? 100 : 0, status: isSaved(i.kind) ? (spent > 0 && spent >= i.amount_idr ? "full" : "ok") as BudgetStatus : budgetStatus(i.amount_idr, spent, daily, elapsed), // menabung lebih bukan masalah
       per_day_idr: perDay === null ? null : Math.floor(perDay), today_left_idr: perDay === null ? null : Math.floor(perDay - (spentToday.get(i.id) ?? 0)),
     };
   });
-  const income = sum((e) => e.kind === "income"), expense = sum((e) => e.kind === "expense");
+  const savedIds = new Set(items.filter((i) => isSaved(i.kind)).map((i) => i.id)), isSpend = (e: Entry) => e.kind === "expense" && !(e.budget_item_id && savedIds.has(e.budget_item_id));
+  // Gaji yang dicentang diterima di Anggaran = uang sudah masuk. Kalau juga dicatat manual, dipakai yang terbesar
+  const incomes = active.filter((i) => i.kind === "income").map((i) => {
+    const noted = sum((e) => e.budget_item_id === i.id);
+    return { id: i.id, name: i.name, planned_idr: i.amount_idr, received_idr: paid.has(i.id) ? Math.max(noted, paid.get(i.id) ?? i.amount_idr) : noted, noted };
+  });
+  const income = sum((e) => e.kind === "income") + incomes.reduce((s, i) => s + i.received_idr - i.noted, 0), notedExpense = sum(isSpend);
+  const shop = budgets.filter((b) => b.kind === "expense"), saved = budgets.filter((b) => isSaved(b.kind));
+  // Kewajiban yang dicentang tanpa dicatat ikut dihitung, supaya pengeluaran cocok dengan sisa budget
+  const expense = notedExpense + shop.reduce((s, b) => s + b.spent_idr - sum((e) => e.budget_item_id === b.id), 0);
   const dailies = budgets.filter((b) => b.per_day_idr !== null);
   const by = new Map<number | null, number>();
-  for (const e of entries) if (e.kind === "expense") by.set(e.category_id, (by.get(e.category_id) ?? 0) + e.amount_idr);
+  for (const e of entries) if (isSpend(e)) by.set(e.category_id, (by.get(e.category_id) ?? 0) + e.amount_idr);
   return {
     month, period, today, days, day, days_left: left, elapsed_pct: elapsed * 100,
     income_idr: income, income_planned_idr: active.filter((i) => i.kind === "income").reduce((s, i) => s + i.amount_idr, 0),
-    expense_idr: expense, net_idr: income - expense,
-    budget_planned_idr: budgets.reduce((s, b) => s + b.planned_idr, 0),
-    budget_spent_idr: budgets.reduce((s, b) => s + b.spent_idr, 0),
-    budget_remaining_idr: budgets.reduce((s, b) => s + b.remaining_idr, 0),
+    expense_idr: expense, expense_noted_idr: notedExpense, net_idr: income - expense,
+    budget_planned_idr: shop.reduce((s, b) => s + b.planned_idr, 0),
+    budget_spent_idr: shop.reduce((s, b) => s + b.spent_idr, 0),
+    budget_remaining_idr: shop.reduce((s, b) => s + b.remaining_idr, 0),
+    saving_planned_idr: saved.reduce((s, b) => s + b.planned_idr, 0), saving_moved_idr: saved.reduce((s, b) => s + b.spent_idr, 0),
     unbudgeted_idr: sum((e) => e.kind === "expense" && !e.budget_item_id),
     safe_today_idr: dailies.length ? dailies.reduce((s, b) => s + Math.max(0, b.today_left_idr!), 0) : null,
     budgets,
-    income_budgets: active.filter((i) => i.kind === "income").map((i) => ({ id: i.id, name: i.name, planned_idr: i.amount_idr, received_idr: sum((e) => e.budget_item_id === i.id) })),
-    by_category: [...by].map(([id, v]) => { const c = categories.find((x) => x.id === id); return { category_id: id, name: c?.name ?? "Tanpa kategori", icon: c?.icon ?? "🏷️", amount_idr: v, pct: expense ? (v / expense) * 100 : 0 }; }).sort((a, b) => b.amount_idr - a.amount_idr),
+    income_budgets: incomes.map(({ noted, ...i }) => i),
+    by_category: [...by].map(([id, v]) => { const c = categories.find((x) => x.id === id); return { category_id: id, name: c?.name ?? "Tanpa kategori", icon: c?.icon ?? "🏷️", amount_idr: v, pct: notedExpense ? (v / notedExpense) * 100 : 0 }; }).sort((a, b) => b.amount_idr - a.amount_idr),
   };
 }
 
@@ -174,7 +186,7 @@ export async function getSpending(env: Env, monthArg?: string) {
   const [items, categories, entries, before, logs] = await Promise.all([
     listBudget(env), listCategories(env),
     env.DB.prepare("SELECT * FROM entries WHERE user_id = :uid AND date >= ?1 AND date <= ?2 ORDER BY date DESC, id DESC").bind(period.start, period.end).all<Entry>(),
-    env.DB.prepare("SELECT SUM(amount_idr) AS s FROM entries WHERE user_id = :uid AND kind = 'expense' AND date >= ?1 AND date <= ?2")
+    env.DB.prepare("SELECT SUM(amount_idr) AS s FROM entries WHERE user_id = :uid AND kind = 'expense' AND date >= ?1 AND date <= ?2 AND (budget_item_id IS NULL OR budget_item_id NOT IN (SELECT id FROM budget_items WHERE user_id = :uid AND kind IN ('saving', 'invest')))")
       .bind(prevStart, period.current && sameDay < prevEnd ? sameDay : prevEnd).first<{ s: number | null }>(),
     env.DB.prepare("SELECT item_id, actual_idr, done, note FROM budget_log WHERE user_id = :uid AND month = ?1").bind(period.month).all<BudgetLog>(),
   ]);

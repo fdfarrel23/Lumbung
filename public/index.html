@@ -818,10 +818,30 @@
   .dsp .env .hint { display:none; } .dsp .env .r1 b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; } .dsp .env .r2 span { white-space:nowrap; }
   .dash.new { grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "spend"; } .dash.new > .card:not(#dspend) { display:none; }
   @media (max-width:720px) { #dentry, #dacc { width:100vw; } }
+  /* Catat cepat: ada di bilah atas, jadi selalu terlihat walau halaman digulir */
+  .quick { display:none; gap:var(--s2); margin-right:var(--s2); } .quick button { height:42px; white-space:nowrap; }
+  @media (min-width:1180px) { .quick { display:flex; } }
+  @media (min-width:721px) and (max-width:1179px) { button.fab { display:inline-flex; position:fixed; right:24px; bottom:24px; z-index:3; border-radius:99px; padding:14px 20px; box-shadow:0 8px 24px rgba(20,50,30,.35); } }
+  /* Layar lebar: form catat jadi panel samping. Isi halaman bergeser, tidak tertutup, dan tetap bisa dipakai */
+  .mainwrap { transition:padding-right .24s var(--ease); }
+  #dentry.dock { position:fixed; inset:0 0 0 auto; width:420px; max-width:420px; height:100vh; max-height:none; margin:0; border-radius:20px 0 0 20px; z-index:20; overflow:auto; padding:24px 24px 0; box-shadow:-8px 0 32px rgba(20,40,28,.12); }
+  #dentry.dock .actions { position:sticky; bottom:0; background:var(--card); margin:12px -24px 0; padding:14px 24px 18px; border-top:1px solid var(--line); }
+  #dentry .dockhint { display:none; } #dentry.dock .dockhint { display:block; margin:-8px 0 14px; }
+  body.docked .mainwrap { padding-right:420px; } body.docked .quick { display:none; }
+  body.docked .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); } body.docked .split, body.docked .split2 { grid-template-columns:minmax(0,1fr); }
+  @media (max-width:1700px) {
+    body.docked .spgrid { grid-template-columns:minmax(0,1fr); } body.docked .spst { grid-template-columns:repeat(2,minmax(0,1fr)); } body.docked .sphero .gran { width:130px; }
+    body.docked .dash:not(.new) { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"hero hero" "spend spend" "alloc goal" "flow budget" "bills movers" "health health"; }
+    body.docked .dsp { grid-template-columns:1fr auto; } body.docked .dsp .envs { grid-column:1 / -1; grid-row:2; }
+  }
+  @media (max-width:1400px) { body.docked .dash:not(.new) { grid-template-columns:minmax(0,1fr); grid-template-areas:"hero" "spend" "goal" "alloc" "budget" "flow" "bills" "health" "movers"; } }
+  .newver { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 18px; border-radius:99px; background:var(--ink); color:var(--bg); font-size:13.5px; box-shadow:0 8px 28px rgba(0,0,0,.28); white-space:nowrap; } .newver[hidden] { display:none; }
+  @media (max-width:720px) { .newver { bottom:calc(150px + env(safe-area-inset-bottom)); } }
 </style>
 </head>
 <body>
 
+<div class="newver" id="newver" role="status" hidden><span>Ada versi baru Lumbung.</span><button class="primary" onclick="location.reload()">Muat ulang</button></div>
 <div id="app" class="shell" hidden>
 <aside class="side">
   <div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#1f5135"/><path d="M4.5 18.5C9.5 16 14.5 11 18 5c3.5 6 8.5 11 13.5 13.5l-2.3 2.2H6.8z" fill="#f2c14e"/><path d="M9.5 20.7h17L25 28.5H11z" fill="#fff8e6"/><path d="M13 28.5v3.2M23 28.5v3.2" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round"/><path d="M18 27.6v-5.4" stroke="#1f5135" stroke-width="1.3" stroke-linecap="round"/><path d="M18 24.2c-1.8 0-2.7-1-2.7-2.4 1.7 0 2.7.9 2.7 2.4zM18 24.2c1.8 0 2.7-1 2.7-2.4-1.7 0-2.7.9-2.7 2.4zM18 26.8c-1.8 0-2.7-1-2.7-2.3 1.7 0 2.7.8 2.7 2.3zM18 26.8c1.8 0 2.7-1 2.7-2.3-1.7 0-2.7.8-2.7 2.3z" fill="#d99a1c"/></svg>
@@ -853,6 +873,11 @@
 <header class="top">
   <div><h1 id="ptitle">Dashboard</h1><div class="small mute upd" id="upd" aria-live="polite"></div></div>
   <div class="hdr-actions">
+    <div class="quick" role="group" aria-label="Catat cepat">
+      <button class="wi" data-scan hidden><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto struk</button>
+      <button class="wi" data-newentry="income"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Pemasukan</button>
+      <button class="wi primary" data-newentry="expense"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Pengeluaran</button>
+    </div>
     <button id="refresh" class="iconbtn" title="Ambil harga terbaru sekarang" aria-label="Refresh harga"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span hidden>Refresh</span></button>
     <button id="bell" class="iconbtn" aria-label="Hal yang perlu diperhatikan" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="dotn" id="belln" hidden></i></button>
     <button id="me" class="me" aria-expanded="false"><span class="av" id="meav">L</span><div><b id="mename">Akun</b><span id="meuser"></span></div></button>
@@ -890,7 +915,6 @@
         <div class="mcur"><b id="smonth" aria-live="polite"></b><span class="small mute" id="snowlbl"></span><button class="link" id="snow" hidden>Kembali ke periode ini</button></div>
         <button id="snext" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="pbr"><button class="wi scanbtn" data-scan hidden><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto struk</button><button class="wi primary" data-newentry><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catat</button></div>
     </div>
     <p class="small mute pdnote" data-pdnote></p>
     <div id="spbody"><div class="skeleton"></div></div>
@@ -1044,6 +1068,7 @@
 
 <dialog id="dentry" aria-labelledby="etitle"><form method="dialog" id="fentry">
   <h2 id="etitle" style="font-size:18px;margin:0 0 14px">Catat</h2>
+  <p class="small mute dockhint">Halaman di sebelah tetap bisa digulir. Ketuk satu budget untuk memilihnya di sini.</p>
   <div class="scanbar" id="scanbar" hidden>
     <button type="button" class="wi" id="scancam"><svg class="ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto struk</button>
     <button type="button" class="wi" id="scanfile"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-4 4 3 3-2 4 3"/></svg>Pilih gambar</button>
@@ -1291,9 +1316,11 @@ const COLOR = { stock: "var(--stock)", gold: "var(--gold)", cash: "var(--cash)",
 // Semua teks dari data pengguna dimasukkan lewat esc() atau textContent
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
+const BUILD = "__BUILD__"; // diisi server; beda dengan server berarti tab ini memakai versi lama
 async function api(path, opts = {}) {
   const res = await fetch("/api" + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
   if (res.status === 401) { location.href = "/masuk"; throw new Error("unauthorized"); }
+  const nb = res.headers.get("X-Build"); if (nb && nb !== BUILD) $("newver").hidden = false;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Error " + res.status);
   if (opts.method && opts.method !== "GET" && !path.startsWith("/account") && !path.startsWith("/receipts")) window._stale = true;
@@ -1303,11 +1330,11 @@ async function api(path, opts = {}) {
 // ---- Gerak buka/tutup: satu mesin untuk popover, dialog, toast, dan tooltip ----
 // Menutup = jalur gerak yang sama, dibalik. Bila diklik lagi di tengah jalan, gerak berbalik dari posisi saat itu.
 const EASE = "cubic-bezier(.2,.8,.2,1)", EASE_OUT = "cubic-bezier(.3,.2,.5,1)";
-const calm = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width:720px)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width:720px)"), wide = matchMedia("(min-width:1180px)");
 const MOTION = {
   pop: { ms: 200, kf: () => [{ opacity: 0, transform: "translateY(-8px) scale(.96)" }, { opacity: 1, transform: "none" }] },
   popup: { ms: 220, kf: () => [{ opacity: 0, transform: "translateY(12px) scale(.97)" }, { opacity: 1, transform: "none" }] },
-  dialog: { ms: 240, kf: (el) => phone.matches ? [{ opacity: .4, transform: "translateY(100%)" }, { opacity: 1, transform: `translateY(${el._dragY || 0}px)` }] : [{ opacity: 0, transform: "translateY(12px) scale(.97)" }, { opacity: 1, transform: "none" }] },
+  dialog: { ms: 240, kf: (el) => el.classList.contains("dock") ? [{ opacity: .4, transform: "translateX(100%)" }, { opacity: 1, transform: "none" }] : phone.matches ? [{ opacity: .4, transform: "translateY(100%)" }, { opacity: 1, transform: `translateY(${el._dragY || 0}px)` }] : [{ opacity: 0, transform: "translateY(12px) scale(.97)" }, { opacity: 1, transform: "none" }] },
   backdrop: { ms: 240, pseudo: "::backdrop", kf: () => [{ opacity: 0 }, { opacity: 1 }] },
   toast: { ms: 260, kf: () => [{ opacity: 0, transform: "translate(-50%,14px) scale(.98)" }, { opacity: 1, transform: "translate(-50%,0)" }] },
   tip: { ms: 120, kf: () => [{ opacity: 0 }, { opacity: 1 }] },
@@ -1336,14 +1363,16 @@ function move(el, kind, open, done) {
       // Kembalikan fokus ke tombol pemicu, termasuk bila dialog dibuka dari dialog lain
       const from = document.activeElement, host = from && from.closest && from.closest("dialog");
       this._opener = host ? host._opener : from;
-      nativeShow.call(this); this._dirty = false; this._dragY = 0; this.style.transform = "";
+      const dock = this.id === "dentry" && wide.matches; // panel samping: tidak mengunci halaman
+      this.classList.toggle("dock", dock); document.body.classList.toggle("docked", dock || (this.id !== "dentry" && document.body.classList.contains("docked")));
+      if (dock) this.show(); else nativeShow.call(this); this._dirty = false; this._dragY = 0; this.style.transform = "";
     }
     this._closing = false; this.classList.remove("closing");
     move(this, "dialog", true); move(this, "backdrop", true);
   };
-  P.close = function (v) {
+  const close = P.close = function (v) {
     if (!this.open || this._closing) return;
-    this._closing = true; this.classList.add("closing");
+    this._closing = true; this.classList.add("closing"); if (this.classList.contains("dock")) document.body.classList.remove("docked");
     move(this, "backdrop", false);
     move(this, "dialog", false, () => {
       this._closing = false; this.classList.remove("closing"); nativeClose.call(this, v); this._dragY = 0; this.style.transform = "";
@@ -1351,6 +1380,7 @@ function move(el, kind, open, done) {
       if (o && o.isConnected && !document.querySelector("dialog[open]")) o.focus({ preventScroll: true });
     });
   };
+  close.native = nativeClose;
   document.querySelectorAll("dialog").forEach((d) => {
     let down = false;
     const outside = (e) => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
@@ -1363,6 +1393,10 @@ function move(el, kind, open, done) {
     d.addEventListener("click", (e) => { if (down && outside(e) && !d._dirty) d.dispatchEvent(new Event("cancel", { cancelable: true })); down = false; });
   });
 }
+
+// Panel samping bukan modal, jadi Esc dan perubahan lebar layar ditangani sendiri
+document.addEventListener("keydown", (e) => { const d = $("dentry"); if (e.key === "Escape" && d.open && d.classList.contains("dock") && !document.querySelector("dialog:modal")) { e.preventDefault(); closeEntry(); } });
+wide.addEventListener("change", () => { const d = $("dentry"); if (!d.open || d._closing) return; const dirty = d._dirty; HTMLDialogElement.prototype.close.native.call(d); d.showModal(); d._dirty = dirty; });
 
 // Bottom sheet di HP: geser ke bawah untuk menutup, dari pegangan atau dari isi yang sudah di posisi paling atas.
 // Kode pemulihan (dsecret) tidak ikut, karena hanya ditampilkan sekali.
@@ -2782,7 +2816,7 @@ function envRow(b) {
 async function loadSpending(month) {
   if (month) spMonth = month;
   const d = await api("/spending" + (spMonth ? "?month=" + spMonth : "")).catch((e) => { if (e.message !== "unauthorized") toast(e.message, "err"); return null; }); if (!d) return;
-  sp = d; spMonth = d.month; renderSpending(); if (d.period.current) renderDashSpend(d);
+  sp = d; spMonth = d.month; renderSpending(); if (d.period.current) renderDashSpend(d); if ($("dentry").open) drawBuds(Number($("ebud").value));
 }
 
 function renderSpending() {
@@ -2797,30 +2831,35 @@ function renderSpending() {
     $("stform").onsubmit = async (e) => { e.preventDefault(); try { await api("/spending/starter", { method: "POST", body: JSON.stringify({ income_idr: rpVal($("stinc")) }) }); toast("Budget siap dipakai"); loadSpending(); loadBudget(); } catch (er) { $("sterr").textContent = er.message; } };
     if (!d.entries.length) return;
   }
-  const left = d.budget_planned_idr ? Math.max(d.budget_remaining_idr, 0) / d.budget_planned_idr * 100 : 0, worst = d.budgets.filter((b) => b.status === "over"), warn = d.budgets.filter((b) => b.status === "watch");
+  const left = d.budget_planned_idr ? Math.max(d.budget_remaining_idr, 0) / d.budget_planned_idr * 100 : 0, worst = d.budgets.filter((b) => b.kind === "expense" && b.status === "over"), warn = d.budgets.filter((b) => b.kind === "expense" && b.status === "watch");
   const msg = worst.length ? `${worst.map((b) => b.name).join(", ")} sudah lewat batas. Tutup dari budget lain atau tahan dulu sampai ${PD > 1 ? "gajian berikutnya" : "bulan depan"}.`
     : warn.length ? `${warn.map((b) => b.name).join(", ")} mulai menipis.${cur ? " " + leftTxt : ""}`
     : cur ? (d.entries.length ? `Semua budget aman. ${leftTxt}` : `Belum ada catatan ${perNow()}. Mulai dari belanja terakhirmu.`) : d.entries.length ? "Semua budget terjaga." : `Tidak ada catatan di ${perNow()}.`;
-  const diff = d.prev_expense_idr ? (d.expense_idr - d.prev_expense_idr) / d.prev_expense_idr * 100 : null;
-  const hero = d.has_budget ? `<div class="card sphero">${granary(left)}<div><div class="hd"><span class="lbl">Sisa budget ${esc(PD > 1 ? perRange(d.period) : bLabel(d.month))}</span><div class="amt ${d.budget_remaining_idr < 0 ? "neg" : ""}">${d.budget_remaining_idr < 0 ? "−" : ""}${esc(nom(Math.abs(d.budget_remaining_idr)))}</div><span class="lbl">dari ${esc(nom(d.budget_planned_idr))}</span></div>
+  const diff = d.prev_expense_idr ? (d.expense_noted_idr - d.prev_expense_idr) / d.prev_expense_idr * 100 : null;
+  const hero = d.has_budget ? `<div class="card sphero">${granary(left)}<div><div class="hd"><span class="lbl">Sisa budget belanja ${esc(PD > 1 ? perRange(d.period) : bLabel(d.month))}</span><div class="amt ${d.budget_remaining_idr < 0 ? "neg" : ""}">${d.budget_remaining_idr < 0 ? "−" : ""}${esc(nom(Math.abs(d.budget_remaining_idr)))}</div><span class="lbl">dari ${esc(nom(d.budget_planned_idr))}</span></div>
       <p class="sptip" style="margin-top:8px">${esc(msg)}</p>
       <div class="spst"><div class="key"><span>${cur ? "Jatah aman hari ini" : "Selisih"}</span><b>${cur ? (d.safe_today_idr == null ? "–" : esc(nom(d.safe_today_idr))) : (d.net_idr < 0 ? "−" : "+") + esc(nom(Math.abs(d.net_idr)))}</b></div>
-        <div><span>Pemasukan</span><b>${esc(nom(d.income_idr))}</b></div><div><span>Pengeluaran</span><b>${esc(nom(d.expense_idr))}</b></div>
+        <div><span>Pemasukan${cur && !d.income_idr && d.income_planned_idr ? " · gaji belum dicentang" : ""}</span><b>${esc(nom(d.income_idr))}</b></div><div><span>Pengeluaran</span><b>${esc(nom(d.expense_idr))}</b></div>
         <div><span>${diff == null ? "Di luar budget" : PD > 1 ? "Dibanding periode lalu" : "Dibanding bulan lalu"}</span><b>${diff == null ? esc(nom(d.unbudgeted_idr)) : (diff >= 0 ? "+" : "−") + Math.abs(diff).toFixed(0) + "%"}</b></div></div></div></div>` : "";
-  const groups = []; for (const b of d.budgets) { const k = b.grp || KIND[b.kind]; let G = groups.find((g) => g.k === k); if (!G) groups.push(G = { k, l: [] }); G.l.push(b); }
-  const envs = d.has_budget ? `<div class="card"><div class="sec-head"><div><h2>Budget</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu budget untuk melihat catatannya.</p></div><button id="spaddb" style="white-space:nowrap;flex:none">+ Budget</button></div>
+  const groups = []; for (const b of d.budgets) { if (b.kind !== "expense") continue; const k = b.grp || KIND[b.kind]; let G = groups.find((g) => g.k === k); if (!G) groups.push(G = { k, l: [] }); G.l.push(b); }
+  const envs = d.has_budget ? `<div class="card"><div class="sec-head"><div><h2>Budget belanja</h2><p class="small mute" style="margin:2px 0 0">Ketuk satu budget untuk melihat catatannya.</p></div><button id="spaddb" style="white-space:nowrap;flex:none">+ Budget</button></div>
       <div class="envs" id="envs">${groups.map((g) => `<div class="envg">${esc(g.k)}</div>` + g.l.map(envRow).join("")).join("") || '<div class="empty"><b>Belum ada budget di periode ini</b>Tambah budget untuk mulai membagi uangmu.</div>'}</div>
       ${d.unbudgeted_idr ? `<p class="small mute" style="margin:12px 0 0">${esc(nom(d.unbudgeted_idr))} pengeluaran tidak diambil dari budget mana pun.</p>` : ""}</div>` : "";
+  // Tabungan & investasi: uang disimpan, jadi dipisah dari belanja. Pos Rp0 tidak ditampilkan
+  const savs = d.budgets.filter((b) => b.kind !== "expense" && (b.planned_idr || b.spent_idr));
+  const saving = savs.length ? `<div class="card"><div class="sec-head"><div><h2>Tabungan &amp; investasi</h2><p class="small mute" style="margin:2px 0 0">Uang yang disimpan, bukan dibelanjakan. Tidak dihitung di sisa budget.</p></div><button class="link" data-go="anggaran" style="white-space:nowrap">Centang</button></div>
+      <div class="atot"><div><span class="small mute">Sudah dipindahkan</span><b>${esc(nom(d.saving_moved_idr))}</b></div><span class="small mute">dari ${esc(nom(d.saving_planned_idr))}</span></div>
+      <div class="lst">${savs.map((b) => { const ok = b.status === "full"; return `<div class="li"><span class="lg" style="background:${ok ? "var(--brand2)" : logoC(b.name)}">${ok ? "✓" : esc(initials(b.name))}</span><div class="t"><b>${esc(b.name)}</b><span>${esc(b.grp || KIND[b.kind])}</span></div><div class="a"><b>${esc(nom(b.planned_idr))}</b><span class="${ok ? "pos" : "mute"}">${ok ? "sudah" : b.spent_idr ? esc(nom(b.spent_idr)) + " masuk" : "belum"}</span></div></div>`; }).join("")}</div></div>` : "";
   const cats = `<div class="card"><div class="sec-head"><h2>Pengeluaran per kategori</h2><button class="link" id="spcats">Atur kategori</button></div>${d.by_category.length ? d.by_category.map((c) => `<div class="catrow"><span>${esc(c.icon)}</span><span>${esc(c.name)}</span><b>${esc(nom(c.amount_idr))}</b><span class="pc">${c.pct.toFixed(0)}%</span><span class="meter"><i style="width:${c.pct}%"></i></span></div>`).join("") : '<div class="empty">Kategori muncul setelah ada pengeluaran.</div>'}</div>`;
   const box = document.createElement("div"); box.style.cssText = "display:grid;gap:var(--s5)";
-  box.innerHTML = hero + `<div class="spgrid"><div>${envs}${d.has_budget ? cats : ""}</div><div><div class="card"><div class="sec-head"><h2>Catatan</h2><span class="small mute" id="ecount"></span></div>
+  box.innerHTML = hero + `<div class="spgrid"><div>${envs}${saving}${d.has_budget ? cats : ""}</div><div><div class="card"><div class="sec-head"><h2>Catatan</h2><span class="small mute" id="ecount"></span></div>
       <div class="efil"><div class="seg" role="group" aria-label="Saring jenis" id="efk"><button data-k="all">Semua</button><button data-k="expense">Keluar</button><button data-k="income">Masuk</button></div><input id="eq" type="search" placeholder="Cari catatan" aria-label="Cari catatan"></div><div id="elist"></div></div>${d.has_budget ? "" : cats}</div></div>`;
   if (d.has_budget) $("spbody").innerHTML = ""; else $("spbody").style.cssText = "display:grid;gap:var(--s5)";
   $("spbody").append(box);
   $("eq").value = spFilter.q; $("eq").oninput = (e) => { spFilter.q = e.target.value; renderEntries(); };
   $("efk").onclick = (e) => { const b = e.target.closest("button"); if (b) { spFilter.kind = b.dataset.k; renderEntries(); } };
   if ($("spaddb")) $("spaddb").onclick = () => openBud(null); $("spcats").onclick = openCats;
-  if ($("envs")) $("envs").onclick = (e) => { const b = e.target.closest("[data-env]"); if (!b) return; const id = Number(b.dataset.env); spFilter.bud = spFilter.bud === id ? null : id; document.querySelectorAll("#envs .env").forEach((x) => x.setAttribute("aria-pressed", Number(x.dataset.env) === spFilter.bud)); renderEntries(); if (spFilter.bud && phone.matches) $("elist").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  if ($("envs")) $("envs").onclick = (e) => { const b = e.target.closest("[data-env]"); if (!b) return; const id = Number(b.dataset.env); spFilter.bud = spFilter.bud === id ? null : id; document.querySelectorAll("#envs .env").forEach((x) => x.setAttribute("aria-pressed", Number(x.dataset.env) === spFilter.bud)); renderEntries(); if ($("dentry").classList.contains("dock") && $("dentry").open && spFilter.bud) { if (entryKind !== "expense") setKind("expense"); drawBuds(id); $("dentry")._dirty = true; } if (spFilter.bud && phone.matches) $("elist").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); };
   renderEntries();
 }
 
@@ -2867,12 +2906,13 @@ function drawCats() { $("ecats").innerHTML = sp.categories.filter((c) => c.kind 
 function drawBuds(sel) {
   const inc = entryKind === "income", list = inc ? sp.income_budgets : sp.budgets;
   $("ebudl").textContent = inc ? "Masuk ke pos" : "Ambil dari budget";
-  $("ebud").innerHTML = `<option value="">${inc ? "Pemasukan di luar rencana" : "Di luar budget"}</option>` + list.map((b) => `<option value="${b.id}">${esc(b.name)}${inc ? "" : " · sisa " + esc(nom(b.remaining_idr))}</option>`).join("");
+  $("ebud").innerHTML = `<option value="">${inc ? "Pemasukan di luar rencana" : "Di luar budget"}</option>` + (inc ? list.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("") : [["Belanja", list.filter((b) => b.kind === "expense")], ["Tabungan & investasi", list.filter((b) => b.kind !== "expense" && (b.planned_idr || b.spent_idr || b.id === sel))]].map(([t, l]) => l.length ? `<optgroup label="${esc(t)}">${l.map((b) => `<option value="${b.id}">${esc(b.name)} · sisa ${esc(nom(b.remaining_idr))}</option>`).join("")}</optgroup>` : "").join(""));
   $("ebud").value = sel && list.some((b) => b.id === sel) ? sel : ""; showTakes();
 }
 function showTakes() {
   const b = entryKind === "expense" && sp.budgets.find((x) => x.id === Number($("ebud").value)), p = $("etakes");
   if (!b) { p.textContent = entryKind === "expense" && sp.has_budget ? "Tidak mengurangi budget mana pun." : ""; p.className = "takes"; return; }
+  if (b.kind !== "expense") { p.textContent = "Dicatat sebagai uang yang disimpan, bukan pengeluaran."; p.className = "takes"; return; }
   const back = editingEntry && editingEntry.budget_item_id === b.id ? editingEntry.amount_idr : 0, after = b.remaining_idr + back - rpVal(ef.amount);
   p.textContent = after < 0 ? `Budget ${b.name} akan lewat ${nom(-after)}.` : `Sisa ${b.name} setelah ini: ${nom(after)}.`; p.className = "takes" + (after < 0 ? " neg" : "");
 }
@@ -2880,16 +2920,23 @@ function setKind(k, keep) { entryKind = k; document.querySelectorAll("#ekind but
 $("ekind").onclick = (e) => { const b = e.target.closest("button"); if (b && b.dataset.k !== entryKind) setKind(b.dataset.k); };
 $("ecats").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; entryCat = Number(b.dataset.c) === entryCat ? null : Number(b.dataset.c); drawCats(); const c = sp.categories.find((x) => x.id === entryCat); if (c?.budget_item_id) drawBuds(c.budget_item_id); $("dentry")._dirty = true; };
 $("ebud").onchange = showTakes;
-async function openEntry(e) {
+/** Tutup form; isian yang belum disimpan ditanyakan dulu. */
+async function closeEntry() { const d = $("dentry"); if (!d._dirty || await ask("Tutup tanpa menyimpan? Isianmu akan hilang.", "Tutup")) d.close(); }
+async function openEntry(e, kind) {
   if (!sp) await loadSpending(); if (!sp) return;
+  const D = $("dentry");
+  if (D.open && !D._closing) { // panel samping sudah terbuka
+    if (D._dirty && !(await ask("Ganti isian yang belum disimpan?", "Ganti"))) return;
+    D._dirty = false; D.scrollTop = 0;
+  }
   editingEntry = e || null; entrySrc = "manual"; $("fentry").reset(); $("scanres").hidden = true; $("enerr").textContent = "";
   $("etitle").textContent = e ? "Ubah catatan" : "Catat uang"; $("endel").hidden = !e; $("scanbar").hidden = !!e || !ME.receipt;
-  entryCat = e?.category_id || null; setKind(e?.kind || "expense", true); drawBuds(e?.budget_item_id);
+  entryCat = e?.category_id || null; setKind(e?.kind || kind || "expense", true); drawBuds(e?.budget_item_id);
   rpSet(ef.amount, e?.amount_idr); ef.title.value = e?.title || ""; ef.notes.value = e?.notes || "";
   const t = todayJ(); ef.date.value = e?.date || (sp.period.current ? t : sp.period.end < t ? sp.period.end : sp.period.start);
   showTakes(); $("dentry").showModal(); if (!phone.matches) ef.amount.focus();
 }
-document.addEventListener("click", (e) => { if (e.target.closest("[data-newentry]")) openEntry(null); else if (e.target.closest("[data-scan]")) openEntry(null).then(() => $("incam").click()); });
+document.addEventListener("click", (e) => { const ne = e.target.closest("[data-newentry]"); if (ne) openEntry(null, ne.dataset.newentry); else if (e.target.closest("[data-scan]")) openEntry(null).then(() => $("incam").click()); });
 $("encancel").onclick = () => $("dentry").close();
 $("ensave").onclick = async (ev) => {
   ev.preventDefault(); const f = $("fentry"); if (!f.reportValidity()) return;
@@ -3014,7 +3061,7 @@ $("accbody").addEventListener("click", async (e) => { const b = e.target.closest
 document.addEventListener("click", (e) => { if (e.target.closest("[data-setpd]")) { $("openacc").onclick(); } });
 $("openacc").onclick = () => { closePops(); $("accbody").innerHTML = '<div class="skeleton"></div>'; $("dacc").showModal(); drawAcc(); };
 $("accclose").onclick = () => $("dacc").close();
-async function loadMe() { ME = await api("/me"); $("mename").textContent = ME.display_name; $("meuser").textContent = ME.username ? "@" + ME.username : "Akun Google"; $("meav").textContent = (ME.display_name.trim()[0] || "L").toUpperCase(); document.querySelectorAll(".scanbtn").forEach((b) => { b.hidden = !ME.receipt; }); }
+async function loadMe() { ME = await api("/me"); $("mename").textContent = ME.display_name; $("meuser").textContent = ME.username ? "@" + ME.username : "Akun Google"; $("meav").textContent = (ME.display_name.trim()[0] || "L").toUpperCase(); document.querySelectorAll("[data-scan]").forEach((b) => { b.hidden = !ME.receipt; }); }
 
 // ---- Mulai ----
 { const q = new URLSearchParams(location.search).get("akun"); if (q) { history.replaceState(null, "", "/" + location.hash); setTimeout(() => toast(q === "google_ok" ? "Google tersambung" : "Akun Google itu sudah dipakai akun Lumbung lain", q === "google_ok" ? "" : "err"), 400); } }

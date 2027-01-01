@@ -173,7 +173,7 @@ test("isolasi: pengguna B tidak bisa membaca, mengubah, atau menghapus data A le
 test("budgeting: sisa budget, budget bawaan kategori, jatah harian, dan sinkron ke Anggaran", async () => {
   const s = setup(), a = new Client(s); await a.register("budget");
   const st = await a.req("POST", "/api/spending/starter", { income_idr: 10_000_000 });
-  assert.equal(st.status, 201); assert.equal(st.json.budget_planned_idr, 10_000_000); assert.equal(st.json.income_planned_idr, 10_000_000);
+  assert.equal(st.status, 201); assert.deepEqual([st.json.budget_planned_idr, st.json.saving_planned_idr], [8_000_000, 2_000_000]); assert.equal(st.json.income_planned_idr, 10_000_000);
   assert.equal((await a.req("POST", "/api/spending/starter", { income_idr: 1e7 })).status, 400);
   const cat = (n: string) => st.json.categories.find((c: any) => c.name === n).id;
   const e = (await a.req("POST", "/api/entries", { kind: "expense", amount_idr: 200_000, title: "Warung", category_id: cat("Makan & minum") })).json;
@@ -358,4 +358,30 @@ test("kewajiban yang dicentang dibayar mengurangi sisa budget, tanpa hitung gand
   r = await get(); assert.equal(of(r, cicil).spent_idr, 2_652_000);
   await a.req("PUT", "/api/budget/log", { month: m, item_id: cicil, done: false });
   assert.equal(of(await get(), cicil).paid, false);
+});
+
+test("tabungan dan investasi dipisah dari belanja: tidak menambah sisa budget atau pengeluaran", async () => {
+  const s = setup(), a = new Client(s); await a.register("simpan");
+  const mk = async (b: unknown) => (await a.req("POST", "/api/budget", b)).json.id;
+  const makan = await mk({ name: "Makan", kind: "expense", amount_idr: 750_000 }), inv = await mk({ name: "Dana darurat", kind: "invest", amount_idr: 4_000_000 });
+  const get = async () => (await a.req("GET", "/api/spending")).json;
+  await a.req("POST", "/api/entries", { kind: "expense", title: "Warteg", amount_idr: 50_000, budget_item_id: makan });
+  await a.req("POST", "/api/entries", { kind: "expense", title: "Setor", amount_idr: 1_000_000, budget_item_id: inv });
+  let r = await get();
+  assert.deepEqual([r.budget_planned_idr, r.budget_remaining_idr, r.expense_idr, r.saving_planned_idr, r.saving_moved_idr], [750_000, 700_000, 50_000, 4_000_000, 1_000_000]);
+  await a.req("PUT", "/api/budget/log", { month: r.month, item_id: inv, done: true });
+  r = await get(); assert.deepEqual([r.budget_remaining_idr, r.saving_moved_idr], [700_000, 4_000_000]);
+});
+
+test("gaji yang dicentang diterima dihitung sebagai pemasukan, tanpa hitung ganda", async () => {
+  const s = setup(), a = new Client(s); await a.register("gaji");
+  const mk = async (b: unknown) => (await a.req("POST", "/api/budget", b)).json.id;
+  const gaji = await mk({ name: "Gaji", kind: "income", amount_idr: 9_800_000 }), cicil = await mk({ name: "Kartu", kind: "expense", amount_idr: 300_000, grp: "Kewajiban" });
+  const get = async () => (await a.req("GET", "/api/spending")).json, m = (await get()).month;
+  assert.equal((await get()).income_idr, 0);
+  for (const item_id of [gaji, cicil]) await a.req("PUT", "/api/budget/log", { month: m, item_id, done: true });
+  let r = await get(); assert.deepEqual([r.income_idr, r.expense_idr, r.expense_noted_idr, r.net_idr], [9_800_000, 300_000, 0, 9_500_000]);
+  await a.req("POST", "/api/entries", { kind: "income", title: "Gaji", amount_idr: 9_800_000, budget_item_id: gaji });
+  await a.req("POST", "/api/entries", { kind: "income", title: "Jual barang", amount_idr: 100_000 });
+  r = await get(); assert.equal(r.income_idr, 9_900_000);
 });

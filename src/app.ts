@@ -59,6 +59,9 @@ const MAX_JSON = 256 * 1024;
 /** Rakit aplikasi. Halaman HTML disuntikkan supaya kode yang sama jalan di Workers (bundel) dan Node/Docker (baca berkas). */
 export function createApp(pages: Pages) {
 const app = new Hono<AppEnv>();
+// Sidik versi halaman: tab yang masih memakai versi lama jadi tahu ada pembaruan
+let h = 0x811c9dc5; for (let i = 0; i < pages.index.length; i++) h = Math.imul(h ^ pages.index.charCodeAt(i), 0x01000193);
+const build = (h >>> 0).toString(36), index = pages.index.replace("__BUILD__", build);
 
 app.onError((e, c) => {
   if (e instanceof ValidationError) return c.json({ error: e.message }, 400);
@@ -101,6 +104,7 @@ api.use("*", async (c, next) => {
   if (!t && c.req.method !== "GET" && c.req.method !== "HEAD") assertSameOrigin(c);
   c.set("user", u); c.set("via", t ? "token" : "session");
   await next();
+  c.header("X-Build", build);
 });
 
 const idOf = (v: string) => {
@@ -295,7 +299,7 @@ const page = (c: any, html: string) => {
     "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${ts}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src ${ts || "'none'"}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
   } });
 };
-app.get("/", async (c) => ((await sessionUser(c)) ? page(c, pages.index) : c.redirect("/masuk")));
+app.get("/", async (c) => ((await sessionUser(c)) ? page(c, index) : c.redirect("/masuk")));
 for (const p of ["/masuk", "/daftar", "/lupa"]) app.get(p, async (c) => ((await sessionUser(c)) ? c.redirect("/") : page(c, pages.auth)));
 app.get("/privasi", (c) => page(c, PRIVACY_HTML));
 const favicon = () => new Response(FAVICON, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" } });
